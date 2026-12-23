@@ -21,6 +21,8 @@ let PAPEL = 'dono';     // 'equipe' = login por e-mail e senha: só vê o Radar 
 let NOME_EQUIPE = '';
 let PAPEL_CARREGADO = null; // papel de quando as telas foram montadas; mudou, recarrega a página
 const K_MODO = 'sn-admin-modo'; // como este aparelho entrou da última vez: abre direto o login certo
+let MODO_SENHA = false; // o dono escolheu "só senha, sem código": a Central inteira entra com e-mail e senha
+let SOU_SENHA = false;  // esta entrada foi por e-mail e senha (dá para trocar a senha em Acesso)
 let data = null;        // conteúdo de projetos.json
 let revisao = 0;        // versão de projetos.json que está na tela
 let pastaUrl = '';
@@ -169,7 +171,7 @@ async function abrirPdf(d, modo) {
 
 async function fail(e) {
   idle();
-  if (e instanceof SessaoError) { closeDrawer(); if (PAPEL === 'equipe' || store.get(K_MODO) === 'equipe') equipeLoginView('Sua entrada venceu ou foi encerrada. Entre de novo.'); else loginView(e.message); return; }
+  if (e instanceof SessaoError) { closeDrawer(); if (MODO_SENHA || PAPEL === 'equipe' || store.get(K_MODO) === 'equipe') equipeLoginView('Sua entrada venceu ou foi encerrada. Entre de novo.'); else loginView(e.message); return; }
   if (e && e.conflict) { try { await loadData(); } catch (x) { /* fica com o que tinha */ } closeDrawer(); if (data) appView(); toast(e.message, 'err', 7000); return; }
   toast((e && e.message) || 'Algo deu errado.', 'err', 7000);
 }
@@ -436,6 +438,7 @@ function loginView(msg = '', info = false) {
     try {
       const r = await call('entrar', { codigo: code.value, lembrar: lembrar.checked });
       if (r.sessao) { guardaSessao(r, lembrar.checked); await openPanel(); return; }
+      if (r.erro === 'codigo_desligado') { MODO_SENHA = true; equipeLoginView('Agora a Central entra com e-mail e senha.'); return; }
       if (r.erro === 'nao_configurado') { authenticatorView(); return; }
       err.textContent = msgCodigo(r);
     } catch (e) { err.textContent = e.message; }
@@ -475,12 +478,12 @@ function equipeLoginView(msg = '') {
     ocupado = false; btn.disabled = false; btn.textContent = 'Entrar'; senha.value = ''; senha.focus();
   } },
   brand(), h('h1', { text: 'Entrar na Central' }),
-  h('p', { class: 'muted', text: 'Para quem é da equipe: use o e-mail e a senha que você criou pelo convite.' }),
+  h('p', { class: 'muted', text: MODO_SENHA ? 'Entre com o seu e-mail e a sua senha.' : 'Para quem é da equipe: use o e-mail e a senha que você criou pelo convite.' }),
   h('label', { class: 'field' }, h('span', { text: 'E-mail' }), email),
   h('label', { class: 'field' }, h('span', { text: 'Senha' }), senha),
   h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
-  h('p', { class: 'small muted', text: 'Esqueceu a senha? Peça um link novo ao dono da Central.' }),
-  h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { store.set(K_MODO, 'dono'); loginView(); } }, 'Sou o dono: entrar com o código'));
+  h('p', { class: 'small muted', text: 'Esqueceu a senha? Peça um link novo para criar outra.' }),
+  MODO_SENHA ? null : h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { store.set(K_MODO, 'dono'); loginView(); } }, 'Sou o dono: entrar com o código'));
   $app.replaceChildren(h('main', { class: 'center' }, form));
   email.focus();
 }
@@ -496,8 +499,11 @@ async function conviteView(token) {
       : r && r.erro === 'acao' ? 'A Central ainda não tem login da equipe.' : 'Esse convite venceu ou já foi usado. Peça um link novo ao dono da Central.');
     return;
   }
-  const usuario = h('input', { type: 'email', autocomplete: 'username', value: r.email, hidden: true, readonly: true, tabindex: '-1', 'aria-hidden': 'true' });
-  const s1 = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: 'Mínimo de 10 caracteres' });
+  const dono = r.papel === 'dono', minimo = dono ? 12 : 10;
+  const usuario = dono
+    ? h('input', { class: 'input', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', value: r.email || '', placeholder: 'voce@exemplo.com' })
+    : h('input', { type: 'email', autocomplete: 'username', value: r.email, hidden: true, readonly: true, tabindex: '-1', 'aria-hidden': 'true' });
+  const s1 = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: 'Mínimo de ' + minimo + ' caracteres' });
   const s2 = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: 'Repita a senha' });
   const lembrar = h('input', { type: 'checkbox', checked: true });
   const err = h('p', { class: 'err', role: 'alert' });
@@ -505,23 +511,24 @@ async function conviteView(token) {
   let ocupado = false;
   const form = h('form', { class: 'login', onsubmit: async (ev) => {
     ev.preventDefault(); if (ocupado) return; err.textContent = '';
-    if (s1.value.length < 10) { err.textContent = 'A senha precisa de pelo menos 10 caracteres.'; return; }
+    if (dono && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(usuario.value.trim())) { err.textContent = 'Digite o e-mail que você vai usar para entrar.'; return; }
+    if (s1.value.length < minimo) { err.textContent = 'A senha precisa de pelo menos ' + minimo + ' caracteres.'; return; }
     if (s1.value !== s2.value) { err.textContent = 'As duas senhas não são iguais.'; return; }
     ocupado = true; btn.disabled = true; btn.textContent = 'Criando…';
     try {
-      const x = await call('aceitarConvite', { convite: token, senha: s1.value, lembrar: lembrar.checked });
-      if (x.sessao) { guardaSessao(x, lembrar.checked); toast('Senha criada. Bem-vindo(a)!', 'ok'); await openPanel(); return; }
-      err.textContent = x.erro === 'senha_fraca' ? x.mensagem : x.erro === 'convite' ? 'Esse convite venceu ou já foi usado. Peça um link novo ao dono.' : 'Não deu para criar a senha (' + (x.erro || 'erro') + ').';
+      const x = await call('aceitarConvite', { convite: token, senha: s1.value, lembrar: lembrar.checked, ...(dono ? { email: usuario.value.trim() } : {}) });
+      if (x.sessao) { guardaSessao(x, lembrar.checked); if (dono) MODO_SENHA = true; toast(dono ? 'Pronto: agora a Central entra com o seu e-mail e senha.' : 'Senha criada. Bem-vindo(a)!', 'ok', 4500); await openPanel(); return; }
+      err.textContent = x.erro === 'senha_fraca' || x.erro === 'dados' ? x.mensagem : x.erro === 'convite' ? 'Esse convite venceu ou já foi usado. Peça um link novo.' : 'Não deu para criar a senha (' + (x.erro || 'erro') + ').';
     } catch (e) { err.textContent = e.message; }
     ocupado = false; btn.disabled = false; btn.textContent = 'Criar senha e entrar';
   } },
-  brand(), h('h1', { text: 'Olá, ' + r.nome }),
-  h('p', { class: 'muted', text: 'Crie a sua senha para entrar na Central com ' + r.email + '. Você vai usar o Radar (Novos clientes).' }),
-  usuario,
+  brand(), h('h1', { text: dono ? 'Seu login da Central' : 'Olá, ' + r.nome }),
+  h('p', { class: 'muted', text: dono ? 'Escolha o e-mail e a senha para entrar. Depois disso, a Central não pede mais o código do Authenticator.' : 'Crie a sua senha para entrar na Central com ' + r.email + '. Você vai usar o Radar (Novos clientes).' }),
+  dono ? h('label', { class: 'field' }, h('span', { text: 'E-mail' }), usuario) : usuario,
   h('label', { class: 'field' }, h('span', { text: 'Nova senha' }), s1),
   h('label', { class: 'field' }, h('span', { text: 'Repita a senha' }), s2),
   h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
-  h('p', { class: 'small muted', text: 'O link vale por 72 horas e funciona uma vez só.' }));
+  h('p', { class: 'small muted', text: 'O link vale por ' + (dono ? 24 : 72) + ' horas e funciona uma vez só.' }));
   $app.replaceChildren(h('main', { class: 'center' }, form));
   s1.focus();
 }
@@ -530,8 +537,9 @@ async function openPanel() {
   busy('Abrindo a Central…');
   try {
     const q = await call('quemSou');
-    PAPEL = q && q.papel === 'equipe' ? 'equipe' : 'dono'; NOME_EQUIPE = (q && q.nome) || '';
+    PAPEL = q && q.papel === 'equipe' ? 'equipe' : 'dono'; NOME_EQUIPE = (q && q.nome) || ''; SOU_SENHA = Boolean(q && q.senha);
   } catch (e) { if (e instanceof SessaoError) { fail(e); return; } PAPEL = 'dono'; }
+  try { const e = await call('estado'); MODO_SENHA = Boolean(e && e.senha); } catch (e) { /* fica como estava */ }
   if (PAPEL_CARREGADO && PAPEL_CARREGADO !== PAPEL) { location.reload(); return; } // as telas já montadas eram de outra pessoa
   if (PAPEL === 'equipe') { data = null; idle(); ir(rotaDoEndereco()); return; }
   try { await loadData(); } catch (e) { if (e instanceof SessaoError) { fail(e); return; } data = null; toast(e.message, 'err', 6000); }
@@ -815,7 +823,10 @@ function appView() {
   if (VISTAS[ROTA]) VISTAS[ROTA](SH.vista);
 }
 // links dentro das telas dos apps (#/amazon/garimpo/12) e o "voltar" do navegador
-window.addEventListener('hashchange', () => { if (SH && SH.raiz.isConnected && sessao) ir(rotaDoEndereco()); });
+window.addEventListener('hashchange', () => {
+  if (/^#convite=/.test(location.hash)) { start().catch((e) => setupView(e.message)); return; } // link de convite colado numa aba já aberta
+  if (SH && SH.raiz.isConnected && sessao) ir(rotaDoEndereco());
+});
 
 // ---- apps que moram na Central (Loja Amazon, Novos clientes, Modelos de IA)
 function menuDeLista(id, caminho) {
@@ -870,6 +881,7 @@ function acoesPaleta() {
       { t: 'Buscar clientes no Google Maps', s: 'Clientes', ic: 'radar', f: () => ir('radar', true) },
       { t: 'Influenciadores', s: 'Clientes', ic: 'star', f: () => ir('radar/influenciadores', true) },
       { t: 'Lista de ligações', s: 'Clientes', ic: 'user', f: () => ir('radar/clientes', true) },
+      { t: 'Trocar minha senha', s: 'Conta', ic: 'key', f: () => trocaMinhaSenha() },
       { t: 'Sair deste aparelho', s: 'Conta', ic: 'power', f: () => sairView() },
     ];
   }
@@ -1305,7 +1317,7 @@ VISTAS.acesso = (v) => {
   const corpo = h('div', { class: 'pg-body' }, carregando('Aparelhos'));
   const outros = h('button', { class: 'btn danger sm', type: 'button', disabled: true }, 'Sair de todos os outros');
   v.replaceChildren(h('div', { class: 'pg' },
-    cabeca('Aparelhos conectados', 'Quem está dentro da sua Central agora. Aparelho novo? Abra star-net.pro/admin e digite o código de 6 números do Authenticator: não precisa de QR nem de link.', outros), corpo, equipeSecao()));
+    cabeca('Aparelhos conectados', MODO_SENHA ? 'Quem está dentro da sua Central agora. Aparelho novo? Abra star-net.pro/admin e entre com o seu e-mail e a sua senha.' : 'Quem está dentro da sua Central agora. Aparelho novo? Abra star-net.pro/admin e digite o código de 6 números do Authenticator: não precisa de QR nem de link.', outros), corpo, SOU_SENHA ? minhaSenhaSecao() : null, equipeSecao()));
   const carregaLista = async () => {
     let r;
     try { r = await call('aparelhos'); } catch (e) { falhaNaTela(corpo, e, carregaLista); return; }
@@ -1322,7 +1334,7 @@ VISTAS.acesso = (v) => {
   };
   async function revoga(x) {
     if (x.atual) { sairView(); return; }
-    if (!(await confirma('Revogar este aparelho?', x.nome + ' perde o acesso agora. Para entrar de novo ele precisa de um código do Authenticator.', 'Revogar', true))) return;
+    if (!(await confirma('Revogar este aparelho?', x.nome + ' perde o acesso agora. Para entrar de novo ' + (MODO_SENHA ? 'precisa do e-mail e da senha.' : 'ele precisa de um código do Authenticator.'), 'Revogar', true))) return;
     try {
       busy('Revogando…'); const r = await call('revogar', { id: x.id }); idle();
       if (r.erro) throw new Error('Não achei esse aparelho (talvez ele já tenha saído).');
@@ -1330,7 +1342,7 @@ VISTAS.acesso = (v) => {
     } catch (e) { idle(); fail(e); }
   }
   outros.addEventListener('click', async () => {
-    if (!(await confirma('Sair de todos os outros?', 'Só este aparelho continua dentro. Os outros precisam de um código do Authenticator para voltar.', 'Sair dos outros', true))) return;
+    if (!(await confirma('Sair de todos os outros?', 'Só este aparelho continua dentro. Os outros ' + (MODO_SENHA ? 'precisam entrar de novo com e-mail e senha.' : 'precisam de um código do Authenticator para voltar.'), 'Sair dos outros', true))) return;
     try { busy('Saindo dos outros…'); await call('revogar', { outros: true }); idle(); toast('Os outros aparelhos saíram.', 'ok'); carregaLista(); } catch (e) { idle(); fail(e); }
   });
   carregaLista();
@@ -1367,12 +1379,29 @@ function mostraConvite(m, convite) {
         h('button', { type: 'button', class: 'btn primary', onclick: fecha }, 'Pronto'))));
   document.addEventListener('keydown', tecla, true); document.body.append(el);
 }
+async function trocaMinhaSenha() {
+  const minimo = PAPEL === 'equipe' ? 10 : 12;
+  const v = await formDialogo({ titulo: 'Trocar minha senha', texto: 'A senha nova precisa de pelo menos ' + minimo + ' caracteres.',
+    campos: [{ rotulo: 'Senha atual', tipo: 'password' }, { rotulo: 'Senha nova', tipo: 'password' }, { rotulo: 'Repita a senha nova', tipo: 'password' }],
+    ok: { rotulo: 'Trocar', valida: ([a, n, n2]) => (!a ? 'Digite a senha atual.' : n.length < minimo ? 'A senha nova precisa de pelo menos ' + minimo + ' caracteres.' : n !== n2 ? 'As duas senhas novas não são iguais.' : '') } });
+  if (!v) return;
+  try {
+    busy('Trocando a senha…'); const r = await call('trocarSenha', { atual: v[0], nova: v[1] }); idle();
+    if (r.ok) { toast('Senha trocada.', 'ok'); return; }
+    toast(r.erro === 'senha' ? 'A senha atual está errada.' : r.erro === 'senha_fraca' ? r.mensagem : r.erro === 'travado_equipe' ? 'Muitas senhas erradas. Tente de novo às ' + horaBR(r.ate) + '.' : 'Não deu para trocar a senha.', 'err', 6000);
+  } catch (e) { idle(); fail(e); }
+}
+function minhaSenhaSecao() {
+  return h('section', { class: 'card', style: 'margin-top:16px' },
+    h('div', { class: 'card-hd' }, h('h2', { text: 'Seu login' }), h('button', { class: 'btn sm', type: 'button', onclick: () => trocaMinhaSenha() }, 'Trocar minha senha')),
+    h('p', { class: 'muted', text: 'Você entra com o seu e-mail e a sua senha (sem código). Esqueceu a senha? Peça um link novo para criar outra.' }));
+}
 function equipeSecao() {
   const lista = h('div', {}, carregando('Equipe'));
   const add = h('button', { class: 'btn primary sm', type: 'button' }, 'Adicionar pessoa');
   const sec = h('section', { class: 'card', style: 'margin-top:16px' },
     h('div', { class: 'card-hd' }, h('h2', { text: 'Equipe' }), add),
-    h('p', { class: 'muted', text: 'Quem é da equipe entra com e-mail e senha (sem o seu código) e só vê Novos clientes: buscar no Maps, Influenciadores, lista de ligações e sites dos clientes. Vendas, e-mails, chaves, IA, projetos e esta tela ficam só com você.' }),
+    h('p', { class: 'muted', text: 'Quem é da equipe entra com o e-mail e a senha dela e só vê Novos clientes: buscar no Maps, Influenciadores, lista de ligações e sites dos clientes. Vendas, e-mails, chaves, IA, projetos e esta tela ficam só com você.' }),
     lista);
   const carrega = async () => {
     let r;
@@ -1582,9 +1611,10 @@ async function start() {
   if (!servidor()) { setupView(); return; }
   sessao = lerSessao();
   if (sessao) { await openPanel(); return; }
-  if (store.get(K_MODO) === 'equipe') { equipeLoginView(); return; }
   const r = await call('estado');
   if (!r || typeof r.configurado !== 'boolean') throw new Error('Esse endereço não parece ser o servidor do painel.');
+  MODO_SENHA = Boolean(r.senha);
+  if (MODO_SENHA || store.get(K_MODO) === 'equipe') { equipeLoginView(); return; }
   if (!r.configurado) { await authenticatorView(); return; }
   loginView(r.travado ? 'Muitos códigos errados. O painel destrava às ' + horaBR(r.travado) + '.' : '');
 }
