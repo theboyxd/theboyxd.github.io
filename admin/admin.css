@@ -517,6 +517,9 @@ body.pl-open .pl{display:flex}
 .dev .ic2 svg{width:19px;height:19px}
 .dev-tx{min-width:0;display:grid;gap:4px}.dev-tx b{font:600 13.5px var(--mono);letter-spacing:.03em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dev-tx small{font:500 12px/1.5 var(--mono);color:var(--faint)}
+/* equipe (Acesso): botões de cada pessoa; no celular vão para baixo do nome */
+.dev .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media (max-width:560px){.dev:has(.acts){grid-template-columns:36px minmax(0,1fr)}.dev .acts{grid-column:1/-1;justify-content:flex-start}}
 .tag{display:inline-block;padding:1px 7px;border:1px solid var(--line-2);font:600 9px/1.6 var(--mono);letter-spacing:.1em;color:var(--hot);text-transform:uppercase}
 @media (max-width:560px){.dev{grid-template-columns:36px minmax(0,1fr)}.dev>.btn{grid-column:1/-1}}
 .qrbox .qr,.jx .qrbox .qr{background:#fff}

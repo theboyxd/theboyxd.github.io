@@ -17,6 +17,10 @@ const TIPO_TXT = Object.fromEntries(TIPOS);
 const $app = document.getElementById('app');
 const $toast = document.getElementById('toast');
 let sessao = null;      // ficha de acesso deste aparelho (vem do servidor depois do código certo)
+let PAPEL = 'dono';     // 'equipe' = login por e-mail e senha: só vê o Radar (o servidor recusa o resto)
+let NOME_EQUIPE = '';
+let PAPEL_CARREGADO = null; // papel de quando as telas foram montadas; mudou, recarrega a página
+const K_MODO = 'sn-admin-modo'; // como este aparelho entrou da última vez: abre direto o login certo
 let data = null;        // conteúdo de projetos.json
 let revisao = 0;        // versão de projetos.json que está na tela
 let pastaUrl = '';
@@ -115,6 +119,7 @@ async function call(acao, extra = {}) {
   let j; try { j = await res.json(); } catch (e) { throw new Error('O servidor do painel não respondeu como esperado. Confira se o URL é o do app da Web (termina em /exec) e se o acesso está em “Qualquer pessoa”.'); }
   if (j && j.erro === 'sessao') { sessao = null; store.del(K_SESSAO); throw new SessaoError('A entrada deste aparelho venceu. Digite o código do Authenticator de novo.'); }
   if (j && j.erro === 'falha') throw new Error('O servidor do painel teve um problema: ' + (j.mensagem || 'sem detalhe') + '.');
+  if (j && j.erro === 'proibido') throw new Error('Sua conta da equipe não pode fazer isso. Peça ao dono da Central.');
   return j;
 }
 const horaBR = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -124,7 +129,7 @@ function msgCodigo(r) {
   if (r.erro === 'codigo_usado') return 'Esse código já foi usado. Espere o próximo aparecer no Authenticator.';
   return 'Não deu para entrar (' + (r.erro || 'erro') + ').';
 }
-function guardaSessao(r, lembrar) { sessao = r.sessao; store.del(K_SESSAO); store.set(K_SESSAO, JSON.stringify({ sessao: r.sessao, expira: r.expira }), lembrar ? 'localStorage' : 'sessionStorage'); }
+function guardaSessao(r, lembrar) { sessao = r.sessao; store.del(K_SESSAO); store.set(K_SESSAO, JSON.stringify({ sessao: r.sessao, expira: r.expira }), lembrar ? 'localStorage' : 'sessionStorage'); store.set(K_MODO, r.papel === 'equipe' ? 'equipe' : 'dono'); }
 
 async function loadData() {
   const r = await call('listar');
@@ -164,7 +169,7 @@ async function abrirPdf(d, modo) {
 
 async function fail(e) {
   idle();
-  if (e instanceof SessaoError) { closeDrawer(); loginView(e.message); return; }
+  if (e instanceof SessaoError) { closeDrawer(); if (PAPEL === 'equipe' || store.get(K_MODO) === 'equipe') equipeLoginView('Sua entrada venceu ou foi encerrada. Entre de novo.'); else loginView(e.message); return; }
   if (e && e.conflict) { try { await loadData(); } catch (x) { /* fica com o que tinha */ } closeDrawer(); if (data) appView(); toast(e.message, 'err', 7000); return; }
   toast((e && e.message) || 'Algo deu errado.', 'err', 7000);
 }
@@ -442,13 +447,93 @@ function loginView(msg = '', info = false) {
     h('p', { class: 'muted', text: 'Abra o Google Authenticator no celular e digite o código de 6 números da Star-net.pro.' }),
     h('label', { class: 'field' }, h('span', { text: 'Código do Authenticator' }), code),
     h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
-    h('p', { class: 'small muted', text: 'Errou 5 vezes, a Central espera 15 minutos antes de deixar tentar de novo.' }));
+    h('p', { class: 'small muted', text: 'Errou 5 vezes, a Central espera 15 minutos antes de deixar tentar de novo.' }),
+    h('button', { class: 'btn ghost sm', type: 'button', onclick: () => equipeLoginView() }, 'Sou da equipe: entrar com e-mail e senha'));
   $app.replaceChildren(h('main', { class: 'center' }, form));
   code.focus();
 }
 
+// Equipe: e-mail e senha (criados pelo convite que o dono manda). Só abre o Radar.
+function equipeLoginView(msg = '') {
+  closeDrawer();
+  const email = h('input', { class: 'input', type: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', placeholder: 'voce@exemplo.com' });
+  const senha = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', placeholder: 'Sua senha' });
+  const lembrar = h('input', { type: 'checkbox', checked: true });
+  const err = h('p', { class: 'err', role: 'alert', text: msg });
+  const btn = h('button', { class: 'btn primary', type: 'submit', text: 'Entrar' });
+  let ocupado = false;
+  const form = h('form', { class: 'login', onsubmit: async (ev) => {
+    ev.preventDefault(); if (ocupado) return; err.textContent = '';
+    if (!email.value.trim() || !senha.value) { err.textContent = 'Digite o e-mail e a senha.'; return; }
+    ocupado = true; btn.disabled = true; btn.textContent = 'Entrando…';
+    try {
+      const r = await call('entrarEquipe', { email: email.value.trim(), senha: senha.value, lembrar: lembrar.checked });
+      if (r.sessao) { guardaSessao(r, lembrar.checked); await openPanel(); return; }
+      err.textContent = r.erro === 'travado_equipe' ? 'Muitas senhas erradas. Tente de novo às ' + horaBR(r.ate) + '.'
+        : r.erro === 'acao' ? 'A Central ainda não tem login da equipe.' : 'E-mail ou senha errados.';
+    } catch (e) { err.textContent = e.message; }
+    ocupado = false; btn.disabled = false; btn.textContent = 'Entrar'; senha.value = ''; senha.focus();
+  } },
+  brand(), h('h1', { text: 'Entrar na Central' }),
+  h('p', { class: 'muted', text: 'Para quem é da equipe: use o e-mail e a senha que você criou pelo convite.' }),
+  h('label', { class: 'field' }, h('span', { text: 'E-mail' }), email),
+  h('label', { class: 'field' }, h('span', { text: 'Senha' }), senha),
+  h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
+  h('p', { class: 'small muted', text: 'Esqueceu a senha? Peça um link novo ao dono da Central.' }),
+  h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { store.set(K_MODO, 'dono'); loginView(); } }, 'Sou o dono: entrar com o código'));
+  $app.replaceChildren(h('main', { class: 'center' }, form));
+  email.focus();
+}
+
+// Convite (link #convite=… que o dono mandou): a pessoa cria a própria senha e já entra.
+async function conviteView(token) {
+  closeDrawer(); busy('Abrindo o convite…');
+  let r;
+  try { r = await call('estadoConvite', { convite: token }); } catch (e) { idle(); equipeLoginView(e.message); return; }
+  idle();
+  if (!r || !r.ok) {
+    equipeLoginView(r && r.erro === 'travado_equipe' ? 'Muitas tentativas. Tente de novo às ' + horaBR(r.ate) + '.'
+      : r && r.erro === 'acao' ? 'A Central ainda não tem login da equipe.' : 'Esse convite venceu ou já foi usado. Peça um link novo ao dono da Central.');
+    return;
+  }
+  const usuario = h('input', { type: 'email', autocomplete: 'username', value: r.email, hidden: true, readonly: true, tabindex: '-1', 'aria-hidden': 'true' });
+  const s1 = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: 'Mínimo de 10 caracteres' });
+  const s2 = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: 'Repita a senha' });
+  const lembrar = h('input', { type: 'checkbox', checked: true });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { class: 'btn primary', type: 'submit', text: 'Criar senha e entrar' });
+  let ocupado = false;
+  const form = h('form', { class: 'login', onsubmit: async (ev) => {
+    ev.preventDefault(); if (ocupado) return; err.textContent = '';
+    if (s1.value.length < 10) { err.textContent = 'A senha precisa de pelo menos 10 caracteres.'; return; }
+    if (s1.value !== s2.value) { err.textContent = 'As duas senhas não são iguais.'; return; }
+    ocupado = true; btn.disabled = true; btn.textContent = 'Criando…';
+    try {
+      const x = await call('aceitarConvite', { convite: token, senha: s1.value, lembrar: lembrar.checked });
+      if (x.sessao) { guardaSessao(x, lembrar.checked); toast('Senha criada. Bem-vindo(a)!', 'ok'); await openPanel(); return; }
+      err.textContent = x.erro === 'senha_fraca' ? x.mensagem : x.erro === 'convite' ? 'Esse convite venceu ou já foi usado. Peça um link novo ao dono.' : 'Não deu para criar a senha (' + (x.erro || 'erro') + ').';
+    } catch (e) { err.textContent = e.message; }
+    ocupado = false; btn.disabled = false; btn.textContent = 'Criar senha e entrar';
+  } },
+  brand(), h('h1', { text: 'Olá, ' + r.nome }),
+  h('p', { class: 'muted', text: 'Crie a sua senha para entrar na Central com ' + r.email + '. Você vai usar o Radar (Novos clientes).' }),
+  usuario,
+  h('label', { class: 'field' }, h('span', { text: 'Nova senha' }), s1),
+  h('label', { class: 'field' }, h('span', { text: 'Repita a senha' }), s2),
+  h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
+  h('p', { class: 'small muted', text: 'O link vale por 72 horas e funciona uma vez só.' }));
+  $app.replaceChildren(h('main', { class: 'center' }, form));
+  s1.focus();
+}
+
 async function openPanel() {
   busy('Abrindo a Central…');
+  try {
+    const q = await call('quemSou');
+    PAPEL = q && q.papel === 'equipe' ? 'equipe' : 'dono'; NOME_EQUIPE = (q && q.nome) || '';
+  } catch (e) { if (e instanceof SessaoError) { fail(e); return; } PAPEL = 'dono'; }
+  if (PAPEL_CARREGADO && PAPEL_CARREGADO !== PAPEL) { location.reload(); return; } // as telas já montadas eram de outra pessoa
+  if (PAPEL === 'equipe') { data = null; idle(); ir(rotaDoEndereco()); return; }
   try { await loadData(); } catch (e) { if (e instanceof SessaoError) { fail(e); return; } data = null; toast(e.message, 'err', 6000); }
   idle(); ir(rotaDoEndereco());
 }
@@ -600,9 +685,13 @@ const VISTAS = {};
 function casca() {
   if (SH && SH.raiz.isConnected) return SH;
   const botaoArea = (tag) => ([id, nome, icone]) => h('button', { type: 'button', class: tag === 'rb' ? 'rb' : '', 'data-r': id, onclick: () => { fechaFolha(); ir(id, true); } }, icApp(icone), h('span', { text: nome }), h('i', { class: 'bd', hidden: true }));
+  const equipe = PAPEL === 'equipe';
+  PAPEL_CARREGADO = PAPEL;
+  const nav = equipe ? NAV.filter(([id]) => id === 'radar') : NAV;
+  const sairBtn = (tag) => (equipe ? h('button', { type: 'button', class: tag === 'rb' ? 'rb' : '', title: 'Sair', onclick: () => sairView() }, icApp('power'), h('span', { text: 'Sair' })) : null);
   const rail = h('aside', { class: 'rl', 'aria-label': 'Áreas' },
-    h('button', { type: 'button', class: 'lg', title: 'Star-net.pro', 'aria-label': 'Início', onclick: () => ir('inicio', true) }, h('img', { src: 'simbolo.png', alt: '', width: 36, height: 46 })),
-    NAV.map(botaoArea('rb')), h('span', { class: 'sp' }), NAV_BAIXO.map(botaoArea('rb')));
+    h('button', { type: 'button', class: 'lg', title: 'Star-net.pro', 'aria-label': 'Início', onclick: () => ir(equipe ? 'radar' : 'inicio', true) }, h('img', { src: 'simbolo.png', alt: '', width: 36, height: 46 })),
+    nav.map(botaoArea('rb')), h('span', { class: 'sp' }), (equipe ? [] : NAV_BAIXO).map(botaoArea('rb')), sairBtn('rb'));
   const cp = h('aside', { class: 'cp', 'aria-label': 'Páginas da área', hidden: true });
   const cr = h('div', { class: 'cr' });
   const pgb = h('button', { type: 'button', class: 'pgb', 'aria-label': 'Páginas desta área', hidden: true, onclick: () => document.body.classList.toggle('fl-open') }, icApp('menu'), h('span'));
@@ -611,13 +700,14 @@ function casca() {
   const gpu = h('button', { type: 'button', class: 'sc gpu', hidden: true, title: 'Máquina de vídeo (RunPod)', onclick: () => ir('ia/conexoes', true) }, h('i'), h('span'));
   const topo = h('header', { class: 'tp' }, h('div', { class: 'brand3' }, h('img', { src: 'simbolo.png', alt: '', width: 26, height: 33 }), 'Star-net', h('em', { text: '.pro' })), cr, pgb, cmd, gpu, chip);
   const vista = h('main', { class: 'cx-view', id: 'vista', tabindex: '-1' });
-  const dock = h('nav', { class: 'dk', 'aria-label': 'Áreas' }, NAV.map(botaoArea('dk')));
+  const dock = h('nav', { class: 'dk', 'aria-label': 'Áreas' }, nav.map(botaoArea('dk')), sairBtn('dk'));
   const folha = h('div', { class: 'fl', role: 'dialog', 'aria-label': 'Páginas desta área' });
   const raiz = h('div', { class: 'app3 sem-cp' }, rail, cp, h('div', { class: 'mn' }, topo, vista), dock, folha);
   $app.replaceChildren(raiz);
   SH = { raiz, vista, cp, cr, pgb, folha, chip, gpu, caminho: '/' };
-  Promise.allSettled(Object.keys(MODS).map(modulo)); // carrega as telas em segundo plano: o Ctrl K já conhece as páginas de cada área
-  pegaRunpod();
+  if (equipe) { chip.hidden = false; chip.className = 'sc ok'; chip.lastChild.textContent = 'Equipe · ' + (NOME_EQUIPE || 'conta'); }
+  Promise.allSettled((equipe ? ['radar'] : Object.keys(MODS)).map(modulo)); // carrega as telas em segundo plano: o Ctrl K já conhece as páginas de cada área
+  if (!equipe) pegaRunpod();
   return SH;
 }
 const secaoDe = (rota) => rota.split(':')[0];
@@ -691,6 +781,10 @@ function atualizaChip(d) { // "tudo no ar" ou "N fora do ar", com o que o servid
 }
 // "amazon/produtos?x=1" → { secao: 'amazon', caminho: '/produtos?x=1' }
 function analisa(r) {
+  const a = analisa0(r);
+  return PAPEL === 'equipe' && a.secao !== 'radar' ? { secao: 'radar', caminho: '/' } : a;
+}
+function analisa0(r) {
   const m = /^([a-z]+)([/?].*)?$/.exec(String(r || ''));
   if (!m) return { secao: 'inicio' };
   let secao = m[1]; const resto = m[2] || '';
@@ -771,6 +865,14 @@ const confirma = (titulo, texto, ok = 'Confirmar', perigo = false) => dialogo({ 
 
 // ---- Ctrl K: pular para qualquer página ou fazer uma coisa sem procurar no menu
 function acoesPaleta() {
+  if (PAPEL === 'equipe') {
+    return [
+      { t: 'Buscar clientes no Google Maps', s: 'Clientes', ic: 'radar', f: () => ir('radar', true) },
+      { t: 'Influenciadores', s: 'Clientes', ic: 'star', f: () => ir('radar/influenciadores', true) },
+      { t: 'Lista de ligações', s: 'Clientes', ic: 'user', f: () => ir('radar/clientes', true) },
+      { t: 'Sair deste aparelho', s: 'Conta', ic: 'power', f: () => sairView() },
+    ];
+  }
   return [
     { t: 'Registrar venda', s: 'Loja', ic: 'plus', f: () => novaVenda() },
     { t: 'Achar produto para vender', s: 'Loja', ic: 'search', f: () => ir('amazon/garimpo', true) },
@@ -787,8 +889,9 @@ function acoesPaleta() {
 }
 function destinosPaleta() {
   const lista = [];
-  for (const [id, nome, icone] of [...NAV, ...NAV_BAIXO]) lista.push({ t: nome, s: 'Ir para', ic: icone, f: () => ir(id, true) });
-  for (const id of Object.keys(MODS)) for (const m of MOD_MENU[id] || []) lista.push({ t: AREA[id][0] + ' · ' + m.nome, s: 'Ir para', ic: m.ic, f: () => ir(id + (m.caminho === '/' ? '' : m.caminho), true) });
+  const equipe = PAPEL === 'equipe';
+  for (const [id, nome, icone] of (equipe ? NAV.filter(([x]) => x === 'radar') : [...NAV, ...NAV_BAIXO])) lista.push({ t: nome, s: 'Ir para', ic: icone, f: () => ir(id, true) });
+  for (const id of (equipe ? ['radar'] : Object.keys(MODS))) for (const m of MOD_MENU[id] || []) lista.push({ t: AREA[id][0] + ' · ' + m.nome, s: 'Ir para', ic: m.ic, f: () => ir(id + (m.caminho === '/' ? '' : m.caminho), true) });
   return lista;
 }
 async function sincronizaAmazon() {
@@ -1172,6 +1275,11 @@ VISTAS.projetos = (v) => {
 
 // ---- sair e aparelhos conectados (no lugar do "Conectar aparelho": aparelho novo só digita o código de 6 números)
 async function sairView() {
+  if (PAPEL === 'equipe') {
+    if (!(await confirma('Sair da Central?', 'Para voltar, entre de novo com o seu e-mail e a sua senha.', 'Sair'))) return;
+    try { await call('sair'); } catch (e) { /* sai daqui de qualquer jeito */ }
+    sessao = null; store.del(K_SESSAO); location.reload(); return;
+  }
   const r = await dialogo({ titulo: 'Sair da Central?', texto: 'Você pode sair só deste aparelho ou de todos os aparelhos conectados.', foco: 'null',
     botoes: [{ id: null, rotulo: 'Cancelar', tipo: 'ghost' }, { id: 'este', rotulo: 'Sair deste' }, { id: 'todos', rotulo: 'Sair de todos', tipo: 'danger' }] });
   if (!r) return;
@@ -1197,7 +1305,7 @@ VISTAS.acesso = (v) => {
   const corpo = h('div', { class: 'pg-body' }, carregando('Aparelhos'));
   const outros = h('button', { class: 'btn danger sm', type: 'button', disabled: true }, 'Sair de todos os outros');
   v.replaceChildren(h('div', { class: 'pg' },
-    cabeca('Aparelhos conectados', 'Quem está dentro da sua Central agora. Aparelho novo? Abra star-net.pro/admin e digite o código de 6 números do Authenticator: não precisa de QR nem de link.', outros), corpo));
+    cabeca('Aparelhos conectados', 'Quem está dentro da sua Central agora. Aparelho novo? Abra star-net.pro/admin e digite o código de 6 números do Authenticator: não precisa de QR nem de link.', outros), corpo, equipeSecao()));
   const carregaLista = async () => {
     let r;
     try { r = await call('aparelhos'); } catch (e) { falhaNaTela(corpo, e, carregaLista); return; }
@@ -1227,6 +1335,95 @@ VISTAS.acesso = (v) => {
   });
   carregaLista();
 };
+
+// ---- Equipe (só o dono vê): quem entra com e-mail e senha e só usa o Radar
+function formDialogo({ titulo, texto, campos, ok }) {
+  return new Promise((res) => {
+    const inputs = campos.map((c) => h('input', { class: 'input', type: c.tipo || 'text', placeholder: c.ph || '', autocomplete: 'off', value: c.valor || '', spellcheck: 'false' }));
+    const err = h('p', { class: 'err', role: 'alert' });
+    const fecha = (v) => { document.removeEventListener('keydown', tecla, true); el.remove(); res(v); };
+    const tecla = (ev) => { if (ev.key === 'Escape') { ev.stopImmediatePropagation(); ev.preventDefault(); fecha(null); } };
+    const form = h('form', { class: 'dgb', onsubmit: (ev) => { ev.preventDefault(); const vals = inputs.map((i) => i.value.trim()); const m = ok.valida ? ok.valida(vals) : ''; if (m) { err.textContent = m; return; } fecha(vals); } },
+      h('h3', { text: titulo }), texto ? h('p', { text: texto }) : null,
+      campos.map((c, i) => h('label', { class: 'field', style: 'margin-top:10px' }, h('span', { text: c.rotulo }), inputs[i])), err,
+      h('div', { class: 'bt3' }, h('button', { type: 'button', class: 'btn ghost', onclick: () => fecha(null) }, 'Cancelar'), h('button', { type: 'submit', class: 'btn primary' }, ok.rotulo)));
+    const el = h('div', { class: 'dg', role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo, onclick: (ev) => { if (ev.target === el) fecha(null); } }, form);
+    document.addEventListener('keydown', tecla, true); document.body.append(el); inputs[0].focus();
+  });
+}
+function mostraConvite(m, convite) {
+  const link = location.origin + location.pathname + '#convite=' + convite;
+  const texto = 'Oi, ' + m.nome + '! Este é o seu acesso à Central (Novos clientes). Abra o link e crie a sua senha. Ele vale por 72 horas e funciona uma vez só: ' + link;
+  const fecha = () => { document.removeEventListener('keydown', tecla, true); el.remove(); };
+  const tecla = (ev) => { if (ev.key === 'Escape') { ev.stopImmediatePropagation(); ev.preventDefault(); fecha(); } };
+  const copiar = async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado.', 'ok'); } catch (e) { toast('Não consegui copiar: selecione o link e copie.', 'info', 5000); } };
+  const el = h('div', { class: 'dg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Convite de ' + m.nome, onclick: (ev) => { if (ev.target === el) fecha(); } },
+    h('div', { class: 'dgb' }, h('h3', { text: 'Convite de ' + m.nome }),
+      h('p', { text: 'Mande este link só para ' + m.nome + ' (' + m.email + '). Quem abrir cria a senha; vale 72 horas e uma vez só.' }),
+      h('code', { class: 'secret', style: 'display:block;word-break:break-all;margin:10px 0;font-size:13px;line-height:1.5;text-align:left;letter-spacing:0', text: link }),
+      h('div', { class: 'bt3' },
+        h('button', { type: 'button', class: 'btn', onclick: copiar }, 'Copiar link'),
+        h('a', { class: 'btn', href: 'https://wa.me/?text=' + encodeURIComponent(texto), target: '_blank', rel: 'noopener noreferrer' }, 'Mandar no WhatsApp'),
+        h('button', { type: 'button', class: 'btn primary', onclick: fecha }, 'Pronto'))));
+  document.addEventListener('keydown', tecla, true); document.body.append(el);
+}
+function equipeSecao() {
+  const lista = h('div', {}, carregando('Equipe'));
+  const add = h('button', { class: 'btn primary sm', type: 'button' }, 'Adicionar pessoa');
+  const sec = h('section', { class: 'card', style: 'margin-top:16px' },
+    h('div', { class: 'card-hd' }, h('h2', { text: 'Equipe' }), add),
+    h('p', { class: 'muted', text: 'Quem é da equipe entra com e-mail e senha (sem o seu código) e só vê Novos clientes: buscar no Maps, Influenciadores, lista de ligações e sites dos clientes. Vendas, e-mails, chaves, IA, projetos e esta tela ficam só com você.' }),
+    lista);
+  const carrega = async () => {
+    let r;
+    try { r = await call('equipe'); } catch (e) { falhaNaTela(lista, e, carrega); return; }
+    if (!lista.isConnected) return;
+    if (r.erro === 'acao') { lista.replaceChildren(h('p', { class: 'muted', text: 'O servidor ainda não tem a equipe. Atualize o servidor do painel.' })); add.disabled = true; return; }
+    const pessoas = Array.isArray(r.lista) ? r.lista : [];
+    if (!pessoas.length) { lista.replaceChildren(h('p', { class: 'muted', text: 'Ninguém ainda. Toque em "Adicionar pessoa" e mande o link do convite.' })); return; }
+    lista.replaceChildren(...pessoas.map((m) => {
+      const situacao = !m.ativo ? 'desligada' : m.temSenha ? 'senha criada' + (m.ultimo ? ' · entrou ' + haQuanto(m.ultimo) : '') : m.convite ? 'convite até ' + quandoMs(m.convite) : 'convite vencido';
+      return h('div', { class: 'dev' },
+        h('span', { class: 'ic2' }, ic('person')),
+        h('div', { class: 'dev-tx' }, h('b', {}, m.nome, m.ativo ? null : h('span', { class: 'tag', text: 'DESLIGADA' })),
+          h('small', { text: m.email + ' · ' + situacao + (m.sessoes ? ' · ' + plural(m.sessoes, 'aparelho dentro', 'aparelhos dentro') : '') })),
+        h('div', { class: 'acts' },
+          h('button', { class: 'btn sm', type: 'button', onclick: () => novoLink(m) }, m.temSenha ? 'Trocar senha' : 'Novo link'),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: () => liga(m) }, m.ativo ? 'Desligar' : 'Ligar'),
+          h('button', { class: 'btn sm danger', type: 'button', onclick: () => apaga(m) }, 'Apagar')));
+    }));
+  };
+  add.addEventListener('click', async () => {
+    const v = await formDialogo({ titulo: 'Adicionar pessoa da equipe', texto: 'Ela recebe um link para criar a própria senha. Só vai ver Novos clientes.',
+      campos: [{ rotulo: 'Nome', ph: 'Ex.: Pedro' }, { rotulo: 'E-mail', tipo: 'email', ph: 'pedro@exemplo.com' }],
+      ok: { rotulo: 'Criar convite', valida: ([n, e]) => (!n ? 'Escreva o nome.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? 'Esse e-mail não parece certo.' : '') } });
+    if (!v) return;
+    try {
+      busy('Criando o convite…'); const r = await call('equipeCriar', { nome: v[0], email: v[1] }); idle();
+      if (r.erro) throw new Error(r.mensagem || 'Não deu para criar.');
+      mostraConvite(r.membro, r.convite); carrega();
+    } catch (e) { idle(); fail(e); }
+  });
+  async function novoLink(m) {
+    const zerar = m.temSenha;
+    if (zerar && !(await confirma('Trocar a senha de ' + m.nome + '?', 'A senha atual deixa de valer agora e ' + m.nome + ' sai dos aparelhos. O link novo serve para criar outra senha.', 'Gerar link novo', true))) return;
+    try {
+      busy('Gerando o link…'); const r = await call('equipeConvite', { id: m.id, zerar }); idle();
+      if (r.erro) throw new Error('Não achei essa pessoa.');
+      mostraConvite(r.membro, r.convite); carrega();
+    } catch (e) { idle(); fail(e); }
+  }
+  async function liga(m) {
+    if (m.ativo && !(await confirma('Desligar ' + m.nome + '?', 'Sai de todos os aparelhos agora e não entra até você ligar de novo.', 'Desligar', true))) return;
+    try { busy(m.ativo ? 'Desligando…' : 'Ligando…'); await call('equipeAtivo', { id: m.id, ativo: !m.ativo }); idle(); carrega(); } catch (e) { idle(); fail(e); }
+  }
+  async function apaga(m) {
+    if (!(await confirma('Apagar ' + m.nome + '?', 'Sai de todos os aparelhos e perde o acesso de vez. O que ela fez no Radar continua lá.', 'Apagar', true))) return;
+    try { busy('Apagando…'); await call('equipeApagar', { id: m.id }); idle(); toast(m.nome + ' saiu da equipe.', 'ok'); carrega(); } catch (e) { idle(); fail(e); }
+  }
+  carrega();
+  return sec;
+}
 
 // ---------------------------------------------------------------- gaveta (detalhe e edição)
 let drawerEl = null; let lastFocus = null;
@@ -1366,6 +1563,8 @@ function editDrawer(orig) {
 // ---------------------------------------------------------------- início
 async function start() {
   if (window.top !== window.self) { $app.replaceChildren(h('main', { class: 'center' }, h('p', { class: 'muted', text: 'Abra o painel direto em star-net.pro/admin.' }))); return; } // não roda dentro de outro site
+  const convite = /^#convite=([A-Za-z0-9_-]{20,100})$/.exec(location.hash || '');
+  if (convite) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ } await conviteView(convite[1]); return; }
   if (location.hash && location.hash !== '#' && !location.hash.startsWith('#/')) {
     const raw = location.hash;
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ }
@@ -1383,6 +1582,7 @@ async function start() {
   if (!servidor()) { setupView(); return; }
   sessao = lerSessao();
   if (sessao) { await openPanel(); return; }
+  if (store.get(K_MODO) === 'equipe') { equipeLoginView(); return; }
   const r = await call('estado');
   if (!r || typeof r.configurado !== 'boolean') throw new Error('Esse endereço não parece ser o servidor do painel.');
   if (!r.configurado) { await authenticatorView(); return; }
@@ -1391,6 +1591,7 @@ async function start() {
 // Ponte para as telas dos apps que moram na Central (apps/amazon.js, apps/radar.js): o login, os avisos e a navegação são estes.
 window.__snPonte = {
   call,
+  papel: () => PAPEL,
   sessao: () => sessao,
   servidor,
   erroSessao: () => new SessaoError('A entrada deste aparelho venceu. Digite o código do Authenticator de novo.'),
