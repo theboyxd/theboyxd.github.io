@@ -312,6 +312,7 @@ function viewSite(l) {
 }
 
 // ---------------------------------------------------------------- telas
+function porta(...kids) { $app.replaceChildren(h('main', { class: 'center noite porta' }, kids)); fechaCena(); } // login, convite e instalação: a mesma cena do carregando
 function brand(sub) {
   return h('div', { class: 'brand' }, h('img', { src: 'simbolo.png', alt: '', width: 34, height: 43 }),
     h('div', {}, h('b', {}, 'Star-net', h('em', { text: '.pro' })), sub ? h('small', { text: sub }) : null));
@@ -357,7 +358,7 @@ function setupView(msg = '') {
     h('li', {}, 'Autorize o acesso. O Google avisa que o app não é verificado porque é o seu próprio script: toque em ', h('b', { text: 'Avançado → Acessar' }), '.'),
     h('li', {}, 'Copie o ', h('b', { text: 'URL do app da Web' }), ' (termina em /exec) e cole aqui.')),
   h('label', { class: 'field' }, h('span', { text: 'URL do servidor do painel' }), url), err, btn);
-  $app.replaceChildren(h('main', { class: 'center' }, form));
+  porta(form);
 }
 
 // O servidor ainda não tem o Google Authenticator: mostra o QR Code, a chave e confere o primeiro código.
@@ -370,7 +371,7 @@ async function authenticatorView(msg = '') {
   if (r.erro === 'ja_configurado') { loginView(); return; }
   if (!r.otpauth) { setupView('O servidor não gerou o QR Code (' + (r.erro || 'sem resposta') + ').'); return; }
   const img = h('img', { class: 'qr', alt: 'QR Code para o Google Authenticator', width: 220, height: 220 });
-  try { img.src = await window.QRLib.toDataURL(r.otpauth, { margin: 1, width: 440, color: { dark: '#0b1f4b', light: '#ffffff' } }); } catch (e) { img.alt = 'Não consegui desenhar o QR Code: use a chave abaixo.'; }
+  try { img.src = await window.QRLib.toDataURL(r.otpauth, { margin: 1, width: 440, color: { dark: '#0a0a0a', light: '#ffffff' } }); } catch (e) { img.alt = 'Não consegui desenhar o QR Code: use a chave abaixo.'; }
   const rawSecret = String(r.segredo || '').replace(/\s+/g, '');
   const secretEl = h('code', { class: 'secret', text: rawSecret.replace(/(.{4})/g, '$1 ').trim() });
   const copyKeyBtn = h('button', {
@@ -419,7 +420,7 @@ async function authenticatorView(msg = '') {
     h('div', { class: 'qrbox' }, img, secretEl, h('div', { class: 'qr-acts' }, copyKeyBtn, openAppLink)),
     h('label', { class: 'field' }, h('span', { text: 'Código do Authenticator' }), code),
     h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn);
-  $app.replaceChildren(h('main', { class: 'center' }, form));
+  porta(form);
   code.focus();
 }
 
@@ -446,13 +447,13 @@ function loginView(msg = '', info = false) {
   }
   const code = codeInput(enviar);
   const form = h('form', { class: 'login', onsubmit: (ev) => { ev.preventDefault(); enviar(); } },
-    brand(), h('h1', { text: 'Central Star-net' }),
+    brand(), h('h1', {}, 'Central ', h('span', { text: 'Star-net' })),
     h('p', { class: 'muted', text: 'Abra o Google Authenticator no celular e digite o código de 6 números da Star-net.pro.' }),
     h('label', { class: 'field' }, h('span', { text: 'Código do Authenticator' }), code),
     h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
     h('p', { class: 'small muted', text: 'Errou 5 vezes, a Central espera 15 minutos antes de deixar tentar de novo.' }),
-    h('button', { class: 'btn ghost sm', type: 'button', onclick: () => equipeLoginView() }, 'Sou da equipe: entrar com e-mail e senha'));
-  $app.replaceChildren(h('main', { class: 'center' }, form));
+    h('button', { class: 'btn ghost sm', type: 'button', onclick: () => equipeLoginView() }, 'Entrar com e-mail e senha'));
+  porta(form);
   code.focus();
 }
 
@@ -484,7 +485,7 @@ function equipeLoginView(msg = '') {
   h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
   h('p', { class: 'small muted', text: 'Esqueceu a senha? Peça um link novo para criar outra.' }),
   MODO_SENHA ? null : h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { store.set(K_MODO, 'dono'); loginView(); } }, 'Sou o dono: entrar com o código'));
-  $app.replaceChildren(h('main', { class: 'center' }, form));
+  porta(form);
   email.focus();
 }
 
@@ -529,21 +530,25 @@ async function conviteView(token) {
   h('label', { class: 'field' }, h('span', { text: 'Repita a senha' }), s2),
   h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
   h('p', { class: 'small muted', text: 'O link vale por ' + (dono ? 24 : 72) + ' horas e funciona uma vez só.' }));
-  $app.replaceChildren(h('main', { class: 'center' }, form));
+  porta(form);
   s1.focus();
 }
 
 async function openPanel() {
-  busy('Abrindo a Central…');
+  cena('Abrindo');
   try {
     const q = await call('quemSou');
     PAPEL = q && q.papel === 'equipe' ? 'equipe' : 'dono'; NOME_EQUIPE = (q && q.nome) || ''; SOU_SENHA = Boolean(q && q.senha);
   } catch (e) { if (e instanceof SessaoError) { fail(e); return; } PAPEL = 'dono'; }
   try { const e = await call('estado'); MODO_SENHA = Boolean(e && e.senha); } catch (e) { /* fica como estava */ }
   if (PAPEL_CARREGADO && PAPEL_CARREGADO !== PAPEL) { location.reload(); return; } // as telas já montadas eram de outra pessoa
-  if (PAPEL === 'equipe') { data = null; idle(); ir(rotaDoEndereco()); return; }
+  if (PAPEL === 'equipe') { data = null; primeiraTela(); return; }
   try { await loadData(); } catch (e) { if (e instanceof SessaoError) { fail(e); return; } data = null; toast(e.message, 'err', 6000); }
-  idle(); ir(rotaDoEndereco());
+  primeiraTela();
+}
+function primeiraTela() { // a cena só sai quando a primeira tela está pronta (ou em 4 s, com o que já tiver)
+  const espera = new Promise((r) => setTimeout(r, 4000));
+  Promise.race([Promise.resolve(ir(rotaDoEndereco())).catch(() => {}), espera]).then(fechaCena);
 }
 
 // Primeira vez: o Drive ainda não tem os projetos. Importa a pasta que já existe no computador, ou começa do zero.
@@ -557,12 +562,12 @@ function emptyView() {
   };
   const inPasta = mk('imp-pasta-input', true); const inArq = mk('imp-arq-input', false);
   const pick = (dir) => (dir ? inPasta : inArq).click();
-  $app.replaceChildren(h('main', { class: 'center' }, h('div', { class: 'login' }, brand(), h('h1', { text: 'O painel ainda está vazio' }),
+  porta(h('div', { class: 'login' }, brand(), h('h1', { text: 'O painel ainda está vazio' }),
     h('p', { class: 'muted', text: 'Para trazer os projetos e os PDFs que já existem, escolha a pasta star-net-admin-dados (no computador, em Documentos/claude). Tudo fica guardado no servidor da Star-net.' }),
     h('button', { class: 'btn primary', type: 'button', id: 'imp-pasta', onclick: () => pick(true) }, 'Importar a pasta do computador'),
     h('button', { class: 'btn', type: 'button', id: 'imp-arq', onclick: () => pick(false) }, 'Importar arquivos soltos (projetos.json e PDFs)'),
     h('button', { class: 'btn ghost', type: 'button', onclick: async () => { busy('Criando…'); try { await salvarDados({ versao: 1, projetos: [] }); idle(); appView(); } catch (e) { fail(e); } } }, 'Começar do zero'),
-    inPasta, inArq)));
+    inPasta, inArq));
 }
 
 async function importFiles(files) {
@@ -666,22 +671,25 @@ async function pegaPratos() {
   return PRATOS;
 }
 
-// ---- casca: menu lateral (computador), barra de baixo (celular) e a área onde os apps abrem
-// ---- casca (Central v3 · RED TEAM): trilho de áreas + UM painel com as páginas da área aberta + barra de cima + Ctrl K.
-// Nada de sanfona. No celular: barra de baixo (as áreas) e uma folha com as páginas da área (botão da barra de cima).
+// ---- casca (2026-12-23): as palavras gigantes que viram letra por letra são o menu dos apps, e embaixo delas ficam as telas
+// do app aberto. No Início as palavras tomam quase metade da tela e encolhem para o lado quando um app abre.
+// No celular: barra fina em cima, doca redonda com as telas mais usadas e o menu de tela cheia. Nada de sanfona.
 const NAV = [['inicio', 'Início', 'home'], ['amazon', 'Loja', 'cart'], ['radar', 'Clientes', 'radar'], ['ia', 'IA', 'sparkles'], ['projetos', 'Projetos', 'grid']];
 const NAV_BAIXO = [['acesso', 'Acesso', 'shield']];
-const AREA = { inicio: ['Início', 'inicio', 'o dia em um olhar'], amazon: ['Loja Amazon', 'loja', 'vende e envia'], radar: ['Novos clientes', 'clientes', 'acha quem comprar'], ia: ['Modelos de IA', 'ia', 'cria o conteúdo'], projetos: ['Projetos', 'projetos', 'o que você vende'], acesso: ['Acesso', 'acesso', 'quem está dentro'] };
-const PAGINAS_FIXAS = { acesso: [{ caminho: '/', nome: 'Aparelhos conectados', ic: 'shield' }] };
+const AREA = { inicio: 'Início', amazon: 'Loja', radar: 'Clientes', ia: 'IA', projetos: 'Projetos', acesso: 'Acesso' };
+const CURTO = { amazon: { '/': 'Geral', '/logistica': 'Estoque' }, radar: { '/buscar': 'Achar' } }; // nomes que cabem na doca do celular
 // Apps que moram na Central: as telas vêm de apps/<id>.js (montadas de Star-net/star-net-central) e falam com o app
 // pela ponte (ação "app" do servidor do painel). Endereços: #/amazon/produtos, #/radar/clientes…
 const VERSAO = new URL(import.meta.url).searchParams.get('v') || '';
+const daVersao = (arquivo) => './' + arquivo + (VERSAO ? '?v=' + VERSAO : '');
 const MODS = { amazon: { arquivo: 'apps/amazon.js', nome: 'Loja Amazon' }, radar: { arquivo: 'apps/radar.js', nome: 'Novos clientes' }, ia: { arquivo: 'apps/ia.js', nome: 'Modelos de IA' } };
 const MOD_P = {}; const MOD_OBJ = {}; const MOD_MENU = {}; let MOD_ATUAL = ''; let ALERTAS_EM = 0;
 function modulo(id) {
-  if (!MOD_P[id]) MOD_P[id] = import('./' + MODS[id].arquivo + (VERSAO ? '?v=' + VERSAO : '')).then((m) => { MOD_OBJ[id] = m; MOD_MENU[id] = m.MENU || []; if (SH && SH.raiz.isConnected) atualizaCtx(); return m; }).catch((e) => { delete MOD_P[id]; throw e; });
+  if (!MOD_P[id]) MOD_P[id] = import(daVersao(MODS[id].arquivo)).then((m) => { MOD_OBJ[id] = m; MOD_MENU[id] = m.MENU || []; if (SH && SH.raiz.isConnected) atualizaCtx(); return m; }).catch((e) => { delete MOD_P[id]; throw e; });
   return MOD_P[id];
 }
+let BLOCOS_P = null;
+const pegaBlocos = () => (BLOCOS_P = BLOCOS_P || import(daVersao('apps/blocos.js')).catch((e) => { BLOCOS_P = null; throw e; })); // arrastar os blocos e as dicas dos gráficos
 function icApp(name) { // ícones das telas dos apps (apps/icones.svg)
   const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use');
   s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', 'apps/icones.svg#' + name); s.append(u);
@@ -690,66 +698,114 @@ function icApp(name) { // ícones das telas dos apps (apps/icones.svg)
 let SH = null; let ROTA = 'inicio'; let VOLTAR = 'inicio';
 const VISTAS = {};
 
+// uma palavra em duas camadas: ao passar o mouse, cada letra sobe e a outra entra por baixo
+function palavraVira(texto, acao, ordem, extra) {
+  const camada = (cls) => h('span', { class: cls, 'aria-hidden': 'true' }, [...texto].map((c, i) => h('i', { class: c === ' ' ? 'esp' : null, style: '--i:' + i, text: c === ' ' ? '\u00a0' : c })));
+  return h('button', { type: 'button', class: 'fw', 'aria-label': texto, style: '--w:' + ordem, onclick: acao, ...extra }, camada('fa'), camada('fb'));
+}
+function pintaTema() {
+  const escuro = document.documentElement.dataset.tema === 'escuro';
+  for (const b of document.querySelectorAll('[data-tema-bt]')) {
+    b.replaceChildren(...[icApp(escuro ? 'sun' : 'moon'), b.classList.contains('chip2') ? (escuro ? 'Claro' : 'Escuro') : ''].filter(Boolean));
+    b.title = escuro ? 'Usar o tema claro' : 'Usar o tema escuro'; b.setAttribute('aria-label', b.title);
+  }
+}
+addEventListener('sn-tema', pintaTema);
+const botaoTema = (cls) => h('button', { type: 'button', class: cls, 'data-tema-bt': '', onclick: () => window.__snTema.troca() });
+const appsDoMenu = () => (PAPEL === 'equipe' ? NAV.filter(([id]) => id === 'radar') : NAV);
+
 function casca() {
   if (SH && SH.raiz.isConnected) return SH;
-  const botaoArea = (tag) => ([id, nome, icone]) => h('button', { type: 'button', class: tag === 'rb' ? 'rb' : '', 'data-r': id, onclick: () => { fechaFolha(); ir(id, true); } }, icApp(icone), h('span', { text: nome }), h('i', { class: 'bd', hidden: true }));
   const equipe = PAPEL === 'equipe';
   PAPEL_CARREGADO = PAPEL;
-  const nav = equipe ? NAV.filter(([id]) => id === 'radar') : NAV;
-  const sairBtn = (tag) => (equipe ? h('button', { type: 'button', class: tag === 'rb' ? 'rb' : '', title: 'Sair', onclick: () => sairView() }, icApp('power'), h('span', { text: 'Sair' })) : null);
-  const rail = h('aside', { class: 'rl', 'aria-label': 'Áreas' },
-    h('button', { type: 'button', class: 'lg', title: 'Star-net.pro', 'aria-label': 'Início', onclick: () => ir(equipe ? 'radar' : 'inicio', true) }, h('img', { src: 'simbolo.png', alt: '', width: 36, height: 46 })),
-    nav.map(botaoArea('rb')), h('span', { class: 'sp' }), (equipe ? [] : NAV_BAIXO).map(botaoArea('rb')), sairBtn('rb'));
-  const cp = h('aside', { class: 'cp', 'aria-label': 'Páginas da área', hidden: true });
-  const cr = h('div', { class: 'cr' });
-  const pgb = h('button', { type: 'button', class: 'pgb', 'aria-label': 'Páginas desta área', hidden: true, onclick: () => document.body.classList.toggle('fl-open') }, icApp('menu'), h('span'));
-  const cmd = h('button', { type: 'button', class: 'cmd', 'aria-label': 'Buscar ou executar (Ctrl K)', onclick: () => abrePaleta() }, icApp('search'), h('span', { text: 'Buscar ou executar…' }), h('kbd', { text: 'Ctrl K' }));
+  const marca = () => h('button', { type: 'button', class: 'marca', title: equipe ? 'Painel' : 'Início', 'aria-label': equipe ? 'Painel' : 'Início', onclick: () => ir(equipe ? 'radar' : 'inicio', true) }, h('img', { src: 'simbolo.png', alt: '', width: 34, height: 43 }));
   const chip = h('span', { class: 'sc', hidden: true }, h('i'), h('span'));
-  const gpu = h('button', { type: 'button', class: 'sc gpu', hidden: true, title: 'Máquina de vídeo (RunPod)', onclick: () => ir('ia/conexoes', true) }, h('i'), h('span'));
-  const topo = h('header', { class: 'tp' }, h('div', { class: 'brand3' }, h('img', { src: 'simbolo.png', alt: '', width: 26, height: 33 }), 'Star-net', h('em', { text: '.pro' })), cr, pgb, cmd, gpu, chip);
+  const gpu = () => h('button', { type: 'button', class: 'sc gpu', hidden: true, onclick: () => ir('ia/conexoes', true) }, h('i'), h('span'));
+  const gpus = [gpu(), gpu()];
+  const telas = h('nav', { class: 'telas', 'aria-label': 'Telas' });
+  const lado = h('aside', { class: 'lado' }, marca(),
+    h('nav', { class: 'palavras', 'aria-label': 'Apps' }, appsDoMenu().map(([id, nome], i) => palavraVira(nome, () => ir(id, true), i, { 'data-r': id }))), telas,
+    h('div', { class: 'pe' },
+      h('button', { type: 'button', class: 'bk', onclick: () => abrePaleta() }, icApp('search'), h('span', { text: 'Buscar' }), h('kbd', { text: 'Ctrl K' })),
+      h('div', { class: 'pe-s' }, h('div', { class: 'pe-c' }, chip, gpus[0]), botaoTema('rd'),
+        equipe ? h('button', { type: 'button', class: 'rd', title: 'Sair', 'aria-label': 'Sair', onclick: () => sairView() }, icApp('power'))
+          : h('button', { type: 'button', class: 'rd', title: 'Acesso: aparelhos e equipe', 'aria-label': 'Acesso', 'data-r': 'acesso', onclick: () => ir('acesso', true) }, icApp('shield')))));
+  const nome = h('div', { class: 'nome' });
+  const mais = h('button', { type: 'button', class: 'rd mais', hidden: true, title: 'Registrar venda', 'aria-label': 'Registrar venda', onclick: () => novaVenda() }, icApp('plus'));
+  const topo = h('header', { class: 'tp' }, marca(), nome, gpus[1], mais, h('button', { type: 'button', class: 'rd', 'aria-label': 'Buscar ou executar', onclick: () => abrePaleta() }, icApp('search')));
   const vista = h('main', { class: 'cx-view', id: 'vista', tabindex: '-1' });
-  const dock = h('nav', { class: 'dk', 'aria-label': 'Áreas' }, nav.map(botaoArea('dk')), sairBtn('dk'));
-  const folha = h('div', { class: 'fl', role: 'dialog', 'aria-label': 'Páginas desta área' });
-  const raiz = h('div', { class: 'app3 sem-cp' }, rail, cp, h('div', { class: 'mn' }, topo, vista), dock, folha);
+  const doca = h('nav', { class: 'dk', 'aria-label': 'Telas mais usadas' });
+  const raiz = h('div', { class: 'app4' }, lado, h('div', { class: 'mn' }, topo, vista), doca);
   $app.replaceChildren(raiz);
-  SH = { raiz, vista, cp, cr, pgb, folha, chip, gpu, caminho: '/' };
+  SH = { raiz, vista, telas, nome, mais, doca, chip, gpus, caminho: '/' };
+  pintaTema();
   if (equipe) { chip.hidden = false; chip.className = 'sc ok'; chip.lastChild.textContent = 'Equipe · ' + (NOME_EQUIPE || 'conta'); }
-  Promise.allSettled((equipe ? ['radar'] : Object.keys(MODS)).map(modulo)); // carrega as telas em segundo plano: o Ctrl K já conhece as páginas de cada área
+  Promise.allSettled((equipe ? ['radar'] : Object.keys(MODS)).map(modulo)); // carrega as telas em segundo plano: o Ctrl K já conhece as páginas de cada app
   if (!equipe) pegaRunpod();
   return SH;
 }
 const secaoDe = (rota) => rota.split(':')[0];
-const fechaFolha = () => document.body.classList.remove('fl-open');
-function paginasDe(sec) {
-  if (MODS[sec]) return (MOD_MENU[sec] || []).map((m) => ({ caminho: m.caminho, nome: m.nome, ic: m.ic }));
-  return PAGINAS_FIXAS[sec] || [];
-}
+function paginasDe(sec) { return MODS[sec] ? (MOD_MENU[sec] || []).map((m) => ({ caminho: m.caminho, nome: m.nome, ic: m.ic })) : []; }
 function alvoDe(sec, caminho) { return sec + (MODS[sec] ? (caminho && caminho !== '/' ? caminho : '') : ''); }
-// o painel da área, a folha do celular, o caminho de pastas e as marcas de "aqui" do trilho e da barra de baixo
+// uma linha "ponto + nome … número" para cada tela do app
+function linhaTela(sec, p, aqui, depois) {
+  return h('button', { type: 'button', class: 'tl' + (aqui ? ' on' : ''), 'data-c': p.caminho, 'aria-current': aqui ? 'page' : null, onclick: () => { if (depois) depois(); ir(alvoDe(sec, p.caminho), true); } },
+    h('i', { class: 'pt' }), h('span', { text: p.nome }), p.caminho === '/logistica' ? h('span', { class: 'ct', hidden: true }) : null);
+}
+// as marcas de "aqui" nas palavras, as telas do app aberto e, no celular, a doca e o nome em cima
 function atualizaCtx() {
   if (!SH || !SH.raiz.isConnected) return;
-  const s = SH, sec = secaoDe(ROTA), area = AREA[sec] || AREA.inicio, pgs = paginasDe(sec), mod = MOD_OBJ[sec];
-  for (const b of s.raiz.querySelectorAll('[data-r]')) {
-    const on = b.dataset.r === sec; b.classList.toggle('on', on);
-    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-  }
-  const varios = pgs.length > 1;
-  s.raiz.classList.toggle('sem-cp', !varios); s.cp.hidden = !varios; s.pgb.hidden = !varios;
+  const s = SH, sec = secaoDe(ROTA), pgs = paginasDe(sec), mod = MOD_OBJ[sec];
   const atual = pgs.find((p) => p.caminho === s.caminho) || pgs[0];
-  s.pgb.querySelector('span').textContent = atual ? atual.nome : area[0];
-  s.cr.replaceChildren('~/', h('b', { text: area[1] }), atual && varios ? '/' + slug(atual.nome) : '');
-  const item = (p) => h('button', { type: 'button', class: 'it' + (atual && p.caminho === atual.caminho ? ' on' : ''), 'data-c': p.caminho, 'aria-current': atual && p.caminho === atual.caminho ? 'page' : null, onclick: () => { fechaFolha(); ir(alvoDe(sec, p.caminho), true); } },
-    icApp(p.ic), h('span', { text: p.nome }), p.caminho === '/logistica' ? h('span', { class: 'ct', hidden: true }) : null);
-  const venda = () => (mod && mod.novaVenda ? h('button', { type: 'button', class: 'btn primary sm acao', onclick: () => { fechaFolha(); mod.novaVenda(); } }, icApp('plus'), h('span', { text: 'Registrar venda' })) : null);
-  s.cp.replaceChildren(...[h('h3', { text: area[0] }), h('div', { class: 'sub', text: area[2] }), venda(), ...pgs.map(item)].filter(Boolean));
-  s.folha.replaceChildren(...[h('h4', { text: area[0] }), venda(), ...pgs.map(item)].filter(Boolean));
+  document.documentElement.dataset.app = sec; // os estilos que são só de um app (apps/apps.css) olham aqui
+  s.raiz.classList.toggle('casa', sec === 'inicio');
+  for (const b of s.raiz.querySelectorAll('[data-r]')) { if (b.dataset.r === sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  s.telas.replaceChildren(...[mod && mod.novaVenda ? h('button', { type: 'button', class: 'btn sm primary', onclick: () => mod.novaVenda() }, icApp('plus'), 'Registrar venda') : null,
+    ...pgs.map((p) => linhaTela(sec, p, atual && p.caminho === atual.caminho))].filter(Boolean));
+  s.mais.hidden = !(mod && mod.novaVenda);
+  if (s.nome.dataset.sec !== sec) { s.nome.dataset.sec = sec; s.nome.replaceChildren(palavraVira(AREA[sec] || 'Central', abreMenu, 0, { 'aria-haspopup': 'dialog' }), icApp('chevron-right')); }
+  const botao = (rotulo, icone, aqui, acao, c) => h('button', { type: 'button', class: aqui ? 'on' : '', 'data-c': c || null, 'aria-current': aqui && c ? 'page' : null, onclick: acao }, icApp(icone), h('span', { text: rotulo }), c === '/logistica' ? h('span', { class: 'ct', hidden: true }) : null);
+  const perto = pgs.slice(0, 4);
+  s.doca.classList.toggle('so', !perto.length);
+  s.doca.replaceChildren(...perto.map((p) => botao((CURTO[sec] || {})[p.caminho] || p.nome.split(' ')[0], p.ic, atual && p.caminho === atual.caminho, () => ir(alvoDe(sec, p.caminho), true), p.caminho)),
+    botao('Menu', 'menu', perto.length > 0 && !perto.includes(atual), abreMenu));
   if (mod && mod.alertas && ALERTAS_N != null) pintaAlertas(ALERTAS_N);
 }
 let ALERTAS_N = null;
-function pintaAlertas(n) {
+function pintaAlertas(n) { // o número ao lado de "Estoque" = produtos para repor
   ALERTAS_N = n;
-  for (const el of SH.raiz.querySelectorAll('[data-c="/logistica"] .ct')) { el.hidden = !n; el.textContent = n; el.title = n + (n === 1 ? ' produto para repor' : ' produtos para repor'); }
-  for (const el of SH.raiz.querySelectorAll('[data-r="amazon"] .bd')) { el.hidden = !n; el.textContent = n; }
+  for (const el of document.querySelectorAll('[data-c="/logistica"] .ct')) { el.hidden = !n; el.textContent = n; el.title = n + (n === 1 ? ' produto para repor' : ' produtos para repor'); }
+}
+// ---- o menu de tela cheia do celular: as palavras, as telas do app aberto e o que é da conta
+let MENU = null;
+function abreMenu() {
+  if (MENU) { MENU(); return; }
+  if (!SH || !SH.raiz.isConnected) return;
+  const antes = document.activeElement, equipe = PAPEL === 'equipe', sec = secaoDe(ROTA);
+  const fecha = () => { document.removeEventListener('keydown', tecla, true); el.remove(); document.body.classList.remove('tr-open'); MENU = null; if (antes && antes.isConnected) antes.focus({ preventScroll: true }); };
+  const vai = (f) => () => { fecha(); f(); };
+  const aqui = (sim) => (sim ? { 'aria-current': 'page' } : {});
+  const grandes = equipe ? (MOD_MENU.radar || []).map((m, i) => palavraVira(m.nome, vai(() => ir(alvoDe('radar', m.caminho), true)), i, aqui(m.caminho === SH.caminho)))
+    : NAV.map(([id, nome], i) => palavraVira(nome, vai(() => ir(id, true)), i, aqui(id === sec)));
+  const pgs = equipe ? [] : paginasDe(sec);
+  const el = h('div', { class: 'tr' + (equipe ? ' muitas' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
+    h('img', { src: 'simbolo.png', alt: '' }), h('button', { type: 'button', class: 'rd tr-x', 'aria-label': 'Fechar', onclick: () => fecha() }, ic('x')),
+    h('nav', { class: 'tr-g', 'aria-label': 'Apps' }, grandes),
+    pgs.length > 1 ? h('nav', { class: 'tr-t', 'aria-label': 'Telas' }, pgs.map((p) => linhaTela(sec, p, p.caminho === SH.caminho, fecha))) : null,
+    h('div', { class: 'tr-f' }, botaoTema('chip2'),
+      equipe ? h('button', { type: 'button', class: 'chip2', onclick: vai(() => sairView()) }, icApp('power'), 'Sair') : h('button', { type: 'button', class: 'chip2', onclick: vai(() => ir('acesso', true)) }, icApp('shield'), 'Acesso'),
+      SH.chip.hidden ? null : SH.chip.cloneNode(true)));
+  const tecla = (ev) => {
+    const bs = [...el.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); fecha(); }
+    else if (['ArrowDown', 'ArrowUp', 'Tab'].includes(ev.key)) { // o foco anda só aqui dentro
+      ev.preventDefault(); bs[(i + (ev.key === 'ArrowUp' || ev.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
+    }
+  };
+  document.body.append(el); document.body.classList.add('tr-open'); MENU = fecha;
+  document.addEventListener('keydown', tecla, true); pintaTema();
+  if (ALERTAS_N != null) pintaAlertas(ALERTAS_N);
+  (el.querySelector('.fw[aria-current]') || el.querySelector('.fw')).focus({ preventScroll: true, focusVisible: false });
 }
 let RP = null; let RP_T = 0;
 const usd = (v) => 'US$ ' + Number(v || 0).toFixed(2).replace('.', ',');
@@ -764,11 +820,13 @@ async function pegaRunpod() { // lê o estado da máquina de vídeo; sem chave s
 }
 function atualizaGpu() { // chip "GPU …": só aparece se há chave da RunPod
   if (!SH || !SH.raiz.isConnected) return;
-  const c = SH.gpu, e = RP ? RP.estado : 'sem_chave';
-  c.hidden = !RP || e === 'sem_chave';
+  const e = RP ? RP.estado : 'sem_chave';
   const rot = { sem_preparo: 'GPU não preparada', preparando: 'GPU preparando…', desligada: 'GPU desligada', ligando: 'GPU ligando…', ligada: 'GPU ligada' + (RP && RP.pod && RP.pod.custoHora ? ' · ' + usd(RP.pod.custoHora) + '/h' : ''), desligando: 'GPU desligando…', erro: 'GPU com problema' }[e] || 'GPU';
-  c.className = 'sc gpu' + (['ligada', 'ligando', 'preparando'].includes(e) ? ' hot' : e === 'erro' ? ' warn' : '');
-  c.lastChild.textContent = rot; c.title = (RP && RP.msg) || (RP && RP.aviso) || 'Máquina de vídeo (RunPod)';
+  for (const c of SH.gpus) {
+    c.hidden = !RP || e === 'sem_chave';
+    c.className = 'sc gpu' + (['ligada', 'ligando', 'preparando'].includes(e) ? ' hot' : e === 'erro' ? ' warn' : '');
+    c.lastChild.textContent = rot; c.title = (RP && RP.msg) || (RP && RP.aviso) || 'Máquina de vídeo (RunPod)'; c.setAttribute('aria-label', rot);
+  }
 }
 async function ligaGpu() {
   try { const r = await call('iaRunpodLigar'); if (r.erro) throw new Error(r.mensagem || 'A RunPod não ligou a máquina.'); toast('Ligando a máquina de vídeo. Ela cobra por hora enquanto estiver ligada.', 'ok', 4500); pegaRunpod(); } catch (e) { fail(e); }
@@ -800,7 +858,7 @@ function analisa0(r) {
   if (secao === 'apps' || secao === 'visitas') return { secao: 'projetos' };
   if (secao === 'app') { const id = resto.replace(/^\//, '').split(/[/?]/)[0]; return MODS[id] ? { secao: id, caminho: '/' } : { secao: 'projetos' }; }
   if (MODS[secao]) return { secao, caminho: resto.startsWith('?') ? '/' + resto : (resto || '/') };
-  if (!VISTAS[secao]) secao = 'inicio';
+  if (!Object.hasOwn(VISTAS, secao)) secao = 'inicio';
   return { secao };
 }
 function ir(r, empurra) {
@@ -811,10 +869,11 @@ function ir(r, empurra) {
   ROTA = MODS[a.secao] ? a.secao + ':' + a.caminho : a.secao;
   s.caminho = MODS[a.secao] ? menuDeLista(a.secao, a.caminho) : '/';
   VOLTAR = alvo.slice(2);
-  fechaFolha(); closeDrawer(); atualizaCtx();
-  if (MODS[a.secao]) mostraModulo(a.secao, a.caminho);
-  else VISTAS[a.secao](s.vista);
+  if (MENU) MENU();
+  closeDrawer(); if (solta && a.secao !== 'inicio') solta(); atualizaCtx();
+  const pronta = MODS[a.secao] ? mostraModulo(a.secao, a.caminho) : VISTAS[a.secao](s.vista);
   window.scrollTo(0, 0);
+  return pronta;
 }
 const rotaDoEndereco = () => (location.hash || '').replace(/^#\/?/, '') || 'inicio';
 // chamado depois de salvar ou apagar um projeto: redesenha a tela atual
@@ -843,7 +902,7 @@ async function mostraModulo(id, caminho) {
   const s = casca(), minha = ROTA;
   let quadro = s.vista.firstElementChild;
   if (!quadro || quadro.dataset.mod !== id) {
-    quadro = h('div', { class: 'pg jx-pg', 'data-mod': id }, h('div', { class: 'jx jx-raiz' }, h('div', { class: 'jx-carrega' }, carregando(MODS[id].nome))));
+    quadro = h('div', { class: 'pg jx-pg', 'data-mod': id }, h('div', { class: 'jx jx-raiz' }, anelC('Abrindo')));
     s.vista.replaceChildren(quadro);
   }
   const raiz = quadro.querySelector('.jx-raiz');
@@ -878,9 +937,10 @@ const confirma = (titulo, texto, ok = 'Confirmar', perigo = false) => dialogo({ 
 function acoesPaleta() {
   if (PAPEL === 'equipe') {
     return [
-      { t: 'Buscar clientes no Google Maps', s: 'Clientes', ic: 'radar', f: () => ir('radar', true) },
-      { t: 'Influenciadores', s: 'Clientes', ic: 'star', f: () => ir('radar/influenciadores', true) },
-      { t: 'Lista de ligações', s: 'Clientes', ic: 'user', f: () => ir('radar/clientes', true) },
+      { t: 'Buscar clientes no Google Maps', s: 'Clientes', ic: 'search', f: () => ir('radar/buscar', true) },
+      { t: 'Ver as respostas do WhatsApp', s: 'Clientes', ic: 'whats', f: () => ir('radar/whatsapp/conversas', true) },
+      { t: 'Ver as respostas do e-mail', s: 'Clientes', ic: 'mail', f: () => ir('radar/email/respostas', true) },
+      { t: 'Trocar claro e escuro', s: 'Visual', ic: 'sun', f: () => window.__snTema.troca() },
       { t: 'Trocar minha senha', s: 'Conta', ic: 'key', f: () => trocaMinhaSenha() },
       { t: 'Sair deste aparelho', s: 'Conta', ic: 'power', f: () => sairView() },
     ];
@@ -888,13 +948,16 @@ function acoesPaleta() {
   return [
     { t: 'Registrar venda', s: 'Loja', ic: 'plus', f: () => novaVenda() },
     { t: 'Achar produto para vender', s: 'Loja', ic: 'search', f: () => ir('amazon/garimpo', true) },
-    { t: 'Atualizar as vendas da Amazon', s: 'Loja', ic: 'refresh', f: () => sincronizaAmazon() },
-    { t: 'Buscar clientes no Google Maps', s: 'Clientes', ic: 'radar', f: () => ir('radar', true) },
+    { t: 'Atualizar as vendas da Amazon', s: 'Loja', ic: 'refresh', f: () => pedeAmazon() },
+    { t: 'Buscar clientes no Google Maps', s: 'Clientes', ic: 'search', f: () => ir('radar/buscar', true) },
+    { t: 'Ver as respostas do WhatsApp', s: 'Clientes', ic: 'whats', f: () => ir('radar/whatsapp/conversas', true) },
+    { t: 'Ver as respostas do e-mail', s: 'Clientes', ic: 'mail', f: () => ir('radar/email/respostas', true) },
     { t: 'Criar foto ou vídeo de modelo', s: 'IA', ic: 'sparkles', f: () => ir('ia/criar', true) },
     ...(RP && RP.estado === 'desligada' ? [{ t: 'Ligar a máquina de vídeo (RunPod)', s: 'IA', ic: 'power', f: () => ligaGpu() }] : []),
     ...(RP && ['ligada', 'ligando'].includes(RP.estado) ? [{ t: 'Desligar a máquina de vídeo (RunPod)', s: 'IA', ic: 'power', f: () => desligaGpu() }] : []),
     ...(RP && ['sem_preparo', 'erro'].includes(RP.estado) ? [{ t: 'Preparar a máquina de vídeo (RunPod)', s: 'IA', ic: 'sliders', f: () => ir('ia/conexoes', true) }] : []),
     { t: 'Nova visita (Cardápio 3D)', s: 'Projetos', ic: 'calendar', f: () => visitaDrawer(null) },
+    { t: 'Trocar claro e escuro', s: 'Visual', ic: 'sun', f: () => window.__snTema.troca() },
     { t: 'Aparelhos conectados', s: 'Acesso', ic: 'shield', f: () => ir('acesso', true) },
     { t: 'Sair deste aparelho', s: 'Acesso', ic: 'power', f: () => sairView() },
   ];
@@ -903,22 +966,15 @@ function destinosPaleta() {
   const lista = [];
   const equipe = PAPEL === 'equipe';
   for (const [id, nome, icone] of (equipe ? NAV.filter(([x]) => x === 'radar') : [...NAV, ...NAV_BAIXO])) lista.push({ t: nome, s: 'Ir para', ic: icone, f: () => ir(id, true) });
-  for (const id of (equipe ? ['radar'] : Object.keys(MODS))) for (const m of MOD_MENU[id] || []) lista.push({ t: AREA[id][0] + ' · ' + m.nome, s: 'Ir para', ic: m.ic, f: () => ir(id + (m.caminho === '/' ? '' : m.caminho), true) });
+  for (const id of (equipe ? ['radar'] : Object.keys(MODS))) for (const m of MOD_MENU[id] || []) lista.push({ t: AREA[id] + ' · ' + m.nome, s: 'Ir para', ic: m.ic, f: () => ir(id + (m.caminho === '/' ? '' : m.caminho), true) });
   return lista;
-}
-async function sincronizaAmazon() {
-  try {
-    const r = await call('amazonSincronizar');
-    if (r.erro) throw new Error(r.mensagem || 'O Painel Amazon não respondeu.');
-    toast(r.jaRodando ? 'Já estava atualizando. Os números chegam em instantes.' : 'Pedi à Amazon. Os números novos chegam em 1 ou 2 minutos.', 'ok', 4500);
-  } catch (e) { fail(e); }
 }
 let PAL = null;
 function abrePaleta() {
   if (PAL || !SH || !SH.raiz.isConnected) return;
   const todos = [...acoesPaleta().map((x) => ({ ...x, g: 'Ações' })), ...destinosPaleta().map((x) => ({ ...x, g: 'Ir para' }))];
   let sel = 0, vis = todos;
-  const inp = h('input', { type: 'text', placeholder: 'buscar ou executar…', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Buscar ou executar' });
+  const inp = h('input', { type: 'text', placeholder: 'Ir para uma tela ou fazer algo', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Buscar ou executar' });
   const lista = h('div', { class: 'lista', role: 'listbox' });
   const fecha = () => { document.removeEventListener('keydown', tecla, true); el.remove(); document.body.classList.remove('pl-open'); PAL = null; };
   const roda = (x) => { fecha(); if (x) x.f(); };
@@ -942,7 +998,7 @@ function abrePaleta() {
   };
   inp.addEventListener('input', () => { sel = 0; pinta(); });
   const el = h('div', { class: 'pl', onclick: (ev) => { if (ev.target === el) fecha(); } },
-    h('div', { class: 'pb', role: 'dialog', 'aria-label': 'Buscar ou executar' }, h('div', { class: 'in' }, h('b', { text: '>' }), inp), lista,
+    h('div', { class: 'pb', role: 'dialog', 'aria-label': 'Buscar ou executar' }, h('div', { class: 'in' }, icApp('search'), inp), lista,
       h('div', { class: 'ft' }, h('span', { text: '↑↓ escolher' }), h('span', { text: 'Enter abrir' }), h('span', { text: 'Esc fechar' }))));
   document.body.append(el); document.body.classList.add('pl-open'); PAL = el;
   document.addEventListener('keydown', tecla, true); pinta(); inp.focus();
@@ -958,152 +1014,118 @@ addEventListener('keydown', (ev) => {
 function cabeca(titulo, sub, ...acoes) {
   return h('header', { class: 'pg-hd' }, h('div', {}, h('h1', { text: titulo }), sub ? h('p', { class: 'muted cap', text: sub }) : null), acoes.length ? h('div', { class: 'pg-acts' }, acoes) : null);
 }
-function botaoAtualizar(depois) {
-  return h('button', { class: 'btn ghost icon-btn', type: 'button', title: 'Atualizar os números', 'aria-label': 'Atualizar os números', onclick: () => { FORCAR = true; depois(); } }, ic('sync'));
+const carregando = () => anelC('Abrindo');
+function anel(palavra, cls = '') { // o anel de luz com a palavra acendendo letra por letra (estilos em admin.css)
+  return h('div', { class: 'anel ' + cls, role: 'status' }, h('i', { class: 'anel-luz' }),
+    h('span', { class: 'anel-tx', 'aria-hidden': 'true' }, [...palavra].map((c, i) => h('b', { style: '--i:' + i, text: c }))), h('span', { class: 'so-leitor', text: palavra }));
 }
-function carregando(titulo) { return h('section', { class: 'card carregando', 'aria-busy': 'true' }, h('div', { class: 'card-hd' }, h('h2', { text: titulo })), h('div', { class: 'sk' }), h('div', { class: 'sk curto' }), h('div', { class: 'sk' })); }
+const anelC = (palavra) => h('div', { class: 'anel-caixa noite' }, anel(palavra));
+// a cena de tela cheia: está na página antes do JavaScript e volta depois do login, até a primeira tela ficar pronta
+function cena(palavra) {
+  let c = document.getElementById('cena');
+  if (!c || c.classList.contains('sai')) { if (c) c.remove(); c = h('div', { id: 'cena', class: 'cena noite' }, anel(palavra)); document.body.append(c); }
+  return c;
+}
+function fechaCena() { const c = document.getElementById('cena'); if (!c || c.classList.contains('sai')) return; c.classList.add('sai'); setTimeout(() => c.remove(), 420); }
 function erroCard(msg, tentar) {
   return h('section', { class: 'card' }, h('p', { class: 'err', text: msg }), tentar ? h('div', { class: 'prod-acts' }, h('button', { class: 'btn sm', type: 'button', onclick: tentar }, 'Tentar de novo')) : null);
 }
 function falhaNaTela(alvo, e, tentar) { if (e instanceof SessaoError) { fail(e); return; } alvo.replaceChildren(erroCard(e.message || 'Não deu para carregar agora.', tentar)); }
 
-function grafico(serie, mes) {
-  const max = Math.max(0, ...serie.map((x) => x.v));
-  if (!serie.length || max <= 0) return null;
-  const NS = 'http://www.w3.org/2000/svg', hojeK = hojeLocal();
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${serie.length * 10} 50`); svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('class', 'barras'); svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Faturamento por dia em ' + mes + '. Maior dia: ' + brl(max) + '.');
-  serie.forEach((x, i) => {
-    const base = document.createElementNS(NS, 'rect');
-    base.setAttribute('x', i * 10 + 1); base.setAttribute('y', 48); base.setAttribute('width', 8); base.setAttribute('height', 2); base.setAttribute('class', 'base');
-    svg.append(base);
-    if (x.v > 0) {
-      const hh = Math.max(2, x.v / max * 46);
-      const r = document.createElementNS(NS, 'rect');
-      r.setAttribute('x', i * 10 + 1); r.setAttribute('y', 48 - hh); r.setAttribute('width', 8); r.setAttribute('height', hh); r.setAttribute('rx', 1.5);
-      r.setAttribute('class', 'b' + (x.d === hojeK ? ' hoje' : ''));
-      const t = document.createElementNS(NS, 'title'); t.textContent = dataBR(x.d).slice(0, 5) + ': ' + brl(x.v); r.append(t);
-      svg.append(r);
-    }
-  });
-  return h('figure', { class: 'graf' }, svg, h('figcaption', {}, h('span', { text: '1º de ' + mes }), h('span', { text: 'hoje' })));
-}
-function linhaSinc(A, soBotao) {
-  const o = (A.tarefas || {}).orders;
-  const txt = A.rodando ? 'Atualizando com a Amazon agora…' : o ? 'Pedidos conferidos ' + quando(o.em) + (o.msg ? ' · ' + o.msg : '') : 'Ainda sem atualização da Amazon';
-  const rot = h('span', { text: 'Atualizar agora' });
-  const btn = h('button', { class: 'btn sm', type: 'button' }, ic('sync'), rot);
-  btn.addEventListener('click', async () => {
-    btn.disabled = true; rot.textContent = 'Pedindo…';
-    try {
-      const r = await call('amazonSincronizar');
-      if (r.erro) throw new Error(r.mensagem || 'O Painel Amazon não respondeu.');
-      toast(r.jaRodando ? 'Já estava atualizando. Os números chegam em instantes.' : 'Pedi à Amazon. Os números novos chegam em 1 ou 2 minutos.', 'ok', 4500);
-      setTimeout(() => { if (ROTA === 'inicio') { FORCAR = true; VISTAS.inicio(SH.vista); } }, 75000);
-    } catch (e) { fail(e); }
-    btn.disabled = false; rot.textContent = 'Atualizar agora';
-  });
-  return h('div', { class: 'sinc' + (soBotao ? ' so' : '') }, soBotao ? h('span', { class: 'muted', text: A.rodando ? 'Atualizando agora…' : 'Quer ver as vendas mais novas já?' }) : h('span', { class: 'muted', text: txt }), btn);
-}
 function ultimaTxt(u) {
   if (!u || !u.data) return '';
   const dias = Math.round((new Date(hojeLocal() + 'T12:00:00') - new Date(u.data + 'T12:00:00')) / 86400000);
   return ' · a última foi em ' + dataBR(u.data).slice(0, 5) + (dias > 1 ? ', há ' + dias + ' dias' : '');
 }
-function linhaVisita(v) {
-  return h('div', { class: 'vl' }, h('span', { class: 'vl-cor', style: `--c1:#${v.cor};--c2:#${v.cor2}`, 'aria-hidden': 'true' }),
-    h('div', { class: 'ap-tt' }, h('b', { text: v.negocio || v.nome }), h('small', { text: [dataCurta(v.quando), v.cidade, 'Cardápio 3D'].filter(Boolean).join(' · ') })),
-    h('button', { class: 'btn sm', type: 'button', onclick: () => qrVisita(v) }, ic('qr'), 'Mostrar'));
-}
-// ---- telas
-function atalho(icone, titulo, sub, fn) {
-  return h('button', { type: 'button', class: 'at', onclick: fn }, h('span', { class: 'at-ic' }, icApp(icone)), h('span', { class: 'at-tx' }, h('b', { text: titulo }), h('small', { text: sub })));
-}
-function itemFazer(icone, texto, tipo, fn) {
-  return h('li', {}, h('button', { type: 'button', class: 'al al-' + tipo, onclick: fn }, icApp(icone), h('span', { text: texto }), icApp('chevron-right')));
-}
+// ---- Início: os blocos do dia, ao lado das palavras. Arrastam como os do Painel de clientes.
 const novaVenda = () => modulo('amazon').then((m) => m.novaVenda()).catch(fail);
-function blocoDinheiro(A) {
-  const mes = mesNome(A.de || hojeLocal()), ant = A.anterior || {}, m = A.mes || {};
-  const delta = ant.faturamento > 0 && m.faturamento > 0 ? Math.round((m.faturamento - ant.faturamento) / ant.faturamento * 100) : null;
-  return h('section', { class: 'card bt bt-din' },
-    h('div', { class: 'card-hd' }, h('div', {}, h('span', { class: 'bt-lab' }, icApp('cart'), 'Loja Amazon'), h('h2', { text: 'Faturamento em ' + mes })),
-      h('button', { class: 'btn sm', type: 'button', onclick: () => ir('amazon', true) }, 'Abrir a loja', ic('go'))),
-    A.erro ? h('p', { class: 'err', text: A.erro }) : [
-      h('div', { class: 'bt-din-l' },
-        h('div', {}, h('b', { class: 'num bt-big', text: brl(m.faturamento) }),
-          h('p', { class: 'm-note' }, m.pedidos ? plural(m.pedidos, 'pedido', 'pedidos') + ' · ticket médio ' + brl(m.ticket) : 'Nenhuma venda em ' + mes + ' até agora' + ultimaTxt(A.ultimaVenda),
-            delta !== null ? h('span', { class: 'delta ' + (delta >= 0 ? 'up' : 'down'), text: (delta >= 0 ? '+' : '') + delta + '%' }) : null),
-          ant.faturamento > 0 ? h('p', { class: 'm-note fraco', text: 'Nos ' + (A.serie || []).length + ' dias anteriores: ' + brl(ant.faturamento) + ' em ' + plural(ant.pedidos, 'pedido', 'pedidos') }) : null),
-        h('div', { class: 'mini' }, h('small', { text: 'Hoje' }), h('b', { class: 'num', text: brl((A.hoje || {}).faturamento) }), h('span', { text: plural((A.hoje || {}).pedidos || 0, 'pedido', 'pedidos') }))),
-      grafico(A.serie || [], mes), linhaSinc(A)]);
+const hora = (iso) => { const d = new Date(/[zZ]$|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + '-03:00'); return isNaN(d) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+const milhar = (n) => Number(n || 0).toLocaleString('pt-BR');
+function bloco(id, nome, largo, lado, ...corpo) { // largo: true = dois lugares; 'cel' = dois só no celular
+  return h('section', { class: 'gw' + (largo === true ? ' w2' : largo ? ' wc' : ''), 'data-bloco': id, 'data-nome': nome, tabindex: '0', 'aria-label': nome }, h('header', {}, h('h2', { text: nome }), lado), h('div', { class: 'gw-x' }, corpo));
 }
-function blocoFazer(c, vis) {
-  const A = c.amazon || {}, R = c.radar || {}, itens = [];
-  if (A.conectada === false) itens.push(itemFazer('alert', 'A Amazon não está ligada à loja', 'err', () => ir('amazon/config', true)));
-  for (const [k, t] of Object.entries(A.tarefas || {})) if (!t.ok) itens.push(itemFazer('alert', (NOME_TAREFA[k] || k) + ' não atualizou: ' + t.msg, 'err', () => ir('amazon/config', true)));
-  if (A.reporTotal) itens.push(itemFazer('box', plural(A.reporTotal, 'produto para repor', 'produtos para repor'), 'warn', () => ir('amazon/logistica?aba=estoque', true)));
-  if (A.mes && A.mes.semCusto) itens.push(itemFazer('alert', plural(A.mes.semCusto, 'venda sem o custo do produto', 'vendas sem o custo do produto'), 'warn', () => ir('amazon/produtos', true)));
-  if (A.envios) itens.push(itemFazer('truck', plural(A.envios, 'compra a caminho', 'compras a caminho'), 'info', () => ir('amazon/logistica', true)));
-  const hj = hojeLocal(), prox = vis.filter((v) => v.quando && v.quando >= hj).sort((a, b) => a.quando.localeCompare(b.quando))[0];
-  if (prox) itens.push(itemFazer('calendar', 'Visita ' + (prox.quando === hj ? 'hoje' : dataCurta(prox.quando)) + ': ' + (prox.negocio || prox.nome), 'info', () => qrVisita(prox)));
-  if (R && !R.erro && R.novo) itens.push(itemFazer('user', plural(R.novo, 'negócio esperando a sua ligação', 'negócios esperando a sua ligação'), 'info', () => ir('radar/clientes', true)));
-  return h('section', { class: 'card bt bt-faz' },
-    h('div', { class: 'card-hd' }, h('div', {}, h('span', { class: 'bt-lab' }, icApp('check-circle'), 'Agora'), h('h2', { text: 'Precisa de você' }))),
-    itens.length ? h('ul', { class: 'alertas' }, itens) : h('p', { class: 'bt-ok' }, icApp('check-circle'), 'Tudo em dia.'));
+const linhaB = (cor, texto, valor, fn) => h('li', {}, fn ? h('button', { type: 'button', onclick: fn }, h('i', { class: 'pt ' + cor }), h('span', { text: texto }), valor != null ? h('b', { text: valor }) : icApp('arrow-right'))
+  : h('div', {}, h('i', { class: 'pt ' + cor }), h('span', { text: texto }), h('b', { text: valor })));
+const linkB = (texto, fn) => h('button', { type: 'button', class: 'gw-a', onclick: fn }, h('span', { text: texto }), icApp('arrow-right'));
+function pilulas(serie, texto, rotulo) { // uma pílula por dia: cinza, e só a de hoje azul
+  const max = Math.max(0, ...serie.map((x) => x.v)), hj = hojeLocal();
+  if (!serie.length || max <= 0) return null;
+  return h('div', { class: 'bd', role: 'img', 'aria-label': rotulo + '. Maior dia: ' + texto(max) + '.' },
+    serie.map((x) => h('i', { class: (x.d === hj ? 'hoje' : '') + (x.v > 0 ? '' : ' z'), 'data-dica': (x.d === hj ? 'Hoje' : dataBR(x.d).slice(0, 5)) + ': ' + texto(x.v) }, h('b', { style: 'height:' + (x.v > 0 ? Math.max(7, Math.round(x.v / max * 100)) : 0) + '%' }))));
 }
-function blocoProjetosInicio() {
-  const ps = (data && data.projetos) || [];
-  return h('section', { class: 'card bt bt-proj' },
-    h('div', { class: 'card-hd' }, h('div', {}, h('span', { class: 'bt-lab' }, icApp('grid'), 'Projetos'), h('h2', { text: 'O que você vende' })),
-      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => ir('projetos', true) }, 'Ver projetos', ic('go'))),
-    ps.length ? h('div', { class: 'bt-pjs' }, ps.map((p) => {
-      const l = linkPrevia(p), cat = CAT_TXT[catDe(p)];
-      return h('button', { type: 'button', class: 'bt-pj', onclick: () => (l ? viewSite({ rotulo: p.nome, url: l.url }) : ir('projetos', true)) },
-        h('span', { class: 'selo ' + CAT_TOM[catDe(p)] }, ic(IC_PROJ[p.id] || CAT_IC[catDe(p)])),
-        h('span', { class: 'ap-tt' }, h('b', { text: p.nome }), h('small', { text: cat })), ic('eye'));
-    })) : h('p', { class: 'muted', text: 'Nenhum projeto ainda.' }));
+async function pedeAmazon() {
+  try {
+    const r = await call('amazonSincronizar');
+    if (r.erro) throw new Error(r.mensagem || 'O Painel Amazon não respondeu.');
+    toast(r.jaRodando ? 'Já estava atualizando. Os números chegam em instantes.' : 'Pedi à Amazon. Os números novos chegam em 1 ou 2 minutos.', 'ok', 4500);
+    setTimeout(() => { if (ROTA === 'inicio') { FORCAR = true; VISTAS.inicio(SH.vista); } }, 75000);
+  } catch (e) { fail(e); }
+}
+function blocoMes(A) {
+  const mes = mesNome(A.de || hojeLocal()), ant = A.anterior || {}, m = A.mes || {}, nome = 'Faturamento de ' + mes;
+  if (A.erro) return bloco('mes', nome, true, null, h('p', { class: 'gw-t', text: A.erro }), linkB('Abrir a loja', () => ir('amazon', true)));
+  const d = ant.faturamento > 0 && m.faturamento > 0 ? Math.round((m.faturamento - ant.faturamento) / ant.faturamento * 100) : null, o = (A.tarefas || {}).orders;
+  const conf = h('button', { type: 'button', class: 'gw-c', title: 'Pedir os pedidos novos à Amazon agora', onclick: () => pedeAmazon() }, h('i', { class: 'pt ' + (A.rodando ? 'vivo' : o ? 'ok' : '') }), A.rodando ? 'atualizando' : o ? 'conferido ' + hora(o.em) : 'atualizar', icApp('refresh'));
+  const sub = m.pedidos ? plural(m.pedidos, 'pedido', 'pedidos') + ' · ticket ' + brl(m.ticket) : 'nenhuma venda em ' + mes + ultimaTxt(A.ultimaVenda);
+  return bloco('mes', nome, true, conf,
+    h('p', { class: 'gw-n' }, brl(m.faturamento), h('small', { text: sub })),
+    d !== null ? h('p', { class: 'gw-d ' + (d >= 0 ? 'up' : 'down') }, icApp(d >= 0 ? 'arrow-up' : 'arrow-down'), Math.abs(d) + '%', h('span', { text: 'que nos ' + (A.serie || []).length + ' dias de antes' })) : null,
+    h('div', { class: 'gw-v' }, pilulas(A.serie || [], brl, 'Faturamento por dia em ' + mes)));
+}
+function blocoHoje(A) {
+  const t = A.hoje || {};
+  return bloco('hoje', 'Hoje na loja', false, null, h('p', { class: 'gw-n' }, brl(t.faturamento)), h('p', { class: 'gw-t', text: plural(t.pedidos || 0, 'pedido', 'pedidos') + (A.envios ? ' · ' + plural(A.envios, 'compra a caminho', 'compras a caminho') : '') }), linkB('Registrar venda', novaVenda));
 }
 function blocoClientes(R) {
-  const tot = R && !R.erro ? (R.novo || 0) + (R.contatado || 0) + (R.interessado || 0) + (R.fechado || 0) : 0;
-  const parte = (n, cls, t) => (n ? h('i', { class: 'fx ' + cls, style: `flex:${n}`, title: t + ': ' + n }) : null);
-  return h('section', { class: 'card bt bt-cli' },
-    h('div', { class: 'card-hd' }, h('div', {}, h('span', { class: 'bt-lab' }, icApp('radar'), 'Novos clientes'), h('h2', { text: 'Quem procurar' })),
-      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => ir('radar/clientes', true) }, 'Lista de ligações', ic('go'))),
-    !R || R.erro ? h('p', { class: 'err', text: 'O Radar não respondeu agora.' }) : [
-      h('div', { class: 'funil', role: 'img', 'aria-label': `${R.novo} sem contato, ${R.contatado} contatados, ${R.interessado} interessados, ${R.fechado || 0} fechados` },
-        parte(R.novo, 'f1', 'Sem contato'), parte(R.contatado, 'f2', 'Contatados'), parte(R.interessado, 'f3', 'Interessados'), parte(R.fechado, 'f4', 'Fechados')),
-      h('div', { class: 'funil-leg' },
-        [['f1', 'Sem contato', R.novo], ['f2', 'Contatados', R.contatado], ['f3', 'Interessados', R.interessado], ['f4', 'Fechados', R.fechado || 0]].map(([k, t, n]) => h('span', {}, h('i', { class: 'fx ' + k }), t, h('b', { class: 'num', text: String(n || 0) })))),
-      h('p', { class: 'muted small', text: plural(tot, 'negócio encontrado', 'negócios encontrados') + ' no Google Maps.' }),
-      h('div', { class: 'prod-acts' }, h('button', { class: 'btn sm primary', type: 'button', onclick: () => ir('radar/clientes', true) }, 'Ligar agora'), h('button', { class: 'btn sm', type: 'button', onclick: () => ir('radar', true) }, 'Buscar mais no Maps'))]);
+  if (!R || R.erro) return bloco('clientes', 'Clientes', false, null, h('p', { class: 'gw-t', text: 'O Radar não respondeu agora.' }), linkB('Abrir o painel', () => ir('radar', true)));
+  const taxa = R.contatos ? (R.respostas / R.contatos * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '';
+  return bloco('clientes', 'Clientes', false, taxa ? h('span', { class: 'gw-c', title: 'Respostas por contato feito', text: taxa + ' respondem' }) : null,
+    h('p', { class: 'gw-n' }, milhar(R.respostas), h('small', { text: R.respostas === 1 ? 'resposta' : 'respostas' })),
+    h('ul', { class: 'gw-l gw-v' }, linhaB('azul', 'Contatos', milhar(R.contatos), () => ir('radar', true)), linhaB('', 'Coletados', milhar(R.coletados), () => ir('radar/listas', true))));
+}
+function blocoFazer(c, vis) {
+  const A = c.amazon || {}, R = c.radar || {}, it = [], hj = hojeLocal();
+  if (A.conectada === false) it.push(linhaB('ruim', 'A Amazon não está ligada à loja', null, () => ir('amazon/config', true)));
+  for (const [k, t] of Object.entries(A.tarefas || {})) if (!t.ok) it.push(linhaB('ruim', (NOME_TAREFA[k] || k) + ' não atualizou: ' + t.msg, null, () => ir('amazon/config', true)));
+  if (A.reporTotal) it.push(linhaB('meio', A.reporTotal === 1 ? 'Produto para repor' : 'Produtos para repor', milhar(A.reporTotal), () => ir('amazon/logistica?aba=estoque', true)));
+  if (A.mes && A.mes.semCusto) it.push(linhaB('meio', A.mes.semCusto === 1 ? 'Venda sem o custo do produto' : 'Vendas sem o custo do produto', milhar(A.mes.semCusto), () => ir('amazon/produtos', true)));
+  const prox = vis.filter((v) => v.quando && v.quando >= hj).sort((a, b) => a.quando.localeCompare(b.quando))[0];
+  if (prox) it.push(linhaB('azul', 'Visita: ' + (prox.negocio || prox.nome), prox.quando === hj ? 'hoje' : dataCurta(prox.quando), () => qrVisita(prox)));
+  if (!R.erro && R.novo) it.push(linhaB('azul', 'Negócios esperando a sua ligação', milhar(R.novo), () => ir('radar/clientes', true)));
+  return bloco('fazer', 'Precisa de você', true, it.length ? h('span', { class: 'gw-c', text: plural(it.length, 'coisa', 'coisas') }) : null,
+    it.length ? h('ul', { class: 'gw-l' }, it) : h('p', { class: 'gw-t' }, h('i', { class: 'pt ok' }), 'Tudo em dia.'));
 }
 function blocoVisitas(vis) {
-  const hj = hojeLocal();
-  const prox = vis.filter((v) => !v.quando || v.quando >= hj).sort((a, b) => String(a.quando || '9').localeCompare(String(b.quando || '9'))).slice(0, 3);
-  return h('section', { class: 'card bt bt-vis' },
-    h('div', { class: 'card-hd' }, h('div', {}, h('span', { class: 'bt-lab' }, icApp('calendar'), 'Visitas'), h('h2', { text: 'Próximas visitas' })),
-      h('button', { class: 'btn sm', type: 'button', onclick: () => visitaDrawer(null) }, ic('plus'), 'Nova visita')),
-    prox.length ? prox.map(linhaVisita) : h('p', { class: 'muted', text: 'Nenhuma visita marcada. Vai entrar num restaurante? Prepare o Cardápio 3D com o nome e as cores dele antes.' }));
+  const hj = hojeLocal(), prox = vis.filter((v) => !v.quando || v.quando >= hj).sort((a, b) => String(a.quando || '9').localeCompare(String(b.quando || '9'))).slice(0, 3);
+  return bloco('visitas', 'Visitas', 'cel', null,
+    prox.length ? h('ul', { class: 'gw-l' }, prox.map((v) => linhaB('azul', v.negocio || v.nome, v.quando ? dataCurta(v.quando) : '', () => qrVisita(v)))) : h('p', { class: 'gw-t', text: 'Vai entrar num restaurante? Leve o Cardápio 3D com o nome e as cores dele.' }),
+    linkB('Preparar visita', () => visitaDrawer(null)));
 }
-VISTAS.inicio = (v) => {
+const OUTROS_APPS = ['dads', 'cardapio', 'imob', 'site'];
+function blocoOutros() { // os outros apps, com as mesmas palavras que viram
+  return bloco('outros', 'Seus sites', 'cel', null, h('div', { class: 'gw-w gw-v' }, OUTROS_APPS.map((id, i) => palavraVira(APPS_C[id].nome.replace(/^Site /, ''), () => viewSite({ rotulo: APPS_C[id].nome, url: APPS_C[id].url }), i))));
+}
+const K_ORDEM = 'sn-admin-inicio-ordem'; let solta = null;
+VISTAS.inicio = async (v) => {
   const hr = new Date().getHours();
   const ola = hr < 5 ? 'Boa noite' : hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
   const dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const atalhos = h('div', { class: 'atalhos' },
-    atalho('plus', 'Registrar venda', 'Loja Amazon', novaVenda),
-    atalho('search', 'Achar produto', 'Para vender na Amazon', () => ir('amazon/garimpo', true)),
-    atalho('radar', 'Buscar clientes', 'No Google Maps', () => ir('radar', true)),
-    atalho('sparkles', 'Criar conteúdo', 'Fotos e vídeos das modelos', () => ir('ia/criar', true)),
-    atalho('calendar', 'Nova visita', 'Cardápio 3D do negócio', () => visitaDrawer(null)));
-  const corpo = h('div', { class: 'bento' }, carregando('Loja Amazon'), carregando('Precisa de você'));
-  v.replaceChildren(h('div', { class: 'pg' }, cabeca(ola, dia, botaoAtualizar(() => VISTAS.inicio(v))), corpo));
-  Promise.all([pegaCentral(), pegaVisitas().catch(() => [])]).then(([c, vis]) => {
+  const corpo = h('div', { class: 'gd' }, anelC('Abrindo'));
+  v.replaceChildren(h('div', { class: 'pg' }, h('header', { class: 'gd-t' }, h('h1', { text: ola }), h('p', { class: 'cap', text: dia }), h('p', { class: 'so-mouse', text: 'arraste os blocos' })), corpo));
+  try {
+    const [c, vis] = await Promise.all([pegaCentral(), pegaVisitas().catch(() => [])]);
     if (ROTA !== 'inicio' || !corpo.isConnected) return;
-    corpo.replaceChildren(blocoDinheiro(c.amazon || {}), blocoFazer(c, vis), blocoProjetosInicio(), blocoClientes(c.radar), blocoVisitas(vis));
-  }).catch((e) => falhaNaTela(corpo, e, () => VISTAS.inicio(v)));
+    const A = c.amazon || {};
+    corpo.replaceChildren(blocoMes(A), blocoHoje(A), blocoClientes(c.radar), blocoFazer(c, vis), blocoVisitas(vis), blocoOutros());
+    [...corpo.children].forEach((el, i) => el.style.setProperty('--n', i));
+    corpo.classList.add('entra');
+    pegaBlocos().then((m) => {
+      if (!corpo.isConnected) return;
+      if (solta) solta();
+      const g = m.grade(corpo, { ler: () => { try { return JSON.parse(store.get(K_ORDEM) || 'null'); } catch (e) { return null; } }, guardar: (o) => store.set(K_ORDEM, JSON.stringify(o)) }), d = m.ligaDicas(corpo);
+      solta = () => { g.fim(); d(); solta = null; };
+    }).catch(() => { /* sem arrastar: os blocos continuam valendo */ });
+  } catch (e) { falhaNaTela(corpo, e, () => VISTAS.inicio(v)); }
 };
 
 // ---- visitas: a demonstração com o nome e as cores do cliente, pronta antes de entrar no negócio
@@ -1134,7 +1156,7 @@ function cardVisita(v) {
 async function qrVisita(v) {
   const link = linkVisita(v);
   const img = h('img', { class: 'qr', alt: 'QR Code da demonstração de ' + (v.negocio || v.nome), width: 220, height: 220 });
-  try { img.src = await window.QRLib.toDataURL(link, { margin: 1, width: 440, color: { dark: '#0b1f4b', light: '#ffffff' } }); } catch (e) { img.alt = 'Não consegui desenhar o QR Code: use o link.'; }
+  try { img.src = await window.QRLib.toDataURL(link, { margin: 1, width: 440, color: { dark: '#0a0a0a', light: '#ffffff' } }); } catch (e) { img.alt = 'Não consegui desenhar o QR Code: use o link.'; }
   const inp = h('input', { class: 'input', type: 'text', readonly: true, value: link, 'aria-label': 'Link da demonstração', onfocus: () => inp.select() });
   openDrawer('qv-title',
     h('header', {}, h('div', { class: 'tt' }, h('h2', { id: 'qv-title', text: v.negocio || v.nome }), h('small', { class: 'muted', text: 'Cardápio 3D com o nome e as cores do negócio' })),
@@ -1236,7 +1258,6 @@ function cardProjeto(p) {
   const cliente = p.cliente && !/^produto star-net/i.test(p.cliente) ? p.cliente : '';
   const acoes = [l ? h('button', { class: 'btn sm primary', type: 'button', onclick: () => viewSite({ rotulo: p.nome, url: l.url }) }, ic('eye'), 'Abrir') : null];
   if (p.id === 'cardapio-3d') acoes.push(h('button', { class: 'btn sm', type: 'button', onclick: () => visitaDrawer(null) }, icApp('calendar'), 'Preparar visita'));
-  if (catDe(p) === 'clinicas') acoes.push(h('button', { class: 'btn sm', type: 'button', onclick: () => ir('radar/site-clinica', true) }, icApp('sparkles'), 'Site de clínica'));
   acoes.push(h('button', { class: 'btn sm ghost', type: 'button', onclick: () => detailDrawer(p) }, 'Links e notas'));
   acoes.push(h('button', { class: 'btn sm ghost icon-btn', type: 'button', title: 'Editar projeto', 'aria-label': 'Editar ' + p.nome, onclick: () => editDrawer(p) }, ic('edit')));
   return h('article', { class: 'pj2' },
@@ -1275,7 +1296,7 @@ VISTAS.projetos = (v) => {
   const secs = grupos.map(([k, t, ps]) => h('section', { class: 'cat' },
     h('header', { class: 'cat-hd' }, h('span', { class: 'selo ' + CAT_TOM[k] }, ic(CAT_IC[k])),
       h('div', { class: 'cat-tt' }, h('h2', { text: t }), h('small', { class: 'muted', text: plural(ps.length, 'projeto', 'projetos') })),
-      CAT_BUSCA[k] ? h('div', { class: 'pg-acts' }, h('button', { class: 'btn sm', type: 'button', onclick: () => ir('radar?q=' + encodeURIComponent(CAT_BUSCA[k]), true) }, icApp('radar'), 'Achar ' + t.toLowerCase() + ' no Maps')) : null),
+      CAT_BUSCA[k] ? h('div', { class: 'pg-acts' }, h('button', { class: 'btn sm', type: 'button', onclick: () => ir('radar/buscar?q=' + encodeURIComponent(CAT_BUSCA[k]), true) }, icApp('radar'), 'Achar ' + t.toLowerCase() + ' no Maps')) : null),
     ps.length ? h('div', { class: 'pjs2' }, ps.map(cardProjeto)) : null,
     k === 'restaurantes' ? blocoVisitasProj() : null));
   v.replaceChildren(h('div', { class: 'pg' },
@@ -1328,7 +1349,7 @@ VISTAS.acesso = (v) => {
       h('div', { class: 'card-hd' }, h('h2', { text: plural(lista.length, 'aparelho', 'aparelhos') })),
       ...lista.map((x) => h('div', { class: 'dev' + (x.atual ? ' atual' : '') },
         h('span', { class: 'ic2' }, ic(/iPhone|iPad|Android/i.test(x.nome) ? 'phone' : 'monitor')),
-        h('div', { class: 'dev-tx' }, h('b', {}, x.nome, x.atual ? h('span', { class: 'tag', text: 'ESTE APARELHO' }) : null),
+        h('div', { class: 'dev-tx' }, h('b', {}, x.nome, x.atual ? h('span', { class: 'tag', text: 'este aparelho' }) : null),
           h('small', { text: (x.criada ? 'entrou ' + quandoMs(x.criada) + ' · ' : '') + 'usado ' + haQuanto(x.ultimo) + ' · vale até ' + dataBR(new Date(x.ate).toISOString().slice(0, 10)).slice(0, 5) })),
         h('button', { class: 'btn sm ' + (x.atual ? 'ghost' : 'danger'), type: 'button', onclick: () => revoga(x) }, x.atual ? 'Sair' : 'Revogar')))));
   };
@@ -1392,16 +1413,16 @@ async function trocaMinhaSenha() {
   } catch (e) { idle(); fail(e); }
 }
 function minhaSenhaSecao() {
-  return h('section', { class: 'card', style: 'margin-top:16px' },
+  return h('section', { class: 'card', style: 'margin-top:12px' },
     h('div', { class: 'card-hd' }, h('h2', { text: 'Seu login' }), h('button', { class: 'btn sm', type: 'button', onclick: () => trocaMinhaSenha() }, 'Trocar minha senha')),
     h('p', { class: 'muted', text: 'Você entra com o seu e-mail e a sua senha (sem código). Esqueceu a senha? Peça um link novo para criar outra.' }));
 }
 function equipeSecao() {
   const lista = h('div', {}, carregando('Equipe'));
   const add = h('button', { class: 'btn primary sm', type: 'button' }, 'Adicionar pessoa');
-  const sec = h('section', { class: 'card', style: 'margin-top:16px' },
+  const sec = h('section', { class: 'card', style: 'margin-top:12px' },
     h('div', { class: 'card-hd' }, h('h2', { text: 'Equipe' }), add),
-    h('p', { class: 'muted', text: 'Quem é da equipe entra com o e-mail e a senha dela e só vê Novos clientes: buscar no Maps, Influenciadores, lista de ligações e sites dos clientes. Vendas, e-mails, chaves, IA, projetos e esta tela ficam só com você.' }),
+    h('p', { class: 'muted', text: 'Quem é da equipe entra com o e-mail e a senha dela e só vê Clientes: busca, listas, WhatsApp, Instagram, e-mail, ligações e influenciadores. Vendas, chaves, IA, projetos e esta tela ficam só com você.' }),
     lista);
   const carrega = async () => {
     let r;
@@ -1414,7 +1435,7 @@ function equipeSecao() {
       const situacao = !m.ativo ? 'desligada' : m.temSenha ? 'senha criada' + (m.ultimo ? ' · entrou ' + haQuanto(m.ultimo) : '') : m.convite ? 'convite até ' + quandoMs(m.convite) : 'convite vencido';
       return h('div', { class: 'dev' },
         h('span', { class: 'ic2' }, ic('person')),
-        h('div', { class: 'dev-tx' }, h('b', {}, m.nome, m.ativo ? null : h('span', { class: 'tag', text: 'DESLIGADA' })),
+        h('div', { class: 'dev-tx' }, h('b', {}, m.nome, m.ativo ? null : h('span', { class: 'tag', text: 'desligada' })),
           h('small', { text: m.email + ' · ' + situacao + (m.sessoes ? ' · ' + plural(m.sessoes, 'aparelho dentro', 'aparelhos dentro') : '') })),
         h('div', { class: 'acts' },
           h('button', { class: 'btn sm', type: 'button', onclick: () => novoLink(m) }, m.temSenha ? 'Trocar senha' : 'Novo link'),
@@ -1591,7 +1612,7 @@ function editDrawer(orig) {
 
 // ---------------------------------------------------------------- início
 async function start() {
-  if (window.top !== window.self) { $app.replaceChildren(h('main', { class: 'center' }, h('p', { class: 'muted', text: 'Abra o painel direto em star-net.pro/admin.' }))); return; } // não roda dentro de outro site
+  if (window.top !== window.self) { porta(h('p', { class: 'muted', text: 'Abra o painel direto em star-net.pro/admin.' })); return; } // não roda dentro de outro site
   const convite = /^#convite=([A-Za-z0-9_-]{20,100})$/.exec(location.hash || '');
   if (convite) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ } await conviteView(convite[1]); return; }
   if (location.hash && location.hash !== '#' && !location.hash.startsWith('#/')) {

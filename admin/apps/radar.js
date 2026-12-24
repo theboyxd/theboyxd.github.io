@@ -1,1880 +1,323 @@
-var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],enumerable:!0});return n||e(r,Symbol.toStringTag,{value:`Module`}),r};const n=()=>{let e=window.__snPonte;if(!e)throw Error(`Abra pela Central star-net.pro/admin.`);return e},r={amazon:`o Painel Amazon`,radar:`o Radar`};async function i(e,t,{method:i=`GET`,body:a}={}){let o=n(),s;try{s=await o.call(`app`,{app:e,metodo:i,caminho:`/api`+t,corpo:a})}catch(e){throw o.sessaoVencida(e),e}if(!s||s.erro)throw s&&s.erro===`fora`?Error(s.mensagem||`Não consegui falar com ${r[e]||`o app`} agora.`):Error(`A Central recusou o pedido (`+(s&&s.erro||`sem resposta`)+`).`);if(s.status>=400)throw Error(s.json&&s.json.error||`Erro ${s.status}`);return s.json===void 0?s.base64===void 0?s.texto??null:{base64:s.base64,tipo:s.tipo,nome:s.nome}:s.json}let a=null;async function o(){if(a&&a.ate>Date.now())return a.base;let e=n(),t=await e.call(`previa`);if(!t||!t.ficha)throw Error(`A Central não liberou a prévia do site exemplo.`);return a={base:e.servidor().replace(/\/exec\/?$/,`/previa/`+t.ficha+`/`),ate:Date.now()+396e5},a.base}const s=()=>a?a.base:``,c=(e,t)=>{try{n().toast(e,t)}catch{}},l={app:`amazon`,prefixo:`pj.`};function u(e){Object.assign(l,e)}const d=()=>s(),f=(e,t=document)=>t.querySelector(e),p=(e,t=document)=>[...t.querySelectorAll(e)];var m=class{constructor(e){this.s=e}toString(){return this.s}};const h=e=>new m(String(e??``));function g(e){return String(e??``).replace(/[&<>"']/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`})[e])}function _(e){return e==null||e===!1?``:e instanceof m?e.s:Array.isArray(e)?e.map(_).join(``):g(e)}function v(e,...t){let n=``;return e.forEach((e,r)=>{n+=e,r<t.length&&(n+=_(t[r]))}),new m(n)}const y=(e,t=``)=>h(`<svg class="i ${t}" aria-hidden="true"><use href="apps/icones.svg#${e}"></use></svg>`);function b(e,t){return e.innerHTML=String(t),e}function x(e){try{let t=new URL(String(e||``).trim());return t.protocol===`http:`||t.protocol===`https:`?t.href:``}catch{return``}}async function S(e,{method:t=`GET`,body:n}={}){return i(l.app,e,{method:t,body:n})}const C={settings:null,products:null};async function w(e=!1){return(!C.settings||e)&&(C.settings=await S(`/settings`)),C.settings}const T=/* @__PURE__ */ new Set;function E(e){return T.add(e),()=>T.delete(e)}function D(e=`all`){(e===`all`||e===`products`)&&(C.products=null),e===`settings`&&(C.settings=null),T.forEach(t=>{try{t(e)}catch(e){console.error(e)}})}const O=new Intl.NumberFormat(`pt-BR`,{style:`currency`,currency:`BRL`});new Intl.NumberFormat(`pt-BR`,{style:`currency`,currency:`BRL`,notation:`compact`,maximumFractionDigits:1});const k=e=>e==null||!isFinite(e)?`—`:O.format(e);function A(e,t=0){return e==null||!isFinite(e)?`—`:Number(e).toLocaleString(`pt-BR`,{minimumFractionDigits:t,maximumFractionDigits:t})}const j=e=>String(e).padStart(2,`0`);function M(e){return`${e.getFullYear()}-${j(e.getMonth()+1)}-${j(e.getDate())}`}const N=()=>M(/* @__PURE__ */ new Date);function P(e){if(!e)return`—`;let[t,n,r]=String(e).slice(0,10).split(`-`);return r&&n&&t?`${r}/${n}/${t}`:e}function F(e){if(!e)return``;let t=new Date(e).getTime(),n=Math.max(0,(Date.now()-t)/1e3);return n<60?`agora`:n<3600?`há ${Math.floor(n/60)} min`:n<86400?`há ${Math.floor(n/3600)} h`:n<604800?`há ${Math.floor(n/86400)} d`:P(e.slice(0,10))}function I(e,t=`info`){c(String(e??``),t===`success`?`ok`:t===`error`?`err`:`info`)}let L=0;const R=/* @__PURE__ */ new Set;function ee(){[...R].forEach(e=>e())}function z({title:e,icon:t,size:n=``,body:r=``,actions:i=[],onClose:a}={}){let o=document.createElement(`div`);o.className=`backdrop jx`,b(o,v`<div class="dialog ${n}" role="dialog" aria-modal="true">
+var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],enumerable:!0});return n||e(r,Symbol.toStringTag,{value:`Module`}),r};const n=()=>{let e=window.__snPonte;if(!e)throw Error(`Abra pela Central star-net.pro/admin.`);return e},r={amazon:`o Painel Amazon`,radar:`o Radar`};async function i(e,t,{method:i=`GET`,body:a}={}){let o=n(),s;try{s=await o.call(`app`,{app:e,metodo:i,caminho:`/api`+t,corpo:a})}catch(e){throw o.sessaoVencida(e),e}if(!s||s.erro)throw s&&s.erro===`fora`?Error(s.mensagem||`Não consegui falar com ${r[e]||`o app`} agora.`):Error(`A Central recusou o pedido (`+(s&&s.erro||`sem resposta`)+`).`);if(s.status>=400)throw Error(s.json&&s.json.error||`Erro ${s.status}`);return s.json===void 0?s.base64===void 0?s.texto??null:{base64:s.base64,tipo:s.tipo,nome:s.nome}:s.json}let a=null;async function o(){if(a&&a.ate>Date.now())return a.base;let e=n(),t=await e.call(`previa`);if(!t||!t.ficha)throw Error(`A Central não liberou a prévia do site exemplo.`);return a={base:e.servidor().replace(/\/exec\/?$/,`/previa/`+t.ficha+`/`),ate:Date.now()+396e5},a.base}const s=()=>a?a.base:``,c=(e,t)=>{try{n().toast(e,t)}catch{}},l={app:`amazon`,prefixo:`pj.`};function u(e){Object.assign(l,e)}const d=()=>s(),f=(e,t=document)=>t.querySelector(e),p=(e,t=document)=>[...t.querySelectorAll(e)];var m=class{constructor(e){this.s=e}toString(){return this.s}};const h=e=>new m(String(e??``));function g(e){return String(e??``).replace(/[&<>"']/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`})[e])}function _(e){return e==null||e===!1?``:e instanceof m?e.s:Array.isArray(e)?e.map(_).join(``):g(e)}function v(e,...t){let n=``;return e.forEach((e,r)=>{n+=e,r<t.length&&(n+=_(t[r]))}),new m(n)}const y=(e,t=``)=>h(`<svg class="i ${t}" aria-hidden="true"><use href="apps/icones.svg#${e}"></use></svg>`);function b(e,t){return e.innerHTML=String(t),e}function x(e){try{let t=new URL(String(e||``).trim());return t.protocol===`http:`||t.protocol===`https:`?t.href:``}catch{return``}}async function S(e,{method:t=`GET`,body:n}={}){return i(l.app,e,{method:t,body:n})}const C={settings:null,products:null};async function w(e=!1){return(!C.settings||e)&&(C.settings=await S(`/settings`)),C.settings}const T=/* @__PURE__ */ new Set;function E(e){return T.add(e),()=>T.delete(e)}function D(e=`all`){(e===`all`||e===`products`)&&(C.products=null),e===`settings`&&(C.settings=null),T.forEach(t=>{try{t(e)}catch(e){console.error(e)}})}const O=new Intl.NumberFormat(`pt-BR`,{style:`currency`,currency:`BRL`});new Intl.NumberFormat(`pt-BR`,{style:`currency`,currency:`BRL`,notation:`compact`,maximumFractionDigits:1});const k=e=>e==null||!isFinite(e)?`—`:O.format(e);function A(e,t=1){return e==null||!isFinite(e)?`—`:`${Number(e).toLocaleString(`pt-BR`,{minimumFractionDigits:t,maximumFractionDigits:t})}%`}function j(e,t=0){return e==null||!isFinite(e)?`—`:Number(e).toLocaleString(`pt-BR`,{minimumFractionDigits:t,maximumFractionDigits:t})}function M(e,t=2){return e==null||e===``||!isFinite(e)?``:Number(e).toLocaleString(`pt-BR`,{maximumFractionDigits:t,useGrouping:!1})}function ee(e){if(e==null)return null;if(typeof e==`number`)return isFinite(e)?e:null;let t=String(e).trim().replace(/R\$|\s|%/g,``);if(!t)return null;let n=t.startsWith(`-`);if(t=t.replace(/[^\d.,]/g,``),!t)return null;let r=t.lastIndexOf(`,`),i=t.lastIndexOf(`.`);r>-1&&i>-1?t=r>i?t.replace(/\./g,``).replace(`,`,`.`):t.replace(/,/g,``):r>-1?t=t.replace(/\./g,``).replace(`,`,`.`):i>-1&&/^\d{1,3}(\.\d{3})+$/.test(t)&&(t=t.replace(/\./g,``));let a=parseFloat(t);return isFinite(a)?n?-a:a:null}const N=e=>String(e).padStart(2,`0`);function te(e){return`${e.getFullYear()}-${N(e.getMonth()+1)}-${N(e.getDate())}`}const ne=()=>te(/* @__PURE__ */ new Date);function P(e){if(!e)return`—`;let[t,n,r]=String(e).slice(0,10).split(`-`);return r&&n&&t?`${r}/${n}/${t}`:e}const re=[`jan`,`fev`,`mar`,`abr`,`mai`,`jun`,`jul`,`ago`,`set`,`out`,`nov`,`dez`];function ie(e){let[t,n,r]=String(e).split(`-`);return r?`${Number(r)} ${re[Number(n)-1]}`:`${re[Number(n)-1]}/${String(t).slice(2)}`}function ae(e){if(!e)return``;let t=new Date(e).getTime(),n=Math.max(0,(Date.now()-t)/1e3);return n<60?`agora`:n<3600?`há ${Math.floor(n/60)} min`:n<86400?`há ${Math.floor(n/3600)} h`:n<604800?`há ${Math.floor(n/86400)} d`:P(e.slice(0,10))}function oe(e,t){try{let n=localStorage.getItem(l.prefixo+e);return n==null?t:JSON.parse(n)}catch{return t}}function se(e,t){try{localStorage.setItem(l.prefixo+e,JSON.stringify(t))}catch{}}function F(e,t=`info`){c(String(e??``),t===`success`?`ok`:t===`error`?`err`:`info`)}let ce=0;const le=/* @__PURE__ */ new Set;function ue(){[...le].forEach(e=>e())}function I({title:e,icon:t,size:n=``,body:r=``,actions:i=[],onClose:a}={}){let o=document.createElement(`div`);o.className=`backdrop jx`,b(o,v`<div class="dialog ${n}" role="dialog" aria-modal="true">
     <button class="dialog-close" type="button" aria-label="Fechar">${y(`x`)}</button>
     <div class="dialog-title">${t?y(t):``}<span></span></div>
     <div class="dialog-body"></div>
-    <div class="dialog-actions"></div></div>`);let s=o.firstElementChild;s.querySelector(`.dialog-title span`).textContent=e||``;let c=s.querySelector(`.dialog-body`);r instanceof Node?c.appendChild(r):b(c,r);let l=s.querySelector(`.dialog-actions`),u=!1,d=()=>{u||(u=!0,R.delete(d),o.remove(),--L,L||(document.body.classList.remove(`modal-open`),document.documentElement.classList.remove(`modal-open`)),document.removeEventListener(`keydown`,f),a&&a())},f=e=>{e.key===`Escape`&&o===p(`.backdrop`).pop()&&d()};i.forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`btn ${e.cls||`btn-secondary`} ${e.left?`left`:``}`,b(t,v`${e.icon?y(e.icon):``}<span></span>`),t.querySelector(`span`).textContent=e.label,t.addEventListener(`click`,async()=>{if(!e.onClick)return d();t.disabled=!0;try{await e.onClick({close:d,body:c,button:t})!==!1&&d()}catch(e){I(e.message||String(e),`error`)}finally{t.disabled=!1}}),l.appendChild(t)}),i.length||l.remove(),s.querySelector(`.dialog-close`).addEventListener(`click`,d);let m=!1;return o.addEventListener(`mousedown`,e=>{m=e.target===o}),o.addEventListener(`click`,e=>{e.target===o&&m&&d()}),document.addEventListener(`keydown`,f),R.add(d),document.body.appendChild(o),document.body.classList.add(`modal-open`),document.documentElement.classList.add(`modal-open`),L+=1,setTimeout(()=>{let e=c.querySelector(`input:not([type=hidden]):not([readonly]), select, textarea`);e&&e.focus()},30),{body:c,dialog:s,close:d,actions:l}}function te(e,{title:t=`Confirmar`,okLabel:n=`Confirmar`,danger:r=!1}={}){return new Promise(i=>{let a=!1;z({title:t,icon:r?`alert`:`help`,body:v`<p>${e}</p>`,actions:[{label:`Cancelar`},{label:n,cls:r?`btn-danger`:`btn-primary`,onClick:()=>{a=!0}}],onClose:()=>i(a)})})}async function B(e,t=`Copiado!`){try{await navigator.clipboard.writeText(e)}catch{let t=document.createElement(`textarea`);t.value=e,document.body.appendChild(t),t.select();try{document.execCommand(`copy`)}catch{}t.remove()}I(t,`success`)}function V(e,t,n=`text/csv;charset=utf-8`){let r=new Blob([t],{type:n}),i=document.createElement(`a`);i.href=URL.createObjectURL(r),i.download=e,document.body.appendChild(i),i.click(),i.remove(),setTimeout(()=>URL.revokeObjectURL(i.href),2e3)}function ne(e){let t=e=>{let t=e==null?``:String(e);return/[";\n]/.test(t)?`"${t.replace(/"/g,`""`)}"`:t};return`﻿`+e.map(e=>e.map(t).join(`;`)).join(`
-`)}function re(e,t=`thumb`){let n=x(e);return n?v`<span class="${t}"><img src="${n}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`:v`<span class="${t}">${y(`image`)}</span>`}u({app:`radar`,prefixo:`rd.`});const H=()=>{try{return!!(window.__snPonte&&window.__snPonte.papel&&window.__snPonte.papel()===`equipe`)}catch{return!1}};var ie=/* @__PURE__ */ t({bySite:()=>G,contact:()=>be,nota:()=>W,render:()=>De,siteBadge:()=>ve,siteChips:()=>ge,siteLink:()=>K,siteWhy:()=>ye,waLink:()=>_e});const ae=[`restaurante`,`pizzaria`,`hamburgueria`,`padaria`,`barbearia`,`salão de beleza`,`manicure`,`pet shop`,`oficina mecânica`,`academia`],oe=[`loja de roupas`,`moda feminina`,`moda masculina`,`boutique`,`brechó`,`moda fitness`,`moda praia`,`moda infantil`,`loja de calçados`,`lingerie`,`acessórios femininos`,`loja virtual`,`e-commerce`],se=[[`👗 Lojas de roupa`,[`loja de roupas`,`moda feminina`,`boutique`,`moda masculina`,`brechó`]],[`🛒 Lojas online`,[`loja virtual`,`e-commerce`,`loja online`,`comércio eletrônico`,`distribuidora de roupas`]],[`👟 Calçados e acessórios`,[`loja de calçados`,`acessórios femininos`,`bolsas femininas`,`joalheria`,`ótica`]]],ce=[`Dra Harmonização`,`Dra Dentista`,`Dra Odontologia`,`Dr Dentista`,`Consultório Dra`,`Dra Dermatologista`,`Doutora Odontologia`,`Dr Cirurgião`],le=[[`todos`,`Todos`],[`sem`,`Sem site`],[`fraco`,`Site fraco`],[`com`,`Com site`],[`loja`,`Loja online`]],ue=`radar_active_search_job`;function de(){try{let e=localStorage.getItem(ue);if(!e)return null;let t=JSON.parse(e);if(t&&Array.isArray(t.results))return t}catch{}return null}function fe(e){try{e&&Array.isArray(e.results)&&(e.results.length>0||e.blocked&&e.blocked.length>0)?localStorage.setItem(ue,JSON.stringify(e)):localStorage.removeItem(ue)}catch{}}let U=de(),pe=null,me=`todos`;const W=e=>e==null?`—`:Number(e).toFixed(1).replace(`.`,`,`),he=e=>e&&e.site_check||{},G=e=>t=>e===`todos`?!0:e===`sem`?!!t.site_kind:t.site_kind?!1:e===`fraco`?he(t).grade===`fraco`||he(t).grade===`fora`:e!==`loja`||!!he(t).platform;function ge(e,t){return v`${le.map(([n,r])=>v`<button class="chip ${t===n?`active`:``}" type="button"
-    data-site="${n}">${r} (${e.filter(G(n)).length})</button>`)}`}const K=(e,t)=>e&&e.demo&&e.demo.slug&&t.demo_base?`${t.demo_base.replace(/\/?$/,`/`)}${e.demo.slug}/`:``;function _e(e,t){if(!e.whatsapp)return``;let n=String((e.site_kind?t.message:t.message_site)||``).replace(/\{nome\}/g,e.name).replace(/\{nota\}/g,W(e.rating)).replace(/\{avaliacoes\}/g,A(e.reviews||0)).replace(/\{categoria\}/g,(e.category||``).toLowerCase()).replace(/\{link\}/g,K(e,t));return`${e.whatsapp}?text=${encodeURIComponent(n)}`}function ve(e,t){if(e===`?`)return v`<span class="badge"><i class="dot"></i>Conferir site</span>`;if(e)return v`<span class="badge warning">${e===`Sem site`?`Sem site`:`Só ${e}`}</span>`;let n=t||{},r=(n.reasons||[]).join(` · `);if(n.grade===`?`)return v`<span class="badge good" title="${r}">Tem site</span>`;let i=n.platform?v`<span class="badge" title="Loja online feita na plataforma ${n.platform}">${y(`cart`)}Loja online · ${n.platform}</span>`:``;return n.grade===`fora`?v`<span class="badge serious" title="${r}">${y(`alert`)}Site fora do ar</span>${i}`:n.grade===`fraco`?v`<span class="badge warning" title="${r}">Site fraco</span>${i}`:n.grade===`ok`?v`<span class="badge good">Site bom</span>${i}`:v`<span class="badge good">Tem site</span>`}function ye(e){let t=e||{};return t.grade!==`fraco`&&t.grade!==`fora`||!(t.reasons||[]).length?``:v`<div class="dim" style="font-size:12.5px;margin:2px 0 6px;line-height:1.45">${t.grade===`fora`?`Site fora do ar`:`Site fraco`}: ${t.reasons.join(` · `)}</div>`}function be(e,t){let n=/^https?:\/\//i.test(e.site||``)?e.site:``;return v`${e.phone?v`<button class="btn btn-secondary btn-sm" type="button" data-copy="${e.phone}" title="Copiar telefone">${y(`copy`)}${e.phone}</button>`:v`<span class="muted" style="font-size:13px">sem telefone no Google</span>`}
-    ${e.whatsapp?v`<a class="btn btn-primary btn-sm" href="${_e(e,t)}" target="_blank" rel="noopener noreferrer">${y(`send`)}WhatsApp</a>`:``}
-    ${n?v`<a class="btn btn-ghost btn-sm" href="${n}" target="_blank" rel="noopener noreferrer">${y(`link`)}${e.site_kind||`Site`}</a>`:``}
-    <a class="btn btn-ghost btn-sm" href="${e.maps}" target="_blank" rel="noopener noreferrer">${y(`external`)}Google Maps</a>`}const xe=(e,t)=>v`<div class="li"><div class="grow" style="min-width:0">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${e.name}</b>${ve(e.site_kind,e.site_check)}
-    ${e.caller?v`<span class="badge" style="font-size:11.5px">👤 ${e.caller}</span>`:``}
-    <span class="muted" style="font-size:13px">★ ${W(e.rating)} · ${A(e.reviews)} avaliações</span></div>
-  <div class="dim" style="font-size:13px;margin:4px 0 8px;line-height:1.5">${e.summary}</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${be(e,t)}
-    <span class="badge good">${y(`check`)}Salvo na lista de ${e.caller||`Meus clientes`}</span></div></div></div>`,Se=`A extensão foi atualizada e esta página ficou com a versão antiga: aperte F5 aqui e busque de novo.`,Ce=`A extensão não respondeu. Aperte F5 nesta página e busque de novo. Se continuar, recarregue a extensão (↻ em chrome://extensions) e aperte F5 de novo.`;function we(){if(U.error)return U.error;if(U.running)return U.status;if(U.pending)return`Salvando e verificando duplicidade entre ligadores…`;let e=U.target||500,t=(U.blocked||[]).length,n=t?` · 🛡️ ${A(t)} ignorados pois já estão na lista de outro ligador`:``;return`${U.stopped?`Parou`:`Pronto`}: ${A(U.results.length)} novos salvos para ${U.caller||`Lista Geral`} (meta ${e}) (${A(U.results.filter(G(`sem`)).length)} sem site)${n}.`+(U.stopped&&U.status?` ${U.status}`:``)}function q(){if(!pe)return;if(!U)return b(pe.box,``);let e=U.results.filter(G(me)),t=U.target||500,n=U.blocked||[];b(pe.box,v`<div class="card">
-    <div class="card-head">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <h3>${y(`target`)}${A(U.results.length)} / ${t} leads salvos para <b>${U.caller||`Lista Geral`}</b> · ${A(U.results.filter(G(`sem`)).length)} sem site</h3>
-        ${n.length?v`<span class="badge warning" title="Estabelecimentos bloqueados automaticamente porque já estão na lista de outro ligador">🛡️ ${A(n.length)} repetidos bloqueados</span>`:``}
-      </div>
-      <div style="display:flex;gap:6px;align-items:center">
-        ${U.results.length?v`<button class="btn btn-ghost btn-sm" type="button" data-reset-job title="Zerar lista e começar uma nova busca do zero">${y(`trash`)}Reiniciar contador</button>`:``}
-        ${U.results.length?v`<a class="btn btn-secondary btn-sm" href="#/radar/clientes">${y(`user`)}Ver Lista em Meus Clientes</a>`:``}
-      </div>
-    </div>
-    <div class="status-line">${y(U.running||U.pending?`loader`:`info`)}<span>${we()}</span></div>
-    ${n.length?v`
-      <div style="margin:10px 0;padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);font-size:12.5px">
-        <b style="color:#fcd34d">🛡️ Proteção Anti-Duplicidade Ativa:</b> ${A(n.length)} estabelecimento(s) foram ignorados nesta extração porque já pertencem à lista de outra pessoa:
-        <span class="dim">${n.slice(-6).map(e=>`${e.name} (${e.already_owner})`).join(` · `)}${n.length>6?`…`:``}</span>
-      </div>
-    `:``}
-    ${U.results.length?v`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px">${ge(U.results,me)}</div>
-      <div class="list">${e.map(e=>xe(e,pe.s))}</div>`:``}
-  </div>`)}async function Te(e,t){if(t.length){U.pending+=1,q();try{let n=await S(`/maps`,{method:`POST`,body:{mode:`place`,items:t,query:e,caller:U.caller||``}}),r=new Set(U.results.map(e=>e.place_id)),i=new Set((U.blocked||[]).map(e=>e.place_id));U.blocked||(U.blocked=[]),n.results.forEach(e=>{e.open&&(e.skipped_duplicate?i.has(e.place_id)||U.blocked.push(e):r.has(e.place_id)||U.results.push(e))}),U.checked+=n.results.length,fe(U),D(`all`)}catch(e){I(e.message,`error`)}finally{--U.pending,q()}}}window.addEventListener(`message`,e=>{if(e.source!==window||e.origin!==location.origin||!e.data||e.data.radar!==`progress`||!U)return;let t=e.data;if([`stale`,`progress`,`items`,`done`].includes(t.kind)){if(t.kind===`stale`)return Object.assign(U,{running:!1,error:Se}),I(Se,`error`),q();U.heard=!0,U.error===Ce&&Object.assign(U,{error:``,running:!0}),t.kind===`progress`?U.status=String(t.text||``):t.kind===`items`?Te(String(t.term||``),Array.isArray(t.items)?t.items:[]):t.kind===`done`&&(Object.assign(U,{running:!1,stopped:!!t.stopped}),fe(U)),q()}});function Ee(e){return v`<div class="card">
-    <div class="card-head"><h3>${y(`download`)}Instale a extensão do Radar no Chrome (uma vez só)</h3></div>
-    <ol class="steps">
-      <li>No Chrome, abra <b>chrome://extensions</b> e ligue o <b>Modo do desenvolvedor</b> (canto de cima, à direita).</li>
-      <li>Clique em <b>Carregar sem compactação</b> e escolha ${H()?v`a pasta <b>extensao</b> do Radar (peça ao dono da Central: ele manda a pasta para você).`:v`esta pasta:
-        <div class="codebox" style="margin-top:6px"><code>${e}</code><button class="btn-icon sm" type="button" data-copy="${e}" title="Copiar">${y(`copy`)}</button></div>`}</li>
-      <li>Abra a Central no Chrome (<b>star-net.pro/admin</b>) e recarregue esta página.</li>
-    </ol></div>`}async function De(e,t={}){let n=await w(!0),r=document.documentElement.dataset.radarExt,i=Array.isArray(n.callers)?n.callers:[];b(e,v`
-    <div class="page-head"><div><h1>${y(`radar`)}Buscar no Google Maps</h1>
-      <p class="sub">Extraia listas separadas por ligador/vendedor. O Radar verifica automaticamente se o estabelecimento já está na lista de outra pessoa.</p></div>
-      ${r?v`<span class="badge good">${y(`check-circle`)}Extensão conectada (v${r})</span>`:``}</div>
-    ${r?v`<form class="card" data-form>
-      <div style="padding:12px 14px;margin-bottom:14px;border-radius:10px;background:rgba(215,156,69,0.07);border:1px solid rgba(215,156,69,0.28)">
-        <div class="field full" style="margin:0">
-          <span style="font-weight:700;color:var(--brand)">👤 Nome do Ligador / Vendedor (Lista Exclusiva)</span>
-          <input name="caller" value="${n.active_caller||``}" placeholder="Ex: João, Lucas, Maria (quem vai ligar para esta lista)" style="font-weight:600">
-          <small class="dim" style="display:block;margin-top:4px">
-            🛡️ <b>Anti-Repetição Ativo:</b> Qualquer estabelecimento que já esteja na lista de outro ligador será ignorado automaticamente durante a extração.
-          </small>
-        </div>
-        ${i.length?v`
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-            <span class="dim" style="font-size:12px">Ligadores salvos:</span>
-            ${i.map(e=>v`<button type="button" class="chip" data-caller-chip="${e}">👤 ${e}</button>`)}
-          </div>
-        `:``}
-      </div>
-      <div style="padding:10px 14px;margin:10px 0;border-radius:10px;background:rgba(255,138,92,0.08);border:1px solid rgba(255,138,92,0.28);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:13.5px;color:#fff">
-          <input type="checkbox" name="doctor_only" ${n.doctor_only?`checked`:``} style="width:18px;height:18px;accent-color:#ffa88a;cursor:pointer">
-          <span>🩺 <b>Foco em Doutores e Doutoras (Dr. / Dra. / Consultório)</b></span>
-        </label>
-        <span class="dim" style="font-size:12px">Ignora clínicas genéricas, franquias e redes corporativas (ex: OdontoCompany, Sorridents, hospitais).</span>
-      </div>
+    <div class="dialog-actions"></div></div>`);let s=o.firstElementChild;s.querySelector(`.dialog-title span`).textContent=e||``;let c=s.querySelector(`.dialog-body`);r instanceof Node?c.appendChild(r):b(c,r);let l=s.querySelector(`.dialog-actions`),u=!1,d=()=>{u||(u=!0,le.delete(d),o.remove(),--ce,ce||(document.body.classList.remove(`modal-open`),document.documentElement.classList.remove(`modal-open`)),document.removeEventListener(`keydown`,f),a&&a())},f=e=>{e.key===`Escape`&&o===p(`.backdrop`).pop()&&d()};i.forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`btn ${e.cls||`btn-secondary`} ${e.left?`left`:``}`,b(t,v`${e.icon?y(e.icon):``}<span></span>`),t.querySelector(`span`).textContent=e.label,t.addEventListener(`click`,async()=>{if(!e.onClick)return d();t.disabled=!0;try{await e.onClick({close:d,body:c,button:t})!==!1&&d()}catch(e){F(e.message||String(e),`error`)}finally{t.disabled=!1}}),l.appendChild(t)}),i.length||l.remove(),s.querySelector(`.dialog-close`).addEventListener(`click`,d);let m=!1;return o.addEventListener(`mousedown`,e=>{m=e.target===o}),o.addEventListener(`click`,e=>{e.target===o&&m&&d()}),document.addEventListener(`keydown`,f),le.add(d),document.body.appendChild(o),document.body.classList.add(`modal-open`),document.documentElement.classList.add(`modal-open`),ce+=1,setTimeout(()=>{let e=c.querySelector(`input:not([type=hidden]):not([readonly]), select, textarea`);e&&e.focus()},30),{body:c,dialog:s,close:d,actions:l}}function L(e,{title:t=`Confirmar`,okLabel:n=`Confirmar`,danger:r=!1}={}){return new Promise(i=>{let a=!1;I({title:t,icon:r?`alert`:`help`,body:v`<p>${e}</p>`,actions:[{label:`Cancelar`},{label:n,cls:r?`btn-danger`:`btn-primary`,onClick:()=>{a=!0}}],onClose:()=>i(a)})})}async function de(e,t=`Copiado!`){try{await navigator.clipboard.writeText(e)}catch{let t=document.createElement(`textarea`);t.value=e,document.body.appendChild(t),t.select();try{document.execCommand(`copy`)}catch{}t.remove()}F(t,`success`)}function fe(e,t,n=`text/csv;charset=utf-8`){let r=new Blob([t],{type:n}),i=document.createElement(`a`);i.href=URL.createObjectURL(r),i.download=e,document.body.appendChild(i),i.click(),i.remove(),setTimeout(()=>URL.revokeObjectURL(i.href),2e3)}function pe(e){let t=e=>{let t=e==null?``:String(e);return/[";\n]/.test(t)?`"${t.replace(/"/g,`""`)}"`:t};return`﻿`+e.map(e=>e.map(t).join(`;`)).join(`
+`)}function R(e,t){let n=`f_${e.key}_${Math.random().toString(36).slice(2,7)}`,r=e.full?`full`:``;if(e.type===`check`)return v`<label class="check ${r}" data-wrap="${e.key}"><input type="checkbox" data-key="${e.key}" ${t?h(`checked`):``}><span>${e.label}</span></label>`;let i,a=e.placeholder||``;if(e.type===`select`)i=v`<select id="${n}" data-key="${e.key}">${e.options.map(([e,n])=>v`<option value="${e}" ${String(e)===String(t??``)?h(`selected`):``}>${n}</option>`)}</select>`;else if(e.type===`textarea`)i=v`<textarea id="${n}" data-key="${e.key}" placeholder="${a}" rows="${e.rows||3}">${t??``}</textarea>`;else if(e.type===`money`||e.type===`pct`||e.type===`num`||e.type===`int`){let r=M(t,e.type===`int`?0:e.dec??2),o=v`<input id="${n}" data-key="${e.key}" type="text" inputmode="decimal" autocomplete="off" placeholder="${a||(e.type===`int`?`0`:`0,00`)}" value="${r}">`;i=e.type===`money`?v`<span class="affix pre"><b>R$</b>${o}</span>`:e.type===`pct`?v`<span class="affix post">${o}<b>%</b></span>`:e.suffix?v`<span class="affix post">${o}<b>${e.suffix}</b></span>`:o}else{let r=e.type===`date`?`date`:e.type===`url`?`url`:`text`;i=v`<input id="${n}" data-key="${e.key}" type="${r}" placeholder="${a}" value="${t??``}" autocomplete="off" ${e.type===`url`?h(`spellcheck="false"`):``}>`}return v`<div class="field ${r}" data-wrap="${e.key}"><span><label for="${n}">${e.label}</label>${e.em?v` <em>${e.em}</em>`:``}</span>${i}${e.hint?v`<small data-hint="${e.key}">${e.hint}</small>`:``}</div>`}function z(e,t){let n={};return t.forEach(t=>{let r=e.querySelector(`[data-key="${t.key}"]`);if(r){if(t.type===`check`)n[t.key]=r.checked;else if([`money`,`pct`,`num`,`int`].includes(t.type)){let e=ee(r.value);n[t.key]=e==null?t.nullable?null:0:t.type===`int`?Math.round(e):e}else n[t.key]=r.value.trim()}}),n}function B({ic:e=`box`,title:t,text:n,button:r}){return v`<div class="empty"><span class="ic">${y(e)}</span><h3>${t}</h3>${n?v`<p>${n}</p>`:``}${r||``}</div>`}u({app:`radar`,prefixo:`rd.`});const V=()=>{try{return!!(window.__snPonte&&window.__snPonte.papel&&window.__snPonte.papel()===`equipe`)}catch{return!1}},me=()=>{try{return matchMedia(`(prefers-reduced-motion: reduce)`).matches}catch{return!1}};function he(e,{seletor:t=`[data-bloco]`,ler:n=()=>null,guardar:r=()=>{},nome:i=e=>e.dataset.nome||`Bloco`}={}){let a=()=>[...e.children].filter(e=>e.matches(t)),o=e=>e.dataset.bloco,s=document.createElement(`p`);s.className=`so-leitor`,s.setAttribute(`aria-live`,`polite`),e.after(s);let c=n();if(Array.isArray(c)&&c.length){let t=a(),n=c.map(e=>t.find(t=>o(t)===e)).filter(Boolean);t.forEach((e,t)=>{n.includes(e)||n.splice(Math.min(t,n.length),0,e)}),e.append(...n)}function l(e,t){let n=new Map(a().map(e=>[e,e.getBoundingClientRect()]));if(e(),!me())for(let[e,r]of n){if(e===t)continue;let n=e.getBoundingClientRect(),i=r.left-n.left,a=r.top-n.top;(Math.abs(i)>1||Math.abs(a)>1)&&e.animate([{transform:`translate(${i}px, ${a}px)`},{transform:`none`}],{duration:240,easing:`cubic-bezier(.2,.8,.2,1)`})}}let u=()=>r(a().map(o)),d=null,f=0;function p(t,n,r){let i=t.getBoundingClientRect();if(d={el:t,x:n,y:r,px:n-i.left,py:r-i.top,ordem:a(),rolou:0},t.classList.add(`gd-solto`),e.classList.add(`gd-arrastando`),navigator.vibrate)try{navigator.vibrate(12)}catch{}m()}function m(){if(!d)return;d.el.style.transform=`none`;let e=d.el.getBoundingClientRect();d.el.style.transform=`translate(${d.x-d.px-e.left}px, ${d.y-d.py-e.top}px)`}function h(){let e=d.ordem.find(e=>{if(e===d.el)return!1;let t=e.getBoundingClientRect();return d.x>t.left&&d.x<t.right&&d.y>t.top&&d.y<t.bottom});if(!e||e===d.ultimo){e||(d.ultimo=null);return}d.ultimo=e;let t=d.ordem.indexOf(d.el),n=d.ordem.indexOf(e);d.ordem.splice(t,1),d.ordem.splice(n,0,d.el),l(()=>d.ordem.forEach((e,t)=>{e.style.order=t}),d.el)}function g(){if(!d)return;let e=innerHeight,t=d.y<70?-1:+(d.y>e-90);if(t){let e=scrollY;scrollBy(0,t*9),scrollY!==e&&m()}d.quadro=requestAnimationFrame(g)}function _(t){if(clearTimeout(f),f=0,!d)return;let{el:n,ordem:r,quadro:i}=d;cancelAnimationFrame(i);let o=n.getBoundingClientRect();d=null;for(let e of a())e.style.order=``;n.style.transform=``,t&&e.append(...r),n.classList.remove(`gd-solto`),e.classList.remove(`gd-arrastando`);let s=n.getBoundingClientRect();me()||n.animate([{transform:`translate(${o.left-s.left}px, ${o.top-s.top}px)`},{transform:`none`}],{duration:200,easing:`ease-out`}),t&&(u(),v(n));let c=e=>{e.preventDefault(),e.stopPropagation()};addEventListener(`click`,c,{capture:!0,once:!0}),setTimeout(()=>removeEventListener(`click`,c,{capture:!0}),60)}function v(e){let t=a();s.textContent=`${i(e)}: lugar ${t.indexOf(e)+1} de ${t.length}.`}let y=null,b=n=>{let r=n.target.closest&&n.target.closest(t);return r&&r.parentNode===e&&!n.target.closest(`a, button, input, select, textarea, label, [data-nao-arrasta]`)?r:null};function x(e){if(d||e.pointerType===`mouse`&&e.button!==0)return;let t=b(e);t&&(y={el:t,x:e.clientX,y:e.clientY,id:e.pointerId,dedo:e.pointerType!==`mouse`},y.dedo&&(f=setTimeout(()=>{y&&(p(y.el,y.x,y.y),d.quadro=requestAnimationFrame(g))},320)))}function S(e){if(y&&e.pointerId===y.id){if(!d){if(!(Math.hypot(e.clientX-y.x,e.clientY-y.y)>7))return;if(y.dedo){clearTimeout(f),y=null;return}p(y.el,y.x,y.y),d.quadro=requestAnimationFrame(g)}d.x=e.clientX,d.y=e.clientY,m(),h(),m()}}function C(e){y&&e.pointerId===y.id&&(y=null,_(e.type===`pointerup`))}let w=e=>{d&&e.preventDefault()},T=e=>{(d||y&&y.dedo)&&e.preventDefault()},E=e=>{(y||d)&&e.preventDefault()};function D(n){if(n.key===`Escape`&&d){n.preventDefault(),y=null,_(!1);return}if(!n.altKey||!/^Arrow(Left|Right|Up|Down)$/.test(n.key))return;let r=document.activeElement;if(!r||r.parentNode!==e||!r.matches(t))return;n.preventDefault();let i=a(),o=i.indexOf(r),s=o+(/Left|Up/.test(n.key)?-1:1);s<0||s>=i.length||(l(()=>{s<o?i[s].before(r):i[s].after(r)}),r.focus(),u(),v(r))}return e.addEventListener(`pointerdown`,x),addEventListener(`pointermove`,S),addEventListener(`pointerup`,C),addEventListener(`pointercancel`,C),e.addEventListener(`touchmove`,w,{passive:!1}),e.addEventListener(`contextmenu`,T),e.addEventListener(`selectstart`,E),e.addEventListener(`dragstart`,E),addEventListener(`keydown`,D),{volta(t){l(()=>e.append(...t.map(e=>a().find(t=>o(t)===e)).filter(Boolean))),u()},fim(){clearTimeout(f),d&&cancelAnimationFrame(d.quadro),d=null,y=null,removeEventListener(`pointermove`,S),removeEventListener(`pointerup`,C),removeEventListener(`pointercancel`,C),removeEventListener(`keydown`,D),s.remove()}}}function H(e=`Carregando`,t=``){return v`<div class="anel ${t}" role="status"><i class="anel-luz"></i>
+    <span class="anel-tx" aria-hidden="true">${[...e].map((e,t)=>v`<b style="--i:${t}">${e===` `?`\xA0`:e}</b>`)}</span><span class="so-leitor">${e}</span></div>`}const U=e=>v`<div class="anel-caixa noite">${H(e)}</div>`,W=e=>v`<span class="brilho">${e}</span>`,ge=e=>v`data-dica="${e}"`,_e=[`seg`,`ter`,`qua`,`qui`,`sex`,`sáb`,`dom`],ve=[`segunda`,`terça`,`quarta`,`quinta`,`sexta`,`sábado`,`domingo`];function ye(e,t,{um:n=`contato`,varios:r=`contatos`,ultimos:i=14}={}){let a=e.slice(-i),o=t.slice(-i),s=Math.max(1,...a),c=a.reduce((e,t)=>e+t,0);return v`<div class="bd" role="img" aria-label="Últimos ${a.length} dias: ${j(c)} ${c===1?n:r}. Dia mais cheio: ${j(Math.max(0,...a))}.">
+    ${a.map((e,t)=>{let i=t===a.length-1;return v`<i class="${i?`hoje`:``} ${e?``:`z`}" ${ge(`${i?`Hoje`:ie(o[t])}: ${j(e)} ${e===1?n:r}`)}><b style="height:${e?Math.max(14,Math.round(e/s*100)):0}%"></b></i>`})}</div>`}function be(e){let t=Math.max(0,...e.flat()),n=((/* @__PURE__ */ new Date()).getDay()+6)%7,r=e=>e?Math.max(1,Math.ceil(e/t*5)):0,i=null;return e.forEach((e,t)=>e.forEach((e,n)=>{e&&(!i||e>i.v)&&(i={v:e,d:t,h:n})})),v`<div class="cal" role="img" aria-label="${i?`Horário mais cheio: ${ve[i.d]} às ${i.h}h, com ${j(i.v)}.`:`Ainda sem contatos.`}">
+    ${e.map((e,t)=>v`<span class="cal-d ${t===n?`hoje`:``}">${_e[t]}</span>${e.map((e,n)=>v`<i class="t${r(e)}" ${ge(`${ve[t]}, ${n}h: ${e===1?`1 contato`:`${j(e)} contatos`}`)}></i>`)}`)}
+    <span class="cal-d"></span>${Array.from({length:24},(e,t)=>v`<span class="cal-h">${t%6==0?`${t}h`:``}</span>`)}</div>`}function xe(e,t,n=`hoje`){let r=Math.min(40,Math.max(1,Number(t)||1)),i=e?Math.min(r,Math.max(1,Math.round(e/Math.max(1,t)*r))):0;return v`<span class="riscos" role="img" aria-label="${j(e)} de ${j(t)} ${n}" ${ge(`${j(e)} de ${j(t)} ${n}`)}>${Array.from({length:r},(e,t)=>v`<i class="${t<i?`on`:``}"></i>`)}</span>`}function Se(e){let t=document.createElement(`div`);t.className=`dica jx`,t.setAttribute(`aria-hidden`,`true`),document.body.append(t);let n=null,r=r=>{let i=r.target.closest&&r.target.closest(`[data-dica]`);if(!i||!e.contains(i)){n&&(n=null,t.classList.remove(`on`));return}if(i===n)return;n=i,t.textContent=i.dataset.dica;let a=i.getBoundingClientRect(),o=t.getBoundingClientRect();t.style.left=`${Math.max(8,Math.min(innerWidth-o.width-8,a.left+a.width/2-o.width/2))}px`,t.style.top=`${a.top-o.height-8<8?a.bottom+8:a.top-o.height-8}px`,t.classList.add(`on`)},i=()=>{n=null,t.classList.remove(`on`)};return e.addEventListener(`pointerover`,r),e.addEventListener(`pointerdown`,r),e.addEventListener(`pointerleave`,i),addEventListener(`scroll`,i,!0),()=>{removeEventListener(`scroll`,i,!0),t.remove()}}const G={whatsapp:{nome:`WhatsApp`,ic:`whats`},instagram:{nome:`Instagram`,ic:`insta`},email:{nome:`E-mail`,ic:`mail`},ligacao:{nome:`Ligação`,ic:`phone`}},Ce={maps:[`Google Maps`,`map-pin`],email:[`E-mail`,`mail`],influ:[`Influenciadores`,`star`]},K=e=>`#/radar/listas?l=${encodeURIComponent(e)}`,we=(e,t)=>`#/radar/${e}?lista=${encodeURIComponent(t)}`,q=(e,t,n)=>`${j(e)} ${e===1?t:n}`;function J(e){let t=String(e||``).replace(/\D/g,``),n=/^55(\d{2})(\d{4,5})(\d{4})$/.exec(t);return n?`(${n[1]}) ${n[2]}-${n[3]}`:t?`+${t}`:``}const Te=(e,t)=>e===`instagram`?`@${t}`:J(t)||t,Ee=e=>{if(!e)return``;let t=new Date(e),n=/* @__PURE__ */ new Date;return t.toDateString()===n.toDateString()?t.toLocaleTimeString(`pt-BR`,{hour:`2-digit`,minute:`2-digit`}):ae(e)},De={enviado:[`Enviado`,``],respondeu:[`Respondeu`,`info`],interessado:[`Interessado`,`warning`],fechado:[`Fechado`,`good`],perdido:[`Não quer`,`serious`]},Oe=e=>v`<span class="badge ${(De[e]||[``,``])[1]}"><i class="dot"></i>${(De[e]||[e])[0]}</span>`,Y=(e,t,n=``,r=``)=>v`<div class="nu"><b>${e}</b><span>${t}</span>${n?v`<small>${n}</small>`:``}${r}</div>`,ke=(e,t)=>v`<nav class="abas" aria-label="Partes desta tela">${e.map(([e,n,r])=>v`<a href="${e}" class="${e===t?`on`:``}" ${e===t?v`aria-current="page"`:``}>${n}${r?v`<em>${j(r)}</em>`:``}</a>`)}</nav>`;function Ae(e,t,n){b(e,ke(t,n));let r=e.firstElementChild,i=e.querySelector(`.on`);i&&r.scrollWidth>r.clientWidth&&(r.scrollLeft=i.offsetLeft-(r.clientWidth-i.offsetWidth)/2)}var je=/* @__PURE__ */ t({render:()=>Ue});const Me=[`whatsapp`,`email`,`instagram`],Ne={busca:`#/radar/buscar`,influenciadores:`#/radar/influenciadores`,email:`#/radar/email`,whatsapp:`#/radar/whatsapp`,instagram:`#/radar/instagram`},Pe=e=>e.canal===`email`?`#/radar/email/respostas?r=${e.id}`:`#/radar/${e.canal}?c=${e.id}`,Fe=(e,t,n=``,r=``)=>r?v`<li><a href="${r}"><i class="pt ${n}"></i><span>${e}</span><b>${j(t)}</b></a></li>`:v`<li><div><i class="pt ${n}"></i><span>${e}</span><b>${j(t)}</b></div></li>`,Ie=(e,t)=>v`<a class="gw-a" href="${e}">${t}${y(`arrow-right`)}</a>`,Le=e=>e?v`<span class="gw-c sobe">+${j(e)} hoje</span>`:v`<span class="gw-c">0 hoje</span>`;function Re(e){let t=e[e.length-1]||0,n=e[e.length-2]||0;if(!n||!t)return Le(t);let r=Math.round((t-n)/n*100);return v`<span class="gw-c">${r?v`<span class="gw-c ${r>0?`sobe`:`desce`}">${y(r>0?`arrow-up`:`arrow-down`)}${j(Math.abs(r))}%</span>`:`igual a`} ${r?`que ontem`:`ontem`}</span>`}function ze(e){let t=e.estado,n=t===`ligado`,r=[`ligando`,`qr`,`codigo`,`caiu`].includes(t);return{chip:v`<span class="gw-c"><i class="pt ${n?`ok`:r?`meio`:t===`fora`?`ruim`:``}"></i>${n?`ligado`:t===`fora`?`fora do ar`:t===`caiu`?`religando`:r?`conectando`:`desligado`}</span>`,corpo:n?v`<p class="gw-n">${j(e.hoje)}<small>de ${j(e.por_dia)} hoje</small></p>
+        <p class="gw-t ${e.limite?`alerta`:``}">${e.limite?e.limite.motivo||`O WhatsApp limitou este número por hoje.`:J(e.numero)||e.nome||`Conectado`}</p><div class="gw-v">${xe(e.hoje,e.por_dia)}</div>`:v`<p class="gw-t">${t===`fora`?e.motivo||`O serviço do WhatsApp não respondeu.`:`Ligue um número para enviar e receber as respostas aqui.`}</p>${Ie(`#/radar/whatsapp`,r?`Ver a conexão`:`Ligar o WhatsApp`)}`}}function Be(e){let t=e.rodando[0],n=e.rodando.length-1;if(!t)return{chip:v`<span class="gw-c"><i class="pt"></i>parado</span>`,corpo:v`${H(`Pronto`,`p parado`)}${Ie(`#/radar/buscar`,`Achar clientes`)}`};let r=t.tipo===`instagram`;return{chip:r?v`<span class="gw-c"><i class="pt meio"></i>espera você</span>`:v`<span class="gw-c"><i class="pt vivo"></i>ao vivo</span>`,corpo:v`${r?H(`Na fila`,`p parado`):H({busca:`Buscando`,influenciadores:`Lendo`}[t.tipo]||`Enviando`,`p`)}
+      <a class="vai-t" href="${Ne[t.tipo]||`#/radar`}" title="${t.msg}"><b>${r?t.nome:W(t.nome)}</b><small>${j(t.feito)} de ${j(t.total)}${n>0?` · mais ${j(n)}`:``}</small></a>`}}const Ve=[[`contatos`,`Contatos feitos`,!0,e=>{let t=e.contatos;return{chip:Re(t.por_dia),corpo:v`<p class="gw-n">${j(t.total)}<small>${t.total?`${j(t.hoje)} hoje`:`ninguém ainda`}</small></p><div class="gw-v">${be(e.calor)}</div>`}}],[`coletados`,`Contas coletadas`,!1,e=>{let t=e.coletados;return{chip:Le(t.hoje),corpo:v`<p class="gw-n">${j(t.total)}<small>contas</small></p>
+      <p class="gw-t">${[[t.maps,`Maps`],[t.email,`e-mail`],[t.influ,`influ`]].filter(([e])=>e).slice(0,2).map(([e,t])=>`${j(e)} ${t}`).join(` · `)}</p><div class="gw-v">${ye(t.por_dia,e.dias,{um:`conta`,varios:`contas`})}</div>`}}],[`respostas`,`Respostas`,!1,e=>{let t=e.respostas,n=[...Me].sort((e,n)=>t.por_canal[n]-t.por_canal[e]);return{chip:Le(t.hoje),corpo:v`<p class="gw-n">${j(t.total)}<small>${t.taxa==null?`nada enviado`:`${A(t.taxa)} respondem`}</small></p>
+      <ul class="gw-l gw-v">${n.map((e,n)=>Fe(G[e].nome,t.por_canal[e],!n&&t.por_canal[e]?`azul`:``,e===`email`?`#/radar/email/respostas`:`#/radar/${e}/conversas`))}</ul>`}}],[`listas`,`Listas para usar`,!0,e=>{let t=e.listas,n=t.topo.filter(e=>e.livres).slice(0,4),r=Math.max(1,...n.map(e=>e.livres));return{chip:v`<span class="gw-c">${j(t.prontas)} ${t.prontas===1?`lista`:`listas`}</span>`,corpo:v`<p class="gw-n">${j(t.livres)}<small>para chamar</small></p>
+      ${n.length?v`<ul class="gw-b">${n.map((e,t)=>v`<li><a href="${K(e.id)}"><i class="pt ${t?``:`azul`}"></i><span>${e.nome}</span><i class="fio ${t?``:`azul`}"><i style="width:${Math.max(4,Math.round(e.livres/r*100))}%"></i></i><b>${j(e.livres)}</b></a></li>`)}</ul>`:Ie(`#/radar/buscar`,`Achar clientes`)}`}}],[`rodando`,`Rodando agora`,!1,Be],[`whats`,`WhatsApp`,!1,e=>ze(e.whats)],[`ultimas`,`Últimas respostas`,!0,e=>({chip:e.leitor.lendo?v`<span class="gw-c">${W(`lendo os e-mails`)}</span>`:``,corpo:e.ultimas.length?v`<ul class="gw-r">${e.ultimas.slice(0,5).map((e,t)=>v`<li><a href="${Pe(e)}" title="${G[e.canal].nome}: ${e.texto}"><i class="pt ${t?``:`azul`}"></i><b>${e.nome}</b><span>${e.texto}</span><small>${Ee(e.em)}</small></a></li>`)}</ul>`:v`<p class="gw-t">As respostas do WhatsApp e do e-mail aparecem aqui sozinhas, assim que chegam.</p>`})],[`ligacoes`,`Ligações`,!1,e=>{let t=e.ligacoes,n=t.feitas?t.atendidas/t.feitas*100:0;return{chip:t.feitas?v`<span class="gw-c">${A(n,0)} atendem</span>`:``,corpo:v`<p class="gw-n">${j(t.feitas)}<small>${t.feitas===1?`negócio`:`negócios`}</small></p>
+      ${t.feitas?v`<p class="gw-t">${j(t.atendidas)} ${t.atendidas===1?`atendeu`:`atenderam`}</p>`:``}${Ie(`#/radar/clientes`,`Ligar agora`)}`}}],[`creditos`,`Buscas grátis`,!1,e=>{let t=e.creditos;if(!t||!t.contas)return{chip:``,corpo:v`<p class="gw-t">Falta uma conta grátis da Apify para buscar no Google Maps.</p>${Ie(`#/radar/email/contatos?apify=1`,`Ligar uma conta`)}`};let n=t.limite_usd?Math.round(t.restante_usd/t.limite_usd*100):0;return{chip:t.renova?v`<span class="gw-c">até ${P(t.renova).slice(0,5)}</span>`:``,corpo:v`<p class="gw-n">${j(t.negocios)}<small>negócios</small></p>
+      <p class="gw-t">sem pagar nada</p><div class="gw-v"><i class="fio g azul" role="img" aria-label="Resta ${j(n)}% do crédito grátis" data-dica="Resta ${j(n)}% do crédito grátis"><i style="width:${n}%"></i></i></div>`}}]];function He(e){let t=e.dias.map((t,n)=>[t,e.coletados.por_dia[n],e.contatos.por_dia[n],e.respostas.por_dia[n]]).reverse();I({title:`Por dia`,icon:`table`,size:`md`,body:v`<div class="table-wrap" style="max-height:60vh;overflow:auto"><table class="data"><thead><tr><th>Dia</th><th class="r">Coletadas</th><th class="r">Contatos</th><th class="r">Respostas</th></tr></thead>
+      <tbody>${t.map(([e,t,n,r])=>v`<tr><td>${P(e).slice(0,5)}</td><td class="r">${j(t)}</td><td class="r">${j(n)}</td><td class="r">${j(r)}</td></tr>`)}</tbody></table></div>`,actions:[{label:`Baixar planilha`,icon:`download`,onClick:()=>(fe(`por-dia.csv`,pe([[`Dia`,`Coletadas`,`Contatos feitos`,`Respostas`],...t.map(([e,...t])=>[P(e),...t])])),!1)}]})}async function Ue(e){b(e,U(`Abrindo`));let t=await S(`/painel`),n=!0,r=0,i={},a=e=>{let t=(/* @__PURE__ */ new Date()).toLocaleDateString(`pt-BR`,e);return t[0].toUpperCase()+t.slice(1)};b(e,v`<div class="gd-t"><h1>Painel</h1><p class="so-largo">${a({weekday:`long`,day:`numeric`,month:`long`})}</p><p class="so-estreito">${a({weekday:`short`,day:`2-digit`,month:`2-digit`}).replace(`.`,``)}</p><p class="so-mouse">arraste os blocos</p><p class="so-dedo">segure um bloco para mover</p><span class="so-leitor">No teclado, Alt e as setas movem o bloco escolhido.</span>
+      <button class="gw-c" type="button" data-por-dia>${y(`table`)}Por dia</button></div>
+    <div class="gd entra" data-gd>${Ve.map(([e,t,n],r)=>v`<section class="gw ${n?`w2`:``} ${e===`rodando`?`noite vai`:``}" data-bloco="${e}" data-nome="${t}" tabindex="0" aria-label="${t}" style="--n:${r}">
+      <header><h2>${e===`coletados`?`Coletadas`:t}</h2><span data-chip></span></header><div class="gw-x" data-corpo></div></section>`)}</div>`);let o=e.querySelector(`[data-gd]`);o.addEventListener(`animationend`,e=>{e.target.dataset&&e.target.dataset.bloco===Ve[Ve.length-1][0]&&o.classList.remove(`entra`)});function s(){for(let[e,,,n]of Ve){let r=o.querySelector(`[data-bloco="${e}"]`),{chip:a,corpo:s}=n(t),c=String(a||``),l=String(s);i[e]!==c+l&&(i[e]=c+l,r.querySelector(`[data-chip]`).innerHTML=c,r.querySelector(`[data-corpo]`).innerHTML=l)}}s();let c=he(o,{ler:()=>oe(`painel.ordem`,null),guardar:e=>se(`painel.ordem`,e)}),l=Se(o);e.querySelector(`[data-por-dia]`).addEventListener(`click`,()=>He(t));let u=()=>t.rodando.length||[`ligando`,`qr`,`codigo`,`caiu`].includes(t.whats.estado),d=()=>{clearTimeout(r),n&&(r=setTimeout(p,u()?6e3:45e3))},f=!1;async function p(){if(n){if(document.hidden)return d();try{t=await S(`/painel`),f=!1,n&&!o.classList.contains(`gd-arrastando`)&&s()}catch(e){n&&!f&&F(e.message,`error`),f=!0}d()}}let m=()=>{document.hidden||p()};return document.addEventListener(`visibilitychange`,m),d(),{unmount(){n=!1,clearTimeout(r),document.removeEventListener(`visibilitychange`,m),c.fim(),l()}}}var We=/* @__PURE__ */ t({render:()=>Ye});const Ge=[[`Lojas de roupa`,[`loja de roupas`,`moda feminina`,`boutique`,`moda masculina`,`brechó`]],[`Lojas online`,[`loja virtual`,`e-commerce`,`loja online`,`comércio eletrônico`,`distribuidora de roupas`]],[`Calçados e acessórios`,[`loja de calçados`,`acessórios femininos`,`bolsas femininas`,`joalheria`,`ótica`]],[`Beleza`,[`salão de beleza`,`barbearia`,`manicure`,`estética`,`cílios e sobrancelhas`]],[`Comida`,[`restaurante`,`pizzaria`,`hamburgueria`,`padaria`,`cafeteria`]],[`Serviços`,[`oficina mecânica`,`academia`,`pet shop`,`imobiliária`,`móveis planejados`]]],Ke=[30,60,120,300],qe=e=>`US$ ${j(e,2)}`,Je=e=>[...new Set(String(e||``).split(/[,;\n]+/).map(e=>e.trim()).filter(Boolean))];async function Ye(e,{query:t}={}){b(e,U(`Abrindo`));let n=await S(`/mapas`),r=!0,i=0,a=!n.job.running,o={termos:(t&&t.get(`q`)||``).slice(0,200),cidade:n.city||`Porto Alegre`,quantos:n.padrao,nota:n.min_rating,avaliacoes:n.min_reviews,lista:``,caller:``};b(e,v`<div class="page-head"><div><h1>Achar clientes</h1>
+      <p class="sub">O servidor busca no Google Maps, confere o site de cada um e monta a lista. Pode fechar a tela.</p></div></div>
+    <div data-agora></div>
+    <div class="busca-g"><form class="card busca" data-form autocomplete="off">
+      <div class="busca-t"><span><label for="b-termos">O que procurar</label><em>até 5, com vírgula</em></span>
+        <input id="b-termos" name="termos" value="${o.termos}" placeholder="loja de roupas, boutique" maxlength="320" required></div>
+      <div class="chips-linha" role="group" aria-label="Buscas prontas">${Ge.map(([e,t],n)=>v`<button type="button" class="chip" data-pacote="${n}" title="${t.join(`, `)}">${e}</button>`)}</div>
       <div class="form-grid">
-        <div class="field full"><span>O que procurar <em>(separe por vírgula, até 5)</em></span><input name="terms" placeholder="Dra Harmonização, Dr Dentista, Consultório Dra" required></div>
-        <div class="field"><span>Cidade ou bairro</span><input name="city" value="${n.city||`Porto Alegre, RS`}" placeholder="Porto Alegre, RS"></div>
-        <div class="field"><span>Meta de leads por busca</span><input name="target" type="number" min="50" max="2000" step="50" value="${n.target_leads||500}"></div>
-        <div class="field"><span>Nota mínima</span><input name="min_rating" type="number" min="0" max="5" step="0.1" value="${n.min_rating}"></div>
-        <div class="field"><span>Mínimo de avaliações</span><input name="min_reviews" type="number" min="0" step="1" value="${n.min_reviews}"></div>
+        <div class="field full"><span><label for="b-cidade">Cidade ou bairro</label></span><input id="b-cidade" name="cidade" value="${o.cidade}" maxlength="80" required></div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px">
-        <span class="dim" style="font-size:12px;align-self:center">🩺 Doutores(as):</span>
-        ${ce.map(e=>v`<button type="button" class="chip" data-chip="${e}" style="border-color:rgba(255,138,92,0.35);color:#fda4af">${e}</button>`)}
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">
-        <span class="dim" style="font-size:12px;align-self:center">Outros nichos:</span>
-        ${ae.map(e=>v`<button type="button" class="chip" data-chip="${e}">${e}</button>`)}
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">
-        <span class="dim" style="font-size:12px;align-self:center">👗 Lojas e e-commerce:</span>
-        ${oe.map(e=>v`<button type="button" class="chip" data-chip="${e}" data-shop>${e}</button>`)}
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px">
-        <span class="dim" style="font-size:12px">Pacotes prontos (enche as 5 buscas):</span>
-        ${se.map(([e,t])=>v`<button type="button" class="chip" data-pack="${t.join(`|`)}" title="${t.join(`, `)}">${e}</button>`)}
-      </div>
-      <p class="dim" style="font-size:12.5px;margin:0 0 12px">Depois de cada busca o Radar abre o site de cada negócio e marca:
-        <b>sem site</b>, <b>site fraco</b> (sem cadeado, não abre bem no celular, parado, construtor grátis) ou <b>loja online</b>
-        (Nuvemshop, Shopify, Loja Integrada, Tray…). Filtre por isso na Lista de ligações.</p>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button class="btn btn-primary" type="submit">${y(`radar`)}Buscar leads no Google Maps</button>
-        <span class="muted" style="font-size:13px">Extrai estabelecimentos inéditos direto para a lista da pessoa escolhida.</span>
-      </div>
-    </form>
-    <div data-results style="margin-top:16px"></div>`:Ee(`~/Documents/claude/john-sites/extensao`)}`);let a=t.query&&t.query.get(`q`),o=e.querySelector(`[data-form]`);if(a&&o&&o.terms&&!o.terms.value&&(o.terms.value=a.slice(0,120)),e.addEventListener(`click`,t=>{let n=t.target.closest(`[data-caller-chip]`);if(n){let t=e.querySelector(`[data-form]`);t&&t.caller&&(t.caller.value=n.dataset.callerChip);return}let r=()=>{let t=e.querySelector(`[data-form] [name=doctor_only]`);t&&t.checked&&(t.checked=!1,I(`Desliguei o "Foco em Doutores": esta busca é de lojas.`,`info`))},i=t.target.closest(`[data-pack]`);if(i){let t=e.querySelector(`[data-form]`).terms;t.value=i.dataset.pack.split(`|`).slice(0,5).join(`, `),r();return}t.target.closest(`[data-shop]`)&&r();let a=t.target.closest(`[data-chip]`);if(a){let t=e.querySelector(`[data-form]`).terms,n=t.value.split(`,`).map(e=>e.trim()).filter(Boolean);n.includes(a.dataset.chip)||(t.value=[...n,a.dataset.chip].slice(0,5).join(`, `));return}let o=t.target.closest(`[data-site]`);if(o){me=o.dataset.site,q();return}if(t.target.closest(`[data-reset-job]`)){if(U&&U.running)return I(`Há uma busca rodando. Aguarde terminar ou feche a aba do Google Maps.`,`warning`);U=null,fe(null),q(),I(`Contador reiniciado. A próxima busca começará do zero.`,`info`);return}let s=t.target.closest(`[data-copy]`);s&&B(s.dataset.copy,s.dataset.copy.startsWith(`/`)?`Pasta copiada`:`Telefone copiado`)}),!r)return{};let s=e.querySelector(`[data-form]`);return pe={box:e.querySelector(`[data-results]`),s:n},q(),s.addEventListener(`submit`,async e=>{if(e.preventDefault(),U&&U.running)return I(`Já tem uma busca rodando na aba do Google Maps.`,`info`);let t=s.terms.value.split(/[,;\n]/).map(e=>e.trim()).filter(Boolean).slice(0,5);if(!t.length)return;let n=s.caller?s.caller.value.trim():``,r=Math.max(10,Math.min(5e3,parseInt(s.target.value||`500`,10))),a=n&&!i.some(e=>e.toLowerCase()===n.toLowerCase())?[...i,n]:i,o=s.doctor_only?s.doctor_only.checked:!1,c={city:s.city.value.trim(),min_rating:s.min_rating.value,min_reviews:s.min_reviews.value,target_leads:r,doctor_only:o,active_caller:n,callers:a};try{await S(`/settings`,{method:`PUT`,body:c})}catch{}let l=U&&Array.isArray(U.results)&&U.results.length>0&&U.results.length<r,u=l?U.results:[],d=l&&U.blocked||[],f=l?u.map(e=>e.place_id).concat(d.map(e=>e.place_id)):[],p=u.length,m={running:!0,pending:0,stopped:!1,results:u,blocked:d,checked:p,target:r,caller:n,doctor_only:o,status:p>0?`Continuando busca (${p}/${r} leads já salvos). Abrindo o Google Maps para buscar mais ${r-p}…`:`Abrindo o Google Maps para buscar ${r} leads${o?` (foco em Dr./Dra.)`:``}${n?` para a lista de ${n}`:``}…`};U=m,fe(U),q(),window.postMessage({radar:`search`,job:{terms:t,...c,target:r,caller:n,doctor_only:o,start_count:p,done_pids:f}},location.origin),setTimeout(()=>{U===m&&m.running&&!m.heard&&!m.error&&(Object.assign(m,{running:!1,error:Ce}),q())},15e3)}),{unmount(){pe=null}}}var Oe=/* @__PURE__ */ t({clinicPreviewUrl:()=>ze,isClinicLead:()=>Re,render:()=>Ke});const ke=[[`novo`,`Novo`],[`contatado`,`Contatado`],[`interessado`,`Interessado`],[`fechado`,`Fechado`],[`perdido`,`Perdido`]],Ae=[[`nao_atendeu`,`Não atendeu`],[`ligar_depois`,`Ligar depois`],[`link_enviado`,`Link enviado`],[`interessado`,`Interessado`],[`nao_quer`,`Não quer`]],je=[[`ja_tem_site`,`Já tem site`],[`sem_dinheiro`,`Sem dinheiro`],[`nao_precisa`,`Não precisa`],[`ja_tem_quem_faz`,`Já tem quem faz`],[`outro`,`Outro motivo`]],Me=Object.fromEntries([...Ae,...je]),Ne=/* @__PURE__ */ new Set,Pe=/* @__PURE__ */ new Set;let Fe=`todos`,Ie=`todos`,J=`todos`,Y=`todos`,Le=``;function Re(e){return e?!!(e.is_clinic||e.modelo===`clinica`||e.category&&/doutor|doutora|\bdra?\b|cl[ií]nica|odonto|dentist|m[eé]dic|est[eé]tic|harmoniza/i.test(e.category)||e.name&&/doutor|doutora|\bdra?\b|cl[ií]nica|odonto|dentist|m[eé]dic|est[eé]tic|harmoniza/i.test(e.name)||e.query&&/doutor|doutora|\bdra?\b|cl[ií]nica|odonto|dentist|m[eé]dic|est[eé]tic|harmoniza/i.test(e.query)):!1}function ze(e,t,n=!0){let r=n?d()+`clinica/`:`https://theboyxd.github.io/starnet-clinicas/`,i=new URLSearchParams,a=e.demo||{};i.set(`nome`,a.nome||e.name||`Clínica & Odontologia`),i.set(`sub`,a.sub||e.category||`Harmonização Orofacial & Lentes VIP`),i.set(`doutora`,a.doutora||e.name||`Dra. Responsável`);let o=(e.whatsapp||e.whats||e.phone||a.whats||``).replace(/\D/g,``);return o&&i.set(`whats`,o),(e.address||a.end)&&i.set(`end`,a.end||e.address),(e.rating||a.nota)&&i.set(`nota`,a.nota||(e.rating?String(e.rating).replace(`.`,`,`):`5,0`)),(e.reviews||a.aval)&&i.set(`aval`,a.aval||(e.reviews?A(e.reviews):`2.840`)),(e.insta||a.instagram)&&i.set(`instagram`,a.instagram||e.insta),i.set(`por`,t&&t.owner_name||`John`),`${r}?${i}`}function Be(e){let t=new Date(e),n=/* @__PURE__ */ new Date;n.setDate(n.getDate()-1);let r=t.toTimeString().slice(0,5);return t.toDateString()===(/* @__PURE__ */ new Date()).toDateString()?`hoje ${r}`:t.toDateString()===n.toDateString()?`ontem ${r}`:`${String(t.getDate()).padStart(2,`0`)}/${String(t.getMonth()+1).padStart(2,`0`)} ${r}`}function Ve(e){let t=(e||``).split(`|`)[(/* @__PURE__ */ new Date()).getDay()];if(!t||t===`?`)return``;if(t===`-`)return`Hoje fechado`;if(t===`0000-2400`)return`Hoje 24 horas`;let n=e=>`${Number(e.slice(0,2))%24}h${e.slice(2)===`00`?``:e.slice(2)}`;return`Hoje ${t.split(`,`).map(e=>e.split(`-`).map(n).join(`–`)).join(` e `)}`}function He(e){let t=e.calls[e.calls.length-1];return t?v`<span class="muted" style="font-size:12.5px;white-space:nowrap">Última: <b>${Me[t.r]}${t.why?` (${Me[t.why]})`:``}</b> · ${Be(t.t)}${e.calls.length>1?` · ${e.calls.length} ligações`:``}</span>
-    <button class="btn btn-ghost btn-sm" type="button" data-undo title="Apertou errado? Desfaz o último">Desfazer</button>`:``}function Ue(e){return v`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-      <span class="muted" style="font-size:13px">Ligação:</span>
-      ${Ae.map(([e,t])=>v`<button class="chip" type="button" data-call="${e}">${t}</button>`)}
-      ${He(e)}</div>
-    ${Pe.has(e.place_id)?v`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
-      <span class="muted" style="font-size:13px">Por quê?</span>
-      ${je.map(([e,t])=>v`<button class="chip" type="button" data-reason="${e}">${t}</button>`)}</div>`:``}`}function We(e){return Ne.has(e.place_id)?v`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-    <span class="dim" style="font-size:13px">Peça o WhatsApp no começo da ligação: o site dele passa a mandar o pedido de teste para lá.</span>
-    <input class="input" data-wa-input placeholder="(51) 99999-8888" inputmode="tel" style="max-width:170px;height:32px">
-    <button class="btn btn-primary btn-sm" type="button" data-wa-save>${y(`check`)}Salvar</button>
-    <button class="btn btn-ghost btn-sm" type="button" data-wa-same title="Tem restaurante que usa WhatsApp Business no próprio fixo">O fixo é WhatsApp</button></div>`:``}function Ge(e,t,n){let r=Re(e),i=r?ze(e,t,!1):K(e,t),a=r?ze(e,t,!0):i||`${d()}?lead=${encodeURIComponent(e.place_id)}`,o=Ve(e.hours),s=e.caller||``,c=(e.name||`C`).trim().charAt(0).toUpperCase(),l=(e.query||``).trim();return v`<div class="li" data-id="${e.place_id}">
-    <div class="grow" style="min-width:0">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        ${e.logo_local?v`<img src="${d().replace(/\/$/,``)+e.logo_local}" alt="${e.name}" referrerpolicy="no-referrer" data-some-se-falhar style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid ${r?`rgba(212,175,55,0.45)`:`rgba(215,156,69,0.35)`};flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.25)">`:v`<div style="width:30px;height:30px;border-radius:50%;background:${r?`rgba(212,175,55,0.15)`:`rgba(215,156,69,0.15)`};border:1px solid ${r?`rgba(212,175,55,0.4)`:`rgba(215,156,69,0.3)`};color:${r?`#D4AF37`:`var(--brand)`};font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${c}</div>`}
-        <b>${e.name}</b>${ve(e.site_kind,e.site_check)}
-        ${r?v`<span class="badge" style="background:rgba(251,191,36,.14);color:#fcd34d;font-size:11px">★ Clínica / Doutora</span>`:``}
-        ${l?v`<span class="badge" style="font-size:11px;background:var(--field);color:var(--muted)" title="Busca realizada no Google Maps">🔍 ${l}</span>`:``}
-        <span class="badge" style="font-size:11.5px;border-color:rgba(215,156,69,0.4);color:var(--brand)">👤 ${s||`Sem ligador`}</span>
-        ${e.insta?v`<span class="badge" style="font-size:11.5px">@${e.insta}</span>`:``}
-        <span class="muted" style="font-size:13px">★ ${W(e.rating)} · ${A(e.reviews)} avaliações${o?` · ${o}`:``}</span></div>
-      <div class="dim" style="font-size:13px;margin:4px 0 8px;line-height:1.5">${e.summary}</div>
-      ${ye(e.site_check)}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${be(e,t)}
-        ${e.whatsapp?``:v`<button class="badge warning" type="button" data-wa-ask title="O pedido de teste não chega num telefone fixo">${y(`alert`)}Fixo: peça o WhatsApp</button>`}
-        ${r?v`
-          <button class="btn btn-secondary btn-sm" type="button" data-link="${i}" title="Copiar link oficial da clínica (GitHub Pages)">${y(`copy`)}Copiar link da clínica</button>
-          <a class="btn-icon sm" href="${a}" target="_blank" rel="noopener noreferrer" title="Abrir prévia da clínica">${y(`external`)}</a>
-          <a class="btn btn-ghost btn-sm" href="#/radar/site-clinica?lead=${encodeURIComponent(e.place_id)}" style="color:#fcd34d">${y(`sparkles`)}Site de clínica ✓</a>
-        `:v`
-          ${i?v`<button class="btn btn-secondary btn-sm" type="button" data-link="${i}" title="${i}">${y(`copy`)}Copiar link do site</button>
-            <a class="btn-icon sm" href="${i}" target="_blank" rel="noopener noreferrer" title="Abrir o site dele">${y(`external`)}</a>`:``}
-          <a class="btn btn-ghost btn-sm" href="#/radar/site?lead=${encodeURIComponent(e.place_id)}">${y(`image`)}${i?`Editar site`:`Site de exemplo${e.demo&&Object.keys(e.demo).length?` ✓`:``}`}</a>
-          <button class="btn btn-ghost btn-sm" type="button" data-visita title="Cardápio 3D com o nome, as cores e o WhatsApp deste negócio, pronto para mostrar na visita">${y(`calendar`)}Preparar visita</button>
-        `}
-      </div>
-      ${We(e)}
-      ${Ue(e)}
-      <textarea class="input" data-notes rows="2" placeholder="Anotações: com quem falou, valor, retorno…" style="margin-top:8px;width:100%">${e.notes}</textarea>
+      <details class="mais"><summary>Mais opções</summary><div class="form-grid">
+        <div class="field"><span><label for="b-nota">Nota mínima no Google</label></span><input id="b-nota" name="nota" type="number" min="0" max="5" step="0.1" value="${o.nota}"></div>
+        <div class="field"><span><label for="b-av">Mínimo de avaliações</label></span><input id="b-av" name="avaliacoes" type="number" min="0" step="1" value="${o.avaliacoes}"></div>
+        <div class="field"><span><label for="b-lista">Nome da lista</label><em>opcional</em></span><input id="b-lista" name="lista" maxlength="80"></div>
+        <div class="field"><span><label for="b-quem">Quem vai ligar</label><em>opcional</em></span><input id="b-quem" name="caller" maxlength="40" list="b-quens"><datalist id="b-quens">${(n.callers||[]).map(e=>v`<option value="${e}">`)}</datalist></div>
+      </div></details>
+      <div class="acao-linha"><button class="btn btn-primary btn-lg" type="submit" data-vai>${y(`search`)}<span>Buscar</span></button><p class="hint alerta" data-custo></p></div>
+    </form><section class="gw" aria-label="Quantos negócios"><header><h2 id="b-q">Quantos</h2><span data-ate></span></header><div class="gw-x"><p class="gw-n" data-n></p><p class="gw-t" data-preco></p>
+      <div class="pills quatro" role="group" aria-labelledby="b-q">${Ke.map(e=>v`<button type="button" class="pill" data-quantos="${e}" aria-pressed="false">${e}</button>`)}</div><div class="gw-v" data-credito></div></div></section></div>
+    <div data-hist></div>`);let s=e.querySelector(`[data-form]`),c=e.querySelector(`[data-agora]`),l=e.querySelector(`[data-hist]`),u=``,d=``;function f(){let t=n.creditos,r=o.quantos*n.preco_usd,i=e.querySelector(`[data-custo]`),a=e.querySelector(`[data-vai]`);e.querySelectorAll(`[data-quantos]`).forEach(e=>{let t=Number(e.dataset.quantos)===o.quantos;e.classList.toggle(`active`,t),e.setAttribute(`aria-pressed`,t)}),b(i,t.contas?!t.ativas||t.negocios<n.min?`O crédito grátis deste mês acabou.${t.renova?` Renova em ${P(t.renova).slice(0,5)}.`:``}`:``:V()?`Falta uma conta grátis da Apify: peça ao João para ligar.`:v`Falta uma conta grátis da Apify. <a href="#/radar/email/contatos?apify=1">Ligar uma conta</a>`);let s=t.limite_usd?Math.round(t.restante_usd/t.limite_usd*100):0;b(e.querySelector(`[data-n]`),v`${j(o.quantos)}<small>negócios</small>`),e.querySelector(`[data-preco]`).textContent=`usa ${qe(r)} do crédito grátis`,b(e.querySelector(`[data-ate]`),t.renova?v`<span class="gw-c">renova ${P(t.renova).slice(0,5)}</span>`:``),b(e.querySelector(`[data-credito]`),t.contas?v`<p class="gw-t">ainda dá para ${j(t.negocios)}</p><i class="fio g azul" role="img" aria-label="Resta ${j(s)}% do crédito grátis"><i style="width:${s}%"></i></i>`:``),a.disabled=n.job.running||!t.contas,a.querySelector(`span`).textContent=n.job.running?`Buscando…`:`Buscar ${o.quantos} negócios`}function p(){let e=n.job,t=n.sites,r=``;if(e.running){let t=e.target?Math.min(100,Math.round(e.lidos/e.target*100)):0;r=v`<section class="card correndo noite">${H(`Buscando`)}<div class="grow">
+        <h2>${e.terms.join(`, `)} <span class="dim">em ${e.city}</span></h2><p class="correndo-msg">${W(e.message)}</p>
+        <div class="fio g azul" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${t}" aria-label="Andamento"><i style="width:${t}%"></i></div>
+        <div class="nus">${Y(j(e.lidos),`lidos`)}${Y(j(e.novos),`novos`)}${Y(j(e.com_whats),`com WhatsApp`)}${Y(j(e.sem_site),`sem site`)}</div>
+        <button class="btn btn-secondary btn-sm" type="button" data-parar ${e.stopping?`disabled`:``}>${y(`stop`)}${e.stopping?`Parando…`:`Parar`}</button></div></section>`}else if([`done`,`stopped`,`error`].includes(e.status)){let n=[e.ja_tinha&&`${j(e.ja_tinha)} você já tinha`,e.fora_filtro&&`${j(e.fora_filtro)} abaixo da nota ou das avaliações`,e.sem_contato&&`${j(e.sem_contato)} sem nenhum contato`].filter(Boolean).join(` · `);r=v`<section class="card feito"><div class="grow"><h2>${e.novos?q(e.novos,`cliente novo`,`clientes novos`):`Nenhum cliente novo`}</h2>
+          <p class="sub">${e.novos?`Na lista “${e.list_name}”.`:e.message}</p>${n&&e.lidos?v`<p class="hint">${n}.</p>`:``}
+          ${e.status===`error`&&e.novos?v`<p class="hint alerta">${e.message}</p>`:``}
+          ${t&&t.running?v`<p class="hint">${W(`Conferindo os sites: ${j(t.done)} de ${j(t.total)}`)}</p>`:``}</div>
+        ${e.novos?v`<div class="nus">${Y(j(e.com_whats),`com WhatsApp`)}${Y(j(e.sem_site),`sem site`)}</div>
+          <div class="btn-row"><a class="btn btn-primary" href="${K(e.list_id)}">${y(`list`)}Abrir a lista</a>
+          ${e.com_whats?v`<a class="btn btn-secondary" href="${we(`whatsapp`,e.list_id)}">${y(`whats`)}Mandar WhatsApp</a>`:``}</div>`:``}</section>`}String(r)!==u&&(u=String(r),b(c,r))}function m(){let e=n.historico.length?v`<h2 class="gd-n">Buscas feitas</h2><div class="gd baixa">
+      ${n.historico.slice(0,12).map(e=>v`<a class="gw" href="${K(`maps:${e.list_name}`)}"><header><h2>${e.city}</h2><span class="gw-c">${ae(e.at)}</span></header>
+        <div class="gw-x"><p class="gw-n">${j(e.novos)}<small>${e.novos===1?`novo`:`novos`}</small></p><p class="gw-t gw-v">${(e.terms||[]).join(`, `)||e.list_name}</p></div></a>`)}</div>`:``;String(e)!==d&&(d=String(e),b(l,e))}let h=()=>{p(),f(),m()};async function g(){clearTimeout(i),r&&(n.job.running||n.sites&&n.sites.running)&&(i=setTimeout(async()=>{if(r){if(!document.hidden)try{let e=n.job.running,t=await S(`/mapas/estado`);Object.assign(n,t),e&&!t.job.running&&(n=await S(`/mapas`),D(`leads`),!a&&r&&F(n.job.message,n.job.status===`error`?`error`:`success`),a=!0),r&&h()}catch{}g()}},n.job.running?2500:5e3))}return e.addEventListener(`click`,async e=>{let t=e.target.closest(`[data-pacote]`);if(t){s.termos.value=Ge[Number(t.dataset.pacote)][1].join(`, `),s.termos.focus();return}let r=e.target.closest(`[data-quantos]`);if(r)o.quantos=Number(r.dataset.quantos),f();else if(e.target.closest(`[data-parar]`))try{Object.assign(n,await S(`/mapas/parar`,{method:`POST`})),h(),g()}catch(e){F(e.message,`error`)}}),s.addEventListener(`submit`,async t=>{t.preventDefault();let r=Je(s.termos.value);if(r.length>5){F(`Até 5 buscas por vez.`,`error`),s.termos.focus();return}let i=e.querySelector(`[data-vai]`);i.disabled=!0;try{n=await S(`/mapas`,{method:`POST`,body:{terms:r,city:s.cidade.value.trim(),target:o.quantos,min_rating:s.nota.value,min_reviews:s.avaliacoes.value,list_name:s.lista.value.trim(),caller:s.caller.value.trim()}}),a=!1,h(),g(),c.scrollIntoView({block:`start`,behavior:`smooth`})}catch(e){F(e.message,`error`),f()}}),h(),g(),{unmount(){r=!1,clearTimeout(i)}}}var Xe=/* @__PURE__ */ t({render:()=>Qe});const Ze=[[`livres`,`Para chamar`],[`todos`,`Todos`],[`feitos`,`Já chamados`],[`responderam`,`Responderam`]];async function Qe(e,{query:t}={}){let n=t&&t.get(`l`);return n?nt(e,n,t):$e(e)}async function $e(e){b(e,U(`Abrindo`));let{listas:t}=await S(`/listas`),n=``,r=``,i=[...new Set(t.map(e=>e.origem))];b(e,v`<div class="page-head"><div><h1>Listas</h1><p class="sub">Tudo o que já foi coletado, com quem falta chamar em cada canal.</p></div>
+      <div class="head-actions"><a class="btn btn-primary" href="#/radar/buscar">${y(`plus`)}Achar clientes</a></div></div>
+    ${t.length>5||i.length>1?v`<div class="filtros"><label class="search-box">${y(`search`)}<input type="search" data-q placeholder="Procurar lista" aria-label="Procurar lista"></label>
+      ${i.length>1?v`<div class="pills" role="group" aria-label="De onde veio"><button class="pill active" type="button" data-o="">Todas</button>${i.map(e=>v`<button class="pill" type="button" data-o="${e}">${Ce[e][0]}</button>`)}</div>`:``}</div>`:``}
+    <div data-ls></div>`);let a=e.querySelector(`[data-ls]`);function o(){let e=t.filter(e=>(!n||e.origem===n)&&(!r||e.nome.toLowerCase().includes(r)));return t.length?e.length?b(a,v`<div class="gd">${e.map(e=>{let t=e.livre,n=[[`whatsapp`,t.whatsapp],[`instagram`,t.instagram],[`email`,t.email],[`ligacao`,t.ligacao]].filter(([,e])=>e),r=e.total?Math.round(e.feitos/e.total*100):0;return v`<article class="gw lista-c"><header><h2>${Ce[e.origem][0]}</h2>${e.responderam?v`<span class="gw-c">${q(e.responderam,`respondeu`,`responderam`)}</span>`:``}</header>
+        <div class="gw-x"><p class="gw-n">${j(e.total)}<small>${e.total===1?`contato`:`contatos`}</small></p><h3><a class="lista-l" href="${K(e.id)}">${e.nome}</a></h3>
+          <div class="gw-v"><i class="fio" role="img" aria-label="${q(e.feitos,`chamado`,`chamados`)} de ${j(e.total)}" title="${q(e.feitos,`chamado`,`chamados`)} de ${j(e.total)}"><i style="width:${r}%"></i></i>
+            ${n.length?v`<ul class="lista-k">${n.map(([t,n])=>v`<li><a href="${t===`ligacao`?`#/radar/clientes`:t===`email`?e.origem===`email`?`#/radar/email?lista=${encodeURIComponent(e.nome)}`:K(e.id):we(t,e.id)}" title="${q(n,`pessoa para chamar`,`pessoas para chamar`)} por ${G[t].nome}">${y(G[t].ic)}<span>${G[t].nome}</span><b>${j(n)}</b></a></li>`)}</ul>`:v`<p class="lista-z">Todos já foram chamados.</p>`}</div></div></article>`})}</div>`):b(a,v`<div class="card"><p class="muted">Nenhuma lista com esse nome.</p></div>`):b(a,v`<div class="card">${B({ic:`list`,title:`Nenhuma lista ainda`,text:`Diga o que procurar e onde: o servidor monta a primeira lista em poucos minutos.`,button:v`<a class="btn btn-primary" href="#/radar/buscar">Achar clientes</a>`})}</div>`)}return e.addEventListener(`input`,e=>{e.target.matches(`[data-q]`)&&(r=e.target.value.trim().toLowerCase(),o())}),e.addEventListener(`click`,t=>{let r=t.target.closest(`[data-o]`);r&&(n=r.dataset.o,e.querySelectorAll(`[data-o]`).forEach(e=>e.classList.toggle(`active`,e===r)),o())}),o(),{}}const et={nenhum:[`warning`,`Sem site`],fraco:[`warning`,`Site fraco`],ok:[`good`,`Tem site`]};function tt(e){let t=et[e.grau],n=[e.categoria,e.cidade,e.nota?`★ ${j(e.nota,1)} (${j(e.avaliacoes)})`:``,e.seguidores?q(e.seguidores,`seguidor`,`seguidores`):``].filter(Boolean).join(` · `),r=x(e.site);return v`<li class="ct2"><div class="ct2-n"><b>${e.nome}</b><small>${n}</small></div>
+    <div class="ct2-e">${e.respondeu.length?v`<span class="badge info">${y(`chat`)}Respondeu</span>`:e.feito.length?v`<span class="badge" title="Já chamado">${e.feito.map(e=>y(G[e].ic))}Chamado</span>`:``}
+      ${r?v`<a class="badge ${t?t[0]:``}" href="${r}" target="_blank" rel="noopener noreferrer">${t?t[1]:`Site`}${y(`external`)}</a>`:t?v`<span class="badge ${t[0]}">${t[1]}</span>`:``}</div>
+    <div class="ct2-c">${e.zap||e.fixo?v`<button type="button" class="lk" data-copia="${J(e.zap||e.fixo)}" title="Copiar o telefone">${y(e.zap?`whats`:`phone`)}${J(e.zap||e.fixo)}</button>`:``}
+      ${e.insta?v`<a class="lk" href="https://www.instagram.com/${e.insta}/" target="_blank" rel="noopener noreferrer">${y(`insta`)}@${e.insta}</a>`:``}
+      ${e.email?v`<button type="button" class="lk" data-copia="${e.email}" title="Copiar o e-mail">${y(`mail`)}${e.email}</button>`:``}</div></li>`}async function nt(e,t,n){b(e,U(`Abrindo`));let r={filtro:n.get(`f`)||`livres`,q:``,pagina:1},i=()=>S(`/listas/contatos?lista=${encodeURIComponent(t)}&filtro=${r.filtro}&q=${encodeURIComponent(r.q)}&pagina=${r.pagina}`),[a,o]=await Promise.all([S(`/listas`),i()]),s=o,c=a.listas.find(e=>e.id.toLowerCase()===t.toLowerCase());if(c&&!s.conta.livres&&r.filtro===`livres`&&(r.filtro=`todos`,s=await i()),!c)return b(e,v`<div class="card">${B({ic:`list`,title:`Esta lista não existe mais`,text:`Ela pode ter mudado de nome.`,button:v`<a class="btn btn-primary" href="#/radar/listas">Ver as listas</a>`})}</div>`),{};let l=c.livre;b(e,v`<a class="volta" href="#/radar/listas">${y(`arrow-left`)}Listas</a>
+    <div class="page-head"><div><div class="h1-l"><h1>${c.nome}</h1><button class="btn-icon" type="button" data-nome title="Mudar o nome" aria-label="Mudar o nome da lista">${y(`edit`)}</button></div>
+      <p class="sub">${Ce[c.origem][0]} · ${q(c.total,`contato`,`contatos`)}${c.criada?` · atualizada em ${P(c.criada)}`:``}</p></div>
+      <div class="head-actions">
+        ${l.whatsapp?v`<a class="btn btn-primary" href="${we(`whatsapp`,c.id)}">${y(`whats`)}WhatsApp para ${j(l.whatsapp)}</a>`:``}
+        ${l.instagram?v`<a class="btn btn-secondary" href="${we(`instagram`,c.id)}">${y(`insta`)}Instagram para ${j(l.instagram)}</a>`:``}
+        ${l.email?v`<button class="btn btn-secondary" type="button" data-email>${y(`mail`)}E-mail para ${j(l.email)}</button>`:``}</div></div>
+    <div class="filtros"><div class="pills" role="group" aria-label="Quem mostrar">${Ze.map(([e,t])=>v`<button class="pill" type="button" data-f="${e}">${t} <span class="n">${j(s.conta[e])}</span></button>`)}</div>
+      <label class="search-box">${y(`search`)}<input type="search" data-q placeholder="Nome, bairro, telefone…" aria-label="Procurar contato"></label>
+      <button class="btn btn-ghost btn-sm" type="button" data-csv>${y(`download`)}Planilha</button></div>
+    <div data-ct></div>`);let u=e.querySelector(`[data-ct]`),d=0,f=0;function p(){e.querySelectorAll(`[data-f]`).forEach(e=>{let t=e.dataset.f===r.filtro;e.classList.toggle(`active`,t),e.setAttribute(`aria-pressed`,t)}),b(u,s.contatos.length?v`<section class="card flush"><ul class="linhas soltas" style="--ct2:236px">${s.contatos.map(tt)}</ul></section>
+      ${s.paginas>1?v`<div class="paginas"><button class="btn btn-secondary btn-sm" type="button" data-p="-1" ${s.pagina<=1?`disabled`:``}>Anterior</button><span>${j(s.pagina)} de ${j(s.paginas)}</span><button class="btn btn-secondary btn-sm" type="button" data-p="1" ${s.pagina>=s.paginas?`disabled`:``}>Próxima</button></div>`:``}`:v`<div class="card"><p class="muted">${r.q?`Ninguém com esse nome aqui.`:{livres:`Todos desta lista já foram chamados.`,feitos:`Ninguém foi chamado ainda.`,responderam:`Ninguém respondeu ainda.`}[r.filtro]||`Lista vazia.`}</p></div>`)}async function m(){let e=++d;try{let t=await i();e===d&&(s=t,p())}catch(e){F(e.message,`error`)}}e.addEventListener(`input`,e=>{e.target.matches(`[data-q]`)&&(clearTimeout(f),f=setTimeout(()=>{r.q=e.target.value.trim(),r.pagina=1,m()},280))}),e.addEventListener(`click`,async e=>{let t=t=>e.target.closest(t);t(`[data-f]`)?(r.filtro=t(`[data-f]`).dataset.f,r.pagina=1,m()):t(`[data-p]`)?(r.pagina+=Number(t(`[data-p]`).dataset.p),await m(),u.scrollIntoView({block:`start`})):t(`[data-copia]`)?de(t(`[data-copia]`).dataset.copia):t(`[data-nome]`)?h():t(`[data-csv]`)?g(t(`[data-csv]`)):t(`[data-email]`)&&_(t(`[data-email]`))});function h(){let e=[{key:`nome`,label:`Nome da lista`,type:`text`,full:!0}];I({title:`Mudar o nome`,icon:`edit`,body:v`<div class="form-grid">${e.map(e=>R(e,c.nome))}</div>`,actions:[{label:`Cancelar`},{label:`Salvar`,cls:`btn-primary`,onClick:async({body:t})=>{let n=await S(`/listas`,{method:`PUT`,body:{lista:c.id,nome:z(t,e).nome}});F(`Nome salvo.`,`success`),location.hash=K(n.id)}}]})}async function g(e){e.disabled=!0;try{let e=await S(`/listas/contatos?lista=${encodeURIComponent(t)}&filtro=${r.filtro}&q=${encodeURIComponent(r.q)}&tudo=1`);fe(`${c.nome.replace(/[^\wÀ-ú -]+/g,``).trim()||`lista`}.csv`,pe([[`Nome`,`Categoria`,`Cidade`,`WhatsApp`,`Telefone fixo`,`E-mail`,`Instagram`,`Site`,`Nota`,`Avaliações`,`Seguidores`,`Chamado por`,`Respondeu por`],...e.contatos.map(e=>[e.nome,e.categoria,e.cidade,J(e.zap),J(e.fixo),e.email,e.insta?`@${e.insta}`:``,e.site,e.nota==null?``:j(e.nota,1),e.avaliacoes||``,e.seguidores||``,e.feito.map(e=>G[e].nome).join(`, `),e.respondeu.map(e=>G[e].nome).join(`, `)])]))}catch(e){F(e.message,`error`)}finally{e.disabled=!1}}async function _(e){e.disabled=!0;try{let e=await S(`/listas/email`,{method:`POST`,body:{lista:c.id}});e.total_imported&&F(`${q(e.total_imported,`contato foi`,`contatos foram`)} para o E-mail.`,`success`),D(`email`),location.hash=`#/radar/email?lista=${encodeURIComponent(e.list_name)}`}catch(t){F(t.message,`error`),e.disabled=!1}}return p(),{unmount(){clearTimeout(f),d=-1}}}const rt=[[`todos`,`Todos`],[`sem_site`,`Sem site`],[`site_fraco`,`Site fraco`]];function it(e,{canal:t,dados:n,listas:r,lista:i=``,pronto:a,aoCriar:o,aoFechar:s}){let c=t===`whatsapp`,l=c?`whatsapp`:`instagram`,u=r.filter(e=>e.livre[l]||c&&e.livre.fixo),d=n.modelos,f=d[0]?String(d[0].id):``,p={lista:u.some(e=>e.id===i)?i:(u[0]||{}).id||``,quem:`todos`,fixos:!1},m=null,h=``,g=0,_=0,x=!0;if(!u.length)return b(e,v`<section class="card"><div class="card-head"><h3>${y(G[t].ic)}Novo envio</h3><button class="btn-icon sm" type="button" data-fecha aria-label="Fechar">${y(`x`)}</button></div>
+      <p class="hint">Nenhuma lista tem ${c?`WhatsApp`:`Instagram`} de alguém que ainda não foi chamado.</p><div class="acao-linha"><a class="btn btn-primary" href="#/radar/buscar">Achar clientes</a></div></section>`),e.querySelector(`[data-fecha]`).addEventListener(`click`,s),{fim(){}};b(e,v`<form class="card envio" data-envio><div class="card-head"><h3>${y(G[t].ic)}Novo envio</h3><button class="btn-icon sm" type="button" data-fecha aria-label="Fechar">${y(`x`)}</button></div>
+    <div class="envio-g"><div class="envio-f">
+      <div class="field"><span><label for="e-lista">Lista</label></span><select id="e-lista" name="lista">${u.map(e=>v`<option value="${e.id}" ${e.id===p.lista?`selected`:``}>${e.nome} (${j(e.livre[l]||0)})</option>`)}</select></div>
+      <div class="field"><span id="e-quem">Quem recebe</span><div class="pills" role="group" aria-labelledby="e-quem">${rt.map(([e,t])=>v`<button class="pill" type="button" data-quem="${e}">${t}</button>`)}</div></div>
+      <div class="field"><span><label for="e-msg">Mensagem</label>${v`<select class="modelos" data-modelos aria-label="Modelo de mensagem"></select>`}</span>
+        <textarea id="e-msg" name="body" rows="9" maxlength="3000" spellcheck="true" required></textarea>
+        <div class="chips-linha" role="group" aria-label="Colocar na mensagem">${n.variaveis.map(e=>v`<button class="chip" type="button" data-var="${e.nome}" title="${e.oque}">{${e.nome}}</button>`)}<button class="chip" type="button" data-varia title="Escolha um trecho e escreva outro jeito de dizer">${y(`refresh`)}variar trecho</button></div>
+        <small data-conta></small></div>
+      <div class="form-grid"><div class="field"><span><label for="e-dia">Pessoas novas por dia</label></span><input id="e-dia" name="daily_limit" type="number" min="1" max="${n.limite_max}" value="${n.limite}">
+        <small>${c?`Número novo? Comece com 20 e suba aos poucos.`:`Acima disso o Instagram costuma travar a conta.`}</small></div>
+        <div class="field"><span><label for="e-nome">Nome do envio</label><em>opcional</em></span><input id="e-nome" name="name" maxlength="80"></div></div>
+      ${c?v`<details class="mais"><summary>Mais opções</summary><div class="form-grid">
+        <div class="field"><span>Das</span><span class="par"><input name="hour_from" type="number" min="7" max="20" value="9" aria-label="Hora que começa"><b>às</b><input name="hour_to" type="number" min="8" max="21" value="18" aria-label="Hora que termina"><b>h</b></span></div>
+        <div class="field"><span>Espera entre uma e outra</span><span class="par"><input name="delay_min" type="number" min="30" max="1800" value="60" aria-label="Menor espera em segundos"><b>a</b><input name="delay_max" type="number" min="30" max="3600" value="150" aria-label="Maior espera em segundos"><b>s</b></span></div>
+        <label class="check"><input type="checkbox" name="weekend">Enviar também no domingo</label>
+        <label class="check"><input type="checkbox" name="fixos">Incluir telefone fixo (WhatsApp Business)</label></div></details>`:``}
     </div>
-    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-      <select class="input" data-caller title="Ligador responsável por este cliente" style="font-size:12px;padding:4px 8px">
-        <option value="" ${s?``:h(`selected`)}>👤 Sem ligador</option>
-        ${n.map(e=>v`<option value="${e}" ${s.toLowerCase()===e.toLowerCase()?h(`selected`):``}>👤 ${e}</option>`)}
-      </select>
-      <select class="input" data-status>${ke.map(([t,n])=>v`<option value="${t}" ${e.status===t?h(`selected`):``}>${n}</option>`)}</select>
-      ${H()?``:v`<button class="btn-icon sm" type="button" data-del title="Remover">${y(`trash`)}</button>`}
-    </div></div>`}async function Ke(e){let t=await w(!0),n=[],r={},i=async()=>{[t,n]=await Promise.all([w(!0),S(`/leads`)]),r=Object.fromEntries(n.map(e=>[e.place_id,e]))};await i();let a=null,o=null,s=()=>{let t=e.querySelector(`[data-check-line]`);if(!t)return;let n=a;t.hidden=!(n&&(n.running||n.finished_at)),n&&b(t,v`${y(n.running?`loader`:`info`)}<span>${n.message}</span>${n.running?v`<button class="btn btn-ghost btn-sm" type="button" data-check-stop style="margin-left:auto">${y(`stop`)}Parar</button>`:``}`)},c=()=>{o||=setInterval(async()=>{try{a=await S(`/sites/check`),s(),a.running||(clearInterval(o),o=null,await i(),m(),I(a.message,`success`))}catch{}},2e3)};try{a=await S(`/sites/check`)}catch{a=null}a&&a.running&&c();let l=()=>{let e=/* @__PURE__ */ new Set;return n.forEach(t=>{let n=(t.query||``).trim();n&&e.add(n)}),[...e].sort((e,t)=>e.localeCompare(t))},u=e=>Y===`todos`?!0:Y===`__sem__`?!(e.query||``).trim():(e.query||``).trim().toLowerCase()===Y.toLowerCase(),d=()=>{let e=new Set(Array.isArray(t.callers)?t.callers:[]);return n.forEach(t=>{t.caller&&e.add(t.caller)}),[...e]},f=e=>J===`todos`?!0:J===`__sem__`?!e.caller:(e.caller||``).toLowerCase()===J.toLowerCase(),p=()=>{let e=Le.toLowerCase();return n.filter(t=>f(t)&&u(t)&&(Fe===`todos`||t.status===Fe)&&G(Ie)(t)&&(!e||`${t.name} ${t.category} ${t.address} ${t.notes} ${t.query||``} ${t.caller||``}`.toLowerCase().includes(e)))};function m(){let r=l(),i=d(),a=n.filter(f),o=a.filter(u),c=p(),m=e=>o.filter(t=>t.status===e).length,h=e=>n.filter(t=>(t.caller||``).toLowerCase()===e.toLowerCase()).length,g=n.filter(e=>!e.caller).length,_=e=>a.filter(t=>(t.query||``).trim().toLowerCase()===e.toLowerCase()).length,x=a.filter(e=>!(e.query||``).trim()).length;b(e,v`
-      <div class="page-head"><div><h1>${y(`user`)}Lista de ligações</h1>
-        <p class="sub">Clientes separados por busca realizada e por ligador/vendedor. Sites e links exclusivos para cada lead.</p></div>
-        ${n.length?v`<div class="head-actions">
-          ${H()?``:v`<button class="btn btn-primary" type="button" data-gen title="Cria e publica o site de cada restaurante, lancheria e pizzaria que ainda não tem, com o modelo certo pelo nome">${y(`upload`)}Gerar sites e links</button>`}
-          <button class="btn btn-secondary" type="button" data-auto-insta title="Busca automaticamente o 1º logo e as cores do Instagram para todos os seus clientes">${y(`sparkles`)}Buscar Logos do Instagram</button>
-          <button class="btn btn-secondary" type="button" data-sitecheck title="Abre o site de cada negócio e marca: site bom, site fraco (e por quê), fora do ar ou loja online">${y(`search`)}Conferir sites</button>
-          <button class="btn btn-secondary" type="button" data-csv>${y(`download`)}Planilha ${Y!==`todos`&&Y!==`__sem__`?`(${Y})`:J!==`todos`&&J!==`__sem__`?`(${J})`:`(CSV)`}</button></div>`:``}</div>
-
-      <!-- Barra de Separação por Busca Realizada -->
-      <div class="card" style="margin-bottom:14px;border:1px solid rgba(225,29,72,0.28);background:rgba(225,29,72,0.04)">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-          <div>
-            <b style="font-size:14px;color:var(--faint)">🔍 Separar por Busca Realizada (Segmentos)</b>
-            <span class="dim" style="font-size:12.5px;margin-left:8px">Filtre seus clientes de acordo com o termo pesquisado no Google Maps:</span>
-          </div>
-          ${Y===`todos`?``:v`
-            <button class="btn btn-ghost btn-sm" type="button" data-query-f="todos" style="font-size:12px">
-              ${y(`x`)}Ver todas as buscas
-            </button>
-          `}
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <button class="chip ${Y===`todos`?`active`:``}" type="button" data-query-f="todos">
-            Todas as buscas (${a.length})
-          </button>
-          ${r.map(e=>v`
-            <button class="chip ${Y.toLowerCase()===e.toLowerCase()?`active`:``}" type="button" data-query-f="${e}">
-              🔍 ${e} (${_(e)})
-            </button>
-          `)}
-          ${x?v`
-            <button class="chip ${Y===`__sem__`?`active`:``}" type="button" data-query-f="__sem__">
-              Sem termo registrado (${x})
-            </button>
-          `:``}
-        </div>
-      </div>
-
-      <!-- Barra de Separação por Ligador / Vendedor -->
-      <div class="card" style="margin-bottom:14px;border:1px solid rgba(215,156,69,0.28);background:rgba(215,156,69,0.05)">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-          <div>
-            <b style="font-size:14px;color:var(--brand)">👤 Listas por Ligador (Vendedor)</b>
-            <span class="dim" style="font-size:12.5px;margin-left:8px">Clique no nome da pessoa para ver e exportar apenas a planilha dela:</span>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${H()?``:v`<button class="btn btn-secondary btn-sm" type="button" data-add-caller>${y(`plus`)}Novo Ligador</button>`}
-            ${n.length&&!H()?v`<button class="btn btn-primary btn-sm" type="button" data-distribute-callers>${y(`layers`)}Atribuir / Dividir Lista</button>`:``}
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <button class="chip ${J===`todos`?`active`:``}" type="button" data-caller-f="todos">Todos (${n.length})</button>
-          ${i.map(e=>v`
-            <button class="chip ${J.toLowerCase()===e.toLowerCase()?`active`:``}" type="button" data-caller-f="${e}">
-              👤 ${e} (${h(e)})
-            </button>
-          `)}
-          ${g?v`
-            <button class="chip ${J===`__sem__`?`active`:``}" type="button" data-caller-f="__sem__">
-              Sem ligador (${g})
-            </button>
-          `:``}
-        </div>
-      </div>
-
-      <div class="status-line" data-check-line hidden style="margin-bottom:12px"></div>
-      ${n.length?v`<div class="card">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-          <button class="chip ${Fe===`todos`?`active`:``}" type="button" data-filter="todos">Todos (${o.length})</button>
-          ${ke.map(([e,t])=>v`<button class="chip ${Fe===e?`active`:``}" type="button" data-filter="${e}">${t} (${m(e)})</button>`)}
-          <input class="input" data-search placeholder="Procurar…" value="${Le}" style="margin-left:auto;max-width:220px">
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><span class="muted" style="font-size:13px">Site:</span>${ge(o,Ie)}</div>
-        ${c.length?v`<div class="list">${c.map(e=>Ge(e,t,i))}</div>`:v`<p class="muted">Nada com esse filtro.</p>`}</div>`:v`<div class="card"><div class="empty"><span class="ic">${y(`radar`)}</span><h3>Nenhum cliente salvo ainda</h3>
-          <p>Faça uma busca: os negócios que a extensão conferir aparecem aqui.</p><a class="btn btn-primary" href="#/radar/">${y(`radar`)}Buscar negócios</a></div></div>`}`),s()}m();function h(){let e=document.createElement(`div`);b(e,v`
-      <div class="field full">
-        <span>Nome do Ligador / Vendedor</span>
-        <input class="input" id="new-caller-name" placeholder="Ex: João, Lucas, Maria…" style="width:100%">
-        <small class="dim" style="display:block;margin-top:4px">
-          Ao extrair novos leads no Google Maps, você poderá selecionar este nome para criar a lista exclusiva dele.
-        </small>
-      </div>
-    `),z({title:`Adicionar Novo Ligador`,icon:`user`,body:e,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Salvar Ligador`,cls:`btn-primary`,icon:`check`,onClick:async()=>{let t=e.querySelector(`#new-caller-name`).value.trim();if(!t)return I(`Digite o nome do ligador.`,`error`),!1;try{return await S(`/leads/assign-caller`,{method:`POST`,body:{action:`add_caller`,caller:t}}),await i(),J=t,m(),I(`Lista do ligador "${t}" criada!`,`success`),!0}catch(e){return I(e.message,`error`),!1}}}]})}function g(){let e=d(),t=p(),r=n.filter(e=>!e.caller),a=document.createElement(`div`);b(a,v`
-      <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
-        <div class="field full">
-          <span>Quais estabelecimentos você quer atribuir/dividir?</span>
-          <select class="input" id="dist-scope" style="width:100%">
-            <option value="unassigned">Apenas os clientes sem ligador (${r.length} clientes)</option>
-            <option value="visible">Os clientes filtrados na tela agora (${t.length} clientes)</option>
-          </select>
-        </div>
-        <div class="field full">
-          <span>Digite o nome de 1 ligador (ou vários separados por vírgula para dividir igualmente)</span>
-          <input class="input" id="dist-callers" value="${e.join(`, `)}" placeholder="Ex: João, Lucas, Maria" style="width:100%">
-          <small class="dim" style="display:block;margin-top:4px">
-            Se você colocar mais de um nome (ex: <code>João, Lucas</code>), o sistema divide os estabelecimentos igualmente entre eles sem repetir nenhum!
-          </small>
-        </div>
-      </div>
-    `),z({title:`Atribuir ou Dividir Clientes entre Ligadores`,icon:`layers`,body:a,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Confirmar Divisão`,cls:`btn-primary`,icon:`check`,onClick:async()=>{let e=a.querySelector(`#dist-scope`).value,n=a.querySelector(`#dist-callers`).value.split(`,`).map(e=>e.trim()).filter(Boolean);if(!n.length)return I(`Informe pelo menos um nome de ligador.`,`error`),!1;let o=(e===`unassigned`?r:t).map(e=>e.place_id);if(!o.length)return I(`Nenhum cliente nesse filtro para atribuir.`,`error`),!1;try{let e=await S(`/leads/assign-caller`,{method:`POST`,body:{action:n.length>1?`distribute`:`assign`,caller:n[0],callers:n,place_ids:o}});return await i(),m(),I(`${e.updated} clientes atribuídos com sucesso entre ${n.join(`, `)}!`,`success`),!0}catch(e){return I(e.message,`error`),!1}}}]})}async function _(e){if(!t.has_github||!t.demo_base)I(`Primeiro ligue a publicação automática (chave do GitHub) em Site exemplo.`,`error`),location.hash=`#/radar/site`;else{e.disabled=!0,b(e,v`${y(`loader`)}Aplicando 1º do Instagram e gerando sites…`);try{let e=await S(`/github/publish-all`,{method:`POST`,body:{}});Object.assign(t,e),await i(),I(e.created?`${A(e.created)} sites novos com logo e cores do Instagram (${A(e.clients)} no total). Em 1 a 2 minutos os links estão no ar.`:`Sites e logos do Instagram atualizados (${A(e.clients)} sites publicados).`,`success`)}catch(e){I(e.message,`error`)}m()}}let x=(e,t)=>{n[n.indexOf(r[e])]=t,r[e]=t};async function C(e,t){try{x(e,await S(`/leads/${encodeURIComponent(e)}/call`,{method:`POST`,body:t}))}catch(e){I(e.message,`error`)}m()}async function T(e){try{x(e,await S(`/leads/${encodeURIComponent(e)}/call`,{method:`DELETE`})),I(`Desfeito: voltou como estava.`,`success`)}catch(e){I(e.message,`error`)}m()}async function E(e,n,r){r.disabled=!0,b(r,v`${y(`loader`)}Salvando…`);try{let r=await S(`/leads/${encodeURIComponent(e)}/whats`,{method:`PUT`,body:{whats:n}});x(e,r.lead),Ne.delete(e),r.publish_error?I(`WhatsApp salvo, mas o site dele não atualizou: ${r.publish_error}`,`error`):I(K(r.lead,t)?`WhatsApp salvo. O site dele atualiza em 1 a 2 minutos.`:`WhatsApp salvo.`,`success`)}catch(e){I(e.message,`error`)}m()}async function O(e,t){try{Object.assign(r[e],await S(`/leads/${encodeURIComponent(e)}`,{method:`PUT`,body:t}))}catch(e){I(e.message,`error`)}}return e.addEventListener(`click`,async o=>{let l=o.target.closest(`[data-query-f]`);if(l)return Y=l.dataset.queryF,m();let u=o.target.closest(`[data-caller-f]`);if(u)return J=u.dataset.callerF,m();if(o.target.closest(`[data-add-caller]`))return h();if(o.target.closest(`[data-distribute-callers]`))return g();let d=o.target.closest(`[data-filter]`);if(d)return Fe=d.dataset.filter,m();let f=o.target.closest(`[data-site]`);if(f)return Ie=f.dataset.site,m();let x=o.target.closest(`[data-copy]`);if(x)return B(x.dataset.copy,`Telefone copiado`);let w=o.target.closest(`[data-link]`);if(w)return B(w.dataset.link,`Link do site copiado: cole no WhatsApp do cliente`);let O=o.target.closest(`[data-visita]`);if(O){let e=O.closest(`[data-id]`),t=e&&n.find(t=>t.place_id===e.dataset.id);if(t&&window.__snPonte&&window.__snPonte.novaVisita){let e=t.demo||{};window.__snPonte.novaVisita({negocio:t.name||``,whats:t.whatsapp||``,end:t.address||``,cor:e.cor||``,cor2:e.cor2||``})}return}let k=o.target.closest(`[data-gen]`);if(k)return _(k);if(o.target.closest(`[data-check-stop]`)){try{a=await S(`/sites/check/stop`,{method:`POST`,body:{}}),s()}catch(e){I(e.message,`error`)}return}let A=o.target.closest(`[data-sitecheck]`);if(A){A.disabled=!0;try{let e=await S(`/sites/check`,{method:`POST`,body:{}});!e.running&&await te(`${e.message} Conferir todos de novo agora?`,{title:`Conferir sites`,okLabel:`Conferir de novo`})&&(e=await S(`/sites/check`,{method:`POST`,body:{force:!0}})),a=e,s(),e.running&&c()}catch(e){I(e.message,`error`)}finally{A.disabled=!1}return}let j=o.target.closest(`[data-auto-insta]`);if(j){j.disabled=!0,b(j,v`${y(`loader`)}Buscando…`),I(`Buscando logos e cores no Instagram para seus clientes…`,`info`);try{let e=await S(`/leads/auto-insta-all`,{method:`POST`,body:{}});I(`${e.updated} clientes atualizados com logo e cores! (${e.already_had} já tinham, ${e.not_found} não achados)`,`success`),await i(),m()}catch(e){I(e.message,`error`)}finally{j.disabled=!1,b(j,v`${y(`sparkles`)}Buscar Logos do Instagram`)}return}let M=o.target.closest(`[data-id]`),P=M&&M.dataset.id,F=o.target.closest(`[data-call]`);if(F&&F.dataset.call===`nao_quer`)return Pe.add(P),m();if(F)return C(P,{result:F.dataset.call});let L=o.target.closest(`[data-reason]`);if(L)return Pe.delete(P),C(P,{result:`nao_quer`,reason:L.dataset.reason});if(o.target.closest(`[data-undo]`))return T(P);if(o.target.closest(`[data-wa-ask]`)){Ne.has(P)?Ne.delete(P):Ne.add(P),m();let t=e.querySelector(`[data-id="${CSS.escape(P)}"] [data-wa-input]`);t&&t.focus();return}let R=o.target.closest(`[data-wa-save], [data-wa-same]`);if(R)return E(P,R.matches(`[data-wa-same]`)?r[P].phone:M.querySelector(`[data-wa-input]`).value,R);if(o.target.closest(`[data-csv]`)){let e=e=>(ke.find(([t])=>t===e)||[])[1]||e,n=[[`Busca Realizada`,`Tipo / Modelo`,`Ligador`,`Nome`,`Telefone (Ligar)`,`WhatsApp`,`Situação do Site`,`Site`,`Site exemplo`,`Localização no Maps`,`Enviar no WhatsApp (Mensagem + Link)`,`Instagram`,`Horário de Hoje`,`Status`,`Nota Google`,`Avaliações`,`Categoria`]];return p().forEach(r=>{let i=Re(r),a=i?ze(r,t,!1):K(r,t)||``,o=_e(r,t)||``,s=r.insta?r.insta.startsWith(`http`)?r.insta:`https://instagram.com/${r.insta.replace(/^@/,``)}`:``,c=r.site_check||{},l=r.site_kind?r.site_kind===`Sem site`?`Não tem site`:`Só ${r.site_kind}`:c.grade===`fraco`?`Site fraco: ${(c.reasons||[]).join(`; `)}`:c.grade===`fora`?`Site fora do ar`:c.grade===`ok`?`Site bom`:`Tem site próprio`,u=c.platform?`${l} (loja online: ${c.platform})`:l;n.push([r.query||``,i?`Clínica / Doutora`:r.modelo||`Restaurante`,r.caller||`Geral`,r.name||``,r.phone||``,r.whatsapp||``,u,r.site||``,a,r.maps||``,o,s,Ve(r.hours)||`Não informado`,e(r.status),W(r.rating),r.reviews??``,r.category||``])}),V(`clientes${Y!==`todos`&&Y!==`__sem__`&&Y?`-${Y.toLowerCase().replace(/[^a-z0-9]+/g,`-`)}`:``}${J!==`todos`&&J!==`__sem__`&&J?`-${J.toLowerCase().replace(/[^a-z0-9]+/g,`-`)}`:``}-${N()}.csv`,ne(n))}if(M&&o.target.closest(`[data-del]`)&&await te(`Remover ${r[P].name} dos seus clientes?`,{title:`Remover cliente`,okLabel:`Remover`,danger:!0}))try{await S(`/leads/${encodeURIComponent(P)}`,{method:`DELETE`}),n.splice(n.indexOf(r[P]),1),delete r[P],m(),D(`settings`)}catch(e){I(e.message,`error`)}}),e.addEventListener(`change`,async e=>{let t=e.target.closest(`[data-id]`);t&&(e.target.matches(`[data-status]`)?(await O(t.dataset.id,{status:e.target.value}),m()):e.target.matches(`[data-caller]`)?(await O(t.dataset.id,{caller:e.target.value}),m()):e.target.matches(`[data-notes]`)&&await O(t.dataset.id,{notes:e.target.value}))}),e.addEventListener(`input`,t=>{if(!t.target.matches(`[data-search]`))return;Le=t.target.value;let n=t.target.selectionStart;m();let r=e.querySelector(`[data-search]`);r.focus(),r.setSelectionRange(n,n)}),{unmount(){o&&clearInterval(o),o=null}}}var qe=/* @__PURE__ */ t({render:()=>Je});async function Je(e){let t=await w(!0);return b(e,v`
-    <div class="page-head"><div><h1>${y(`sliders`)}Ajustes</h1>
-      <p class="sub">Fica guardado no servidor da Star-net.</p></div></div>
-    <form class="card" data-form style="max-width:760px">
-      <div class="card-head"><h3>${y(`sliders`)}Busca e mensagem</h3></div>
-      <div class="form-grid">
-        <div class="field"><span>Nota mínima padrão</span><input name="min_rating" type="number" min="0" max="5" step="0.1" value="${t.min_rating}"></div>
-        <div class="field"><span>Mínimo de avaliações</span><input name="min_reviews" type="number" min="0" step="1" value="${t.min_reviews}"></div>
-        <div class="field full"><span>WhatsApp para quem não tem site <em>({nome}, {nota}, {avaliacoes}, {categoria}, {link})</em></span><textarea name="message" rows="4" class="input">${t.message}</textarea></div>
-        <div class="field full"><span>WhatsApp para quem já tem site</span><textarea name="message_site" rows="4" class="input">${t.message_site}</textarea></div>
-        <div class="field full"><span>Seu nome</span><input name="owner_name" value="${t.owner_name}"></div>
-      </div>
-      <button class="btn btn-primary" type="submit" style="margin-top:12px">${y(`check`)}Salvar</button>
-    </form>`),e.querySelector(`[data-form]`).addEventListener(`submit`,async e=>{e.preventDefault();let t=e.currentTarget;try{await S(`/settings`,{method:`PUT`,body:{min_rating:t.min_rating.value,min_reviews:t.min_reviews.value,message:t.message.value,message_site:t.message_site.value,owner_name:t.owner_name.value}}),I(`Salvo.`,`success`),D(`settings`)}catch(e){I(e.message,`error`)}}),{}}var Ye=/* @__PURE__ */ t({render:()=>nt});const Xe=`radar.maps`,Ze=()=>{try{return JSON.parse(localStorage.getItem(Xe)||`null`)}catch{return null}},Qe=e=>{try{localStorage.setItem(Xe,JSON.stringify(e))}catch{}};function $e(){let e=location.hash.split(`?`)[1];if(!e)return null;history.replaceState(null,``,`#/radar/importar`);try{return JSON.parse(new URLSearchParams(e).get(`d`)||`null`)}catch{return null}}const et=(e,t)=>v`<div class="li"><div class="grow" style="min-width:0">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${e.name}</b>${ve(e.site_kind)}
-    <span class="muted" style="font-size:13px">★ ${W(e.rating)} · ${A(e.reviews)} avaliações</span>
-    ${e.saved?v`<span class="badge good">${y(`check`)}Em Meus clientes</span>`:``}</div>
-  <div class="dim" style="font-size:13px;margin:4px 0 8px;line-height:1.5">${e.summary}</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${t}</div></div></div>`,tt=e=>v`<a class="btn btn-secondary btn-sm" href="${e.maps}" target="_blank" rel="noopener noreferrer">${y(`external`)}Abrir no Maps</a>`;async function nt(e){let t=await w(!0),n=$e(),r=Ze(),i=null,a=null;if(n)try{let e=await S(`/maps`,{method:`POST`,body:n});e.mode===`list`?r={results:e.results,found:e.found}:e.results.length>1?a=e.results:(i=e.results[0]||null)&&r&&r.results.forEach(e=>{e.place_id===i.place_id&&Object.assign(e,i)}),Qe(r),e.results.some(e=>e.saved)&&D(`settings`)}catch(e){I(e.message,`error`)}let o=a?a.filter(e=>e.open):[],s=i?i.open?`Salvo em Meus clientes`:`Este negócio está fechado: não salvei.`:``;return b(e,v`
-    <div class="page-head"><div><h1>${y(`download`)}Importar do Google Maps</h1>
-      <p class="sub">Grátis: o favorito "Enviar ao Radar" lê a página do Google Maps que você abriu.</p></div></div>
-    ${i?v`<div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>${y(i.open?`check-circle`:`info`)}${s}</h3></div>
-      <div class="list">${et(i,be(i,t))}</div></div>`:``}
-    ${a?v`<div class="card" style="margin-bottom:16px">
-      <div class="card-head"><h3>${y(`check-circle`)}${A(o.length)} salvos em Meus clientes (${A(o.filter(e=>e.site_kind).length)} sem site)</h3>
-        <a class="btn btn-secondary btn-sm" href="#/radar/clientes">${y(`user`)}Meus clientes</a></div>
-      <p class="dim" style="font-size:13px;margin-bottom:10px">Conferidos no Google Maps: ${A(a.length)}.
-        Em Meus clientes você filtra por quem tem e quem não tem site.</p>
-      <div class="list">${o.map(e=>et(e,be(e,t)))}</div></div>`:``}
-    ${r&&r.results.length?v`<div class="card">
-      <div class="card-head"><h3>${y(`target`)}${A(r.results.length)} bem avaliados de ${A(r.found)} na lista do Maps</h3></div>
-      <p class="dim" style="font-size:13px;margin-bottom:10px;line-height:1.5">A lista do Maps não mostra telefone nem site. Clique em cada
-        negócio no Google Maps e no favorito de novo: ele pega o telefone e o site, e quem não tem site vai sozinho para Meus clientes.</p>
-      <div class="list">${r.results.map(e=>et(e,e.phone?be(e,t):tt(e)))}</div></div>`:i||a?``:v`<div class="card"><div class="empty"><span class="ic">${y(`radar`)}</span><h3>Nada importado ainda</h3>
-          <p>Instale o favorito "Enviar ao Radar" na tela Buscar negócios e use no Google Maps.</p>
-          <a class="btn btn-primary" href="#/radar/">${y(`radar`)}Ver como</a></div></div>`}`),e.addEventListener(`click`,e=>{let t=e.target.closest(`[data-copy]`);t&&B(t.dataset.copy,`Telefone copiado`)}),{}}const rt=([e,t,n])=>{let[r,i,a]=[e/255,t/255,n/255],o=Math.max(r,i,a),s=Math.min(r,i,a),c=(o+s)/2,l=o-s,u=l?l/(1-Math.abs(2*c-1)):0,d=0;return l&&(d=o===r?(i-a)/l%6:o===i?(a-r)/l+2:(r-i)/l+4),[(d*60+360)%360,u,c]},it=e=>`#${e.map(e=>Math.round(Math.max(0,Math.min(255,e))).toString(16).padStart(2,`0`)).join(``)}`;function at(e,t,n){let r=(1-Math.abs(2*n-1))*t,i=r*(1-Math.abs(e/60%2-1)),a=n-r/2,[o,s,c]=e<60?[r,i,0]:e<120?[i,r,0]:e<180?[0,r,i]:e<240?[0,i,r]:e<300?[i,0,r]:[r,0,i];return it([(o+a)*255,(s+a)*255,(c+a)*255])}function ot(e){let t=[];for(let n of e){let e=t.find(e=>Math.hypot(e.c[0]-n[0],e.c[1]-n[1],e.c[2]-n[2])<48);e?(e.n+=1,e.c=e.c.map((t,r)=>t+(n[r]-t)/e.n)):t.push({n:1,c:n})}return t.map(e=>({...e,hsl:rt(e.c)}))}function st(e){let t=document.createElement(`canvas`);t.width=128,t.height=128;let n=t.getContext(`2d`,{willReadFrequently:!0});n.imageSmoothingEnabled=!1,n.drawImage(e,0,0,128,128);let r=n.getImageData(0,0,128,128).data,i=[],a=[],o=0;for(let e=0;e<r.length;e+=4){if(r[e+3]<200)continue;o+=1;let t=[r[e],r[e+1],r[e+2]],[,n,s]=rt(t);n>=.3&&s>=.18&&s<=.82?i.push(t):s<.18&&a.push(t)}let s=e=>e.n*(.5+e.hsl[1])*(1-Math.abs(e.hsl[2]-.5)),c=ot(i).filter(e=>e.n>=o*.008).sort((e,t)=>s(t)-s(e))[0],l=ot(a).filter(e=>e.n>=o*.03).sort((e,t)=>t.n-e.n)[0];return{cor:c?it(c.c):``,cor2:l?it(l.c):c?at(c.hsl[0],Math.min(c.hsl[1],.55),.13):``}}var ct=/* @__PURE__ */ t({render:()=>bt});const lt={restaurante:{label:`Restaurante`,nome:`Casa Bella`,cor:`#d79c45`,cor2:`#0b0705`},pizzaria:{label:`Pizzaria`,nome:`Pizzaria Bella Napoli`,cor:`#c0392b`,cor2:`#14301f`},lanches:{label:`Lanches e hamburgueria`,nome:`Burger House`,cor:`#f59e0b`,cor2:`#1c1917`},sushi:{label:`Sushi e japonês`,nome:`Sushi Kaze`,cor:`#b91c1c`,cor2:`#111111`}};function ut(e){let[t,n]=e.split(`,`),r=atob(n),i=new Uint8Array(r.length);for(let e=0;e<r.length;e+=1)i[e]=r.charCodeAt(e);return new Blob([i],{type:t.slice(5).split(`;`)[0]})}const dt={tipo:`restaurante`,nome:`Casa Bella`,cor:`#d79c45`,cor2:`#0b0705`,logo:``,whats:``,end:``,nota:`4,8`,aval:`1.250`},ft=/* @__PURE__ */ new Set;function pt(e){if(!e)return{...dt};let t=e.demo&&e.demo.tipo||e.modelo||`restaurante`,n=lt[t]||lt.restaurante,r={...dt,tipo:t,cor:n.cor,cor2:n.cor2,nome:e.name,whats:(e.whatsapp||``).replace(/\D/g,``),end:e.address||``,nota:W(e.rating),aval:A(e.reviews||0)},i=e.demo||{};return i.cor&&=`#${i.cor.replace(`#`,``)}`,i.cor2&&=`#${i.cor2.replace(`#`,``)}`,{...r,...i}}function mt(e,t,n){let r=new URLSearchParams;return Object.entries(t).forEach(([e,t])=>{String(t||``).trim()&&r.set(e,String(t).replace(/^#/,``).trim())}),r.set(`por`,n||`John`),`${e.endsWith(`/`)?e:`${e}/`}?${r}`}function ht(e,t,n){if(e.demo_base){let t=K(n,e);return v`<div class="card" style="margin-top:16px">
-      <div class="card-head"><h3>${y(`link`)}Link para mandar ao cliente</h3><span class="badge good">${y(`check-circle`)}Endereço salvo</span></div>
-      <p class="dim" style="font-size:13px;margin-bottom:10px">${t?v`Link deste cliente: <b>${t}</b>. Ele não muda quando você edita o site: o link já mandado continua valendo.`:v`Endereço do site: <b>${e.demo_base}</b>. Cada cliente ganha o link com o nome e as cores dele, e funciona mesmo com este PC desligado.`}</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-primary" type="button" data-copy-public>${y(`copy`)}${n&&e.has_github&&!t?`Publicar e copiar link`:n?`Copiar link deste cliente`:`Copiar link`}</button>
-        <a class="btn btn-secondary" data-open-public target="_blank" rel="noopener noreferrer">${y(`external`)}Abrir link</a>
-        <button class="btn btn-ghost" type="button" data-base-edit>Trocar endereço</button>
-      </div>
-      <div data-base-form hidden style="margin-top:12px">${yt(e)}</div>
-      ${H()?``:gt(e)}</div>`}return v`<div class="card" style="margin-top:16px">
-    <div class="card-head"><h3>${y(`link`)}Link para mandar ao cliente</h3><span class="badge"><i class="dot"></i>Falta hospedar</span></div>
-    <p class="dim" style="font-size:13px;line-height:1.55">Para o cliente abrir no celular dele, o site precisa estar na internet. Grátis e uma vez só, pelo GitHub Pages:</p>
-    <ol class="steps" style="margin-top:8px">
-      <li>Crie uma conta grátis em <a href="https://github.com/signup" target="_blank" rel="noopener noreferrer">github.com</a>.</li>
-      <li>Crie um repositório <b>público</b> chamado, por exemplo, <b>cardapio</b> (botão <b>New</b>).</li>
-      <li>Nele, <b>Add file › Upload files</b> e arraste este arquivo:
-        <div class="codebox" style="margin-top:6px"><code>${t}/demo/index.html</code><button class="btn-icon sm" type="button" data-copy-path="${t}/demo/index.html" title="Copiar">${y(`copy`)}</button></div>
-        Depois clique em <b>Commit changes</b>.</li>
-      <li>Em <b>Settings › Pages</b>, escolha a branch <b>main</b> e clique em <b>Save</b>. Em 1 a 2 minutos aparece o endereço, tipo <b>https://seunome.github.io/cardapio/</b>.</li>
-      <li>Cole o endereço aqui embaixo e salve. A partir daí, o painel gera o link de cada cliente.</li>
-    </ol>
-    <div style="margin-top:10px">${yt(e)}</div></div>`}function gt(e){return e.has_github?v`<div class="form-section" style="margin-top:14px"><h4>${y(`upload`)}Publicação automática</h4>
-      <div class="status-line ${e.demo_outdated?``:`good`}" data-gh-status>${y(e.demo_outdated?`loader`:`check-circle`)}<span>${e.demo_outdated?`O visual do site mudou: publicando no GitHub…`:`Site publicado no GitHub. Quando o visual mudar, o Radar publica sozinho.`}</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-        <button class="btn btn-secondary btn-sm" type="button" data-gh-publish>${y(`upload`)}Publicar agora</button>
-        <button class="btn btn-ghost btn-sm" type="button" data-gh-forget>Remover chave</button></div></div>`:v`<div class="form-section" style="margin-top:14px"><h4>${y(`upload`)}Publicar sozinho (opcional)</h4>
-    <p class="dim" style="font-size:13px;line-height:1.55">Com uma chave do GitHub, o Radar sobe o site para você e atualiza sozinho quando o visual mudar. Uma vez só:</p>
-    <ol class="steps" style="margin-top:8px">
-      <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">github.com › Settings › Developer settings › Fine-grained tokens › Generate new token</a>.</li>
-      <li>Nome: <b>Radar</b>. Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque só o repositório do site.</li>
-      <li>Em <b>Permissions › Repository permissions</b>, mude <b>Contents</b> para <b>Read and write</b>. Se quiser que o Radar também ligue o Pages, mude <b>Pages</b> para <b>Read and write</b>.</li>
-      <li>Clique em <b>Generate token</b>, copie a chave (começa com <b>github_pat_</b>) e cole aqui. Não mande a chave para ninguém.</li>
-    </ol>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
-      <div class="field" style="flex:1;min-width:220px"><span>Chave do GitHub</span><input type="password" data-gh-token autocomplete="new-password" placeholder="github_pat_…"></div>
-      <button class="btn btn-primary" type="button" data-gh-save>${y(`check`)}Salvar chave</button></div></div>`}async function _t(e,t){let n=e.querySelector(`[data-gh-status]`);try{let e=await S(`/github/publish`,{method:`POST`,body:{}});Object.assign(t,e),I(e.pages_on?`Site publicado no GitHub. Em 1 a 2 minutos o link mostra a versão nova.`:`Arquivo enviado. Falta ligar o Pages: Settings › Pages › Branch main › Save (uma vez).`,`success`)}catch(e){I(e.message,`error`)}n&&b(n,v`${y(t.demo_outdated?`alert`:`check-circle`)}<span>${t.demo_outdated?`Não consegui publicar agora. Tente o botão Publicar agora.`:`Site publicado no GitHub. Quando o visual mudar, o Radar publica sozinho.`}</span>`)}function vt(e,t){let n=encodeURIComponent(e?e.name:``),r=e&&e.insta?`https://www.instagram.com/${e.insta}/`:`https://www.google.com/search?q=${n}+instagram`;return v`<div class="field full"><span>Logo e Cores</span>
-    <div class="logo-drop" data-logo-drop>
-      <span class="logo-prev" data-logo-prev></span>
-      <div style="flex:1;min-width:0">
-        <b style="font-size:13.5px">${e?`Cole o logo aqui (Ctrl+V) ou busque pelo Instagram`:`Escolha um cliente para colar o logo dele`}</b>
-        <small style="display:block;margin-top:2px">No Instagram ou no Google: botão direito no logo › <b>Copiar imagem</b> › volte aqui e aperte Ctrl+V. Ou use o botão abaixo para escolher o perfil conferindo a foto e os seguidores.</small>
-        ${e?v`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-          <input class="input" data-insta placeholder="@instagram do restaurante" value="${e.insta?`@${e.insta}`:``}" style="flex:1;min-width:140px;height:32px">
-          <button class="btn btn-primary btn-sm" type="button" data-insta-auto title="Acha o Instagram automaticamente e já aplica o primeiro logo e cores">${y(`sparkles`)}Auto-aplicar 1º do Instagram</button>
-          <button class="btn btn-secondary btn-sm" type="button" data-insta-choose title="Procura perfis no Google e Instagram para você conferir a foto e os seguidores antes de aplicar">${y(`radar`)}Escolher perfil</button></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-          <a class="btn btn-ghost btn-sm" href="${r}" target="_blank" rel="noopener noreferrer">${y(`external`)}Instagram</a>
-          <a class="btn btn-ghost btn-sm" href="https://www.google.com/search?tbm=isch&q=${n}+logo" target="_blank" rel="noopener noreferrer">${y(`external`)}Google Imagens</a>
-          <a class="btn btn-ghost btn-sm" href="${e.maps}" target="_blank" rel="noopener noreferrer">${y(`external`)}Fotos no Maps</a>
-          <button class="btn btn-ghost btn-sm" type="button" data-logo-remove>${y(`x`)}Tirar logo</button></div>`:``}
-      </div></div>
-    <input type="hidden" data-k="logo" value="${t.logo}">
-    <input class="input" data-logo-url placeholder="ou cole o endereço de uma imagem (https://…)" value="${/^https?:/i.test(t.logo)?t.logo:``}"></div>`}function yt(e){return v`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-    <div class="field" style="flex:1;min-width:220px"><span>Endereço público do site</span><input data-base value="${e.demo_base}" placeholder="https://seunome.github.io/cardapio/"></div>
-    <button class="btn btn-primary" type="button" data-base-save>${y(`check`)}Salvar endereço</button></div>`}async function bt(e){let t=new URLSearchParams(location.hash.split(`?`)[1]||``).get(`lead`)||``,[n,r,i]=await Promise.all([w(!0),S(`/leads`),S(`/health`)]),a=r.find(e=>e.place_id===t)||null;if(a&&(a.is_clinic||a.modelo===`clinica`||a.category&&/doutor|doutora|\bdra?\b|cl[ií]nica|odonto|dentist|m[eé]dic|est[eé]tic|harmoniza/i.test(a.category))){location.hash=`#/radar/site-clinica?lead=${encodeURIComponent(a.place_id)}`;return}let o=pt(a),s=(e,t,n=``)=>v`<div class="field full"><span>${t}</span><input data-k="${e}" value="${o[e]}" ${h(n)}></div>`;b(e,v`
-    <div class="page-head"><div><h1>${y(`image`)}Site de exemplo</h1>
-      <p class="sub">Configure antes da ligação. A prévia ao lado muda enquanto você digita.</p></div></div>
-    <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
-      <div>
-        <div class="card">
-          <div class="form-grid">
-            <div class="field full"><span>Cliente</span><select class="input" data-lead>
-              <option value="">— Exemplo sem cliente —</option>
-              ${r.slice().sort((e,t)=>e.name.localeCompare(t.name)).map(e=>v`<option value="${e.place_id}" ${e.place_id===t?h(`selected`):``}>${e.name}${e.demo&&Object.keys(e.demo).length?` ✓`:``}</option>`)}
-            </select></div>
-            <div class="field full"><span>Modelo</span><select class="input" data-k="tipo">
-              ${Object.entries(lt).map(([e,t])=>v`<option value="${e}" ${o.tipo===e?h(`selected`):``}>${t.label}</option>`)}
-            </select></div>
-            ${s(`nome`,`Nome do restaurante`)}
-            <div class="field"><span>Cor principal <em>(botões coloridos)</em></span><input type="color" data-k="cor" value="${o.cor}"></div>
-            <div class="field"><span>Cor dos botões escuros</span><input type="color" data-k="cor2" value="${o.cor2}"></div>
-            ${vt(a,o)}
-            ${s(`whats`,`WhatsApp do restaurante`,`placeholder="5511999998888"`)}
-            ${a&&!a.whatsapp?v`<p class="badge warning" style="grid-column:1/-1;height:auto;padding:6px 10px;white-space:normal">${y(`alert`)}Telefone fixo no Google: peça o WhatsApp do restaurante antes de mostrar o pedido de teste.</p>`:``}
-            <p class="muted" style="grid-column:1/-1;font-size:12.5px;margin-top:-4px">Na demonstração os botões abrem esse WhatsApp: não envie nada. Vazio, eles só mostram um aviso de exemplo.</p>
-            ${s(`end`,`Endereço`)}
-            <div class="field"><span>Nota no Google</span><input data-k="nota" value="${o.nota}"></div>
-            <div class="field"><span>Avaliações</span><input data-k="aval" value="${o.aval}"></div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-            ${a?v`<button class="btn btn-primary" type="button" data-save>${y(`check`)}${n.has_github&&n.demo_base?`Salvar e publicar`:`Salvar neste cliente`}</button>`:``}
-            <a class="btn btn-secondary" data-open target="_blank" rel="noopener noreferrer">${y(`external`)}Abrir para mostrar</a>
-          </div>
-          <p class="muted" style="font-size:12.5px;margin-top:10px">"Abrir para mostrar" abre o site limpo numa aba nova, para compartilhar a tela na ligação.</p>
-        </div>
-        ${ht(n,i.app_dir,a)}
-      </div>
-      <div style="display:flex;justify-content:center">
-        <div style="width:360px;height:740px;border-radius:44px;border:10px solid #0b0705;overflow:hidden;background:#0b0705;box-shadow:0 20px 50px rgba(0,0,0,.35)">
-          <iframe data-preview title="Prévia do site exemplo" style="width:100%;height:100%;border:0;background:var(--card)"></iframe>
-        </div>
-      </div>
-    </div>`);let c=()=>{te();let t=e.cloneNode(!1);e.replaceWith(t),bt(t)},l=()=>Object.fromEntries([...e.querySelectorAll(`[data-k]`)].map(e=>[e.dataset.k,e.value.trim()])),u=()=>{let e=l();return e.cor=e.cor.replace(`#`,``),e.cor2=e.cor2.replace(`#`,``),e},f=e=>{let t=l();return t.logo===`logo.png`&&(t.logo=e&&a&&a.logo_local?d().replace(/\/$/,``)+a.logo_local:``),a&&a.hours&&(t.hor=a.hours),t},p=e.querySelector(`[data-preview]`),m=null;function g(t){let r=mt(d(),f(!0),n.owner_name);e.querySelector(`[data-open]`).href=r;let i=e.querySelector(`[data-open-public]`);i&&(i.href=K(a,n)||mt(n.demo_base,f(!1),n.owner_name)),clearTimeout(m),m=setTimeout(()=>{p.src=r},t?0:400)}g(!0),n.demo_base&&n.has_github&&n.demo_outdated&&_t(e,n);let _=e.querySelector(`[data-k="logo"]`),x=e.querySelector(`[data-logo-url]`);function C(){let t=_.value,n=t===`logo.png`?a&&a.logo_local?d().replace(/\/$/,``)+a.logo_local:``:/^https?:\/\//i.test(t)?t:``,r=e.querySelector(`[data-logo-prev]`);r.style.backgroundImage=n?`url("${n.replace(/"/g,`%22`)}")`:``,r.textContent=n?``:`logo`;let i=e.querySelector(`[data-logo-remove]`);i&&(i.hidden=!t)}C();async function T(t,r=`Logo e cores`){if(!a)return I(`Escolha o cliente primeiro.`,`error`);if(!t||!/^image\//.test(t.type))return I(`Isso não é uma imagem. No Instagram ou no Google: botão direito no logo › Copiar imagem.`,`error`);try{let i=await createImageBitmap(t),o=Math.min(1,256/Math.max(i.width,i.height)),s=document.createElement(`canvas`);s.width=Math.max(1,Math.round(i.width*o)),s.height=Math.max(1,Math.round(i.height*o)),s.getContext(`2d`).drawImage(i,0,0,s.width,s.height);let c=st(i);c.cor&&(e.querySelector(`[data-k="cor"]`).value=c.cor),c.cor2&&(e.querySelector(`[data-k="cor2"]`).value=c.cor2);let l=await S(`/leads/${encodeURIComponent(a.place_id)}/logo`,{method:`PUT`,body:{image:s.toDataURL(`image/png`),publish:!1}});if(Object.assign(a,l.lead),_.value=`logo.png`,x.value=``,C(),g(!0),n.has_github&&K(a,n))return re(!1,`${r} aplicados e publicados: o link dele mostra em 1 a 2 minutos.`);Object.assign(a,await S(`/leads/${encodeURIComponent(a.place_id)}`,{method:`PUT`,body:{demo:u()}})),I(`${r} aplicados neste cliente.`,`success`)}catch(e){I(e.message||`Não consegui ler essa imagem.`,`error`)}}let E=0,O=!1,k=!1,A=e.querySelector(`[data-insta-import]`),j=e.querySelector(`[data-insta-auto]`),M=()=>{clearTimeout(E),E=0,O=!1,A&&(A.disabled=!1,b(A,v`${y(`download`)}Importar @`)),j&&(j.disabled=!1,b(j,v`${y(`sparkles`)}Auto-aplicar 1º do Instagram`))};async function N(t=!1){if(!a){t&&I(`Escolha um cliente primeiro.`,`error`);return}j&&(j.disabled=!0,b(j,v`${y(`loader`)}Aplicando 1º do Instagram…`));let r=e.querySelector(`[data-insta]`),i=r?r.value.replace(/^@/,``).trim():``;if(i&&i!==(a.insta||``))try{Object.assign(a,await S(`/leads/${encodeURIComponent(a.place_id)}`,{method:`PUT`,body:{insta:i}}))}catch{}t&&I(`Localizando 1º perfil do Instagram e extraindo cores…`,`info`);try{let t=await S(`/leads/${encodeURIComponent(a.place_id)}/auto-insta`,{method:`POST`,body:{}});if(Object.assign(a,t.lead),a.insta&&r&&(r.value=`@${a.insta}`),a.demo&&a.demo.cor){let t=e.querySelector(`[data-k="cor"]`);t&&(t.value=`#${a.demo.cor.replace(`#`,``)}`)}if(a.demo&&a.demo.cor2){let t=e.querySelector(`[data-k="cor2"]`);t&&(t.value=`#${a.demo.cor2.replace(`#`,``)}`)}_.value=`logo.png`,x.value=``,C(),g(!0),M(),I(`Logo e cores de @${t.result.handle||a.insta||a.name} aplicados automaticamente!`,`success`);return}catch(e){let r=(document.documentElement.dataset.radarExt||`0`).split(`.`).map(Number);if(r[0]>1||r[0]===1&&(r[1]||0)>=5){O=!0,k=t,window.postMessage({radar:`insta-search`,job:{name:a.name,city:n.city||``,place_id:a.place_id,handle:i||a.insta||``}},location.origin),clearTimeout(E),E=setTimeout(()=>{let e=k;M(),e&&I(`O Instagram não respondeu a tempo.`,`error`)},3e4);return}M(),t&&I(e.message,`error`)}}async function P(){let t=(document.documentElement.dataset.radarExt||`0`).split(`.`).map(Number);if(t[0]<1||t[0]===1&&(t[1]||0)<5)return I(`Atualize a extensão do Radar: ↻ em chrome://extensions e depois F5 aqui.`,`error`);try{Object.assign(a,await S(`/leads/${encodeURIComponent(a.place_id)}`,{method:`PUT`,body:{insta:e.querySelector(`[data-insta]`).value}}))}catch(e){return I(e.message,`error`)}if(!a.insta)return I(`Digite o Instagram dele (@usuario) ou use "Escolher no Instagram".`,`error`);A&&(A.disabled=!0,b(A,v`${y(`loader`)}Buscando…`)),window.postMessage({radar:`instagram`,job:{handle:a.insta,place_id:a.place_id}},location.origin),E=setTimeout(()=>{M(),I(`O Instagram não respondeu. Tente de novo.`,`error`)},45e3)}let F=[];function L(t=``){let r=(document.documentElement.dataset.radarExt||`0`).split(`.`).map(Number);if(r[0]<1||r[0]===1&&(r[1]||0)<5)return I(`Atualize a extensão do Radar: ↻ em chrome://extensions e depois F5 aqui.`,`error`);if(!a)return I(`Escolha um cliente primeiro.`,`error`);let i=null,o=document.createElement(`div`);o.className=`insta-chooser`,b(o,v`
-      <p class="dim" style="font-size:13px;margin-bottom:12px;line-height:1.5">
-        O Radar procura perfis no Google e confere a foto e seguidores no Instagram para você escolher com garantia antes de aplicar no site.
-      </p>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
-        <input class="input" data-ic-search placeholder="Nome ou @ do restaurante" value="${t||a.name}" style="flex:1">
-        <button class="btn btn-primary" type="button" data-ic-find>${y(`radar`)}Buscar</button>
-      </div>
-      <div data-ic-status style="margin-bottom:12px"></div>
-      <div data-ic-list class="list" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
-      <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:14px">
-        <span class="dim" style="font-size:12.5px;display:block;margin-bottom:6px">Quer digitar ou testar outro @ diretamente?</span>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input class="input" data-ic-manual placeholder="@usuario_exato" style="flex:1;height:32px">
-          <button class="btn btn-secondary btn-sm" type="button" data-ic-check-manual>${y(`check`)}Verificar @</button>
-        </div>
-      </div>
-    `);let s=o.querySelector(`[data-ic-status]`),c=o.querySelector(`[data-ic-list]`),l=o.querySelector(`[data-ic-search]`),u=o.querySelector(`[data-ic-manual]`);function d(e,t=!1){e?b(s,v`<div class="badge ${t?``:`warning`}" style="width:100%;padding:8px 12px;display:flex;align-items:center;gap:8px">
-        ${y(t?`loader`:`alert`)}<span>${e}</span>
-      </div>`):s.innerHTML=``}function f(e){F=e,e.length?b(c,v`
-        ${e.length>1?v`<div style="margin-bottom:8px">
-          <button class="btn btn-primary btn-sm" type="button" data-ic-select="${e[0].handle}" style="width:100%">
-            ${y(`sparkles`)}Auto-aplicar 1º perfil achado (@${e[0].handle})
-          </button>
-        </div>`:``}
-        ${e.map(e=>v`
-        <div class="li" style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--card-bg)">
-          <img src="${e.image||``}" alt="@${e.handle}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--panel-3);flex-shrink:0;border:2px solid var(--border)">
-          <div style="flex:1;min-width:0">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <b style="font-size:14px">${e.name||e.handle}</b>
-              <span class="badge" style="font-size:11.5px">@${e.handle}</span>
-            </div>
-            <div class="dim" style="font-size:12.5px;margin-top:2px">${e.fans?`${e.fans} seguidores`:`Instagram`}</div>
-          </div>
-          <button class="btn btn-primary btn-sm" type="button" data-ic-select="${e.handle}">${y(`check`)}Usar este</button>
-        </div>
-      `)}`):b(c,v`<p class="muted" style="text-align:center;padding:16px 0;font-size:13px">Nenhum perfil encontrado para esta busca. Digite o @ exato embaixo.</p>`)}function p(e){let t=String(e||l.value||``).trim();t&&(d(`Buscando perfis no Google e Instagram…`,!0),c.innerHTML=``,window.postMessage({radar:`insta-search`,job:{name:t,city:n.city||``,place_id:a.place_id,handle:t.startsWith(`@`)?t.slice(1):``}},location.origin))}o.addEventListener(`click`,async t=>{if(t.target.closest(`[data-ic-find]`))return p(l.value);if(t.target.closest(`[data-ic-check-manual]`)){let e=u.value.replace(/^@/,``).trim();if(!e)return I(`Digite o @ que quer testar.`,`error`);d(`Conferindo @${e} no Instagram…`,!0),window.postMessage({radar:`insta-search`,job:{handle:e,place_id:a.place_id}},location.origin);return}let n=t.target.closest(`[data-ic-select]`);if(n){let t=n.dataset.icSelect,r=F.find(e=>e.handle===t);if(!r||!r.image)return I(`Foto do perfil não disponível.`,`error`);i&&i.close();let o=e.querySelector(`[data-insta]`);o&&(o.value=`@${r.handle}`);try{Object.assign(a,await S(`/leads/${encodeURIComponent(a.place_id)}`,{method:`PUT`,body:{insta:r.handle}}))}catch{}T(ut(r.image),`Logo e cores de @${r.handle}`)}}),l.addEventListener(`keydown`,e=>{e.key===`Enter`&&p(l.value)}),u.addEventListener(`keydown`,e=>{if(e.key===`Enter`){let e=o.querySelector(`[data-ic-check-manual]`);e&&e.click()}});let m=e=>{if(e.source!==window||e.origin!==location.origin||!e.data||e.data.radar!==`progress`)return;let t=e.data;t.kind===`insta-candidates`&&t.place_id===a.place_id&&(t.error&&(!t.list||!t.list.length)?(d(t.error,!1),f([])):(d(``),f(t.list||[])))};window.addEventListener(`message`,m),i=z({title:`Instagram · ${a.name}`,icon:`radar`,size:`md`,body:o,actions:[{label:`Fechar`,cls:`btn-ghost`,onClick:()=>!0}],onClose:()=>{window.removeEventListener(`message`,m)}});let h=a.insta||(l.value.startsWith(`@`)?l.value.slice(1):``);h?(u.value=`@${h}`,p(h)):p(a.name)}let R=async t=>{if(t.source!==window||t.origin!==location.origin||!t.data||t.data.radar!==`progress`)return;let n=t.data;if(n.kind===`stale`&&E)return M(),I(`A extensão foi atualizada: aperte F5 aqui e clique de novo.`,`error`);if(n.kind===`insta-candidates`&&a&&n.place_id===a.place_id&&O){let t=k;M();let r=Array.isArray(n.list)&&n.list.find(e=>e&&e.image&&/^data:image\//.test(e.image));if(!r){t&&I(n.error||`Nenhum perfil encontrado no Instagram.`,`error`);return}let i=e.querySelector(`[data-insta]`);if(i&&r.handle&&(i.value=`@${r.handle}`),r.handle)try{Object.assign(a,await S(`/leads/${encodeURIComponent(a.place_id)}`,{method:`PUT`,body:{insta:r.handle}}))}catch{}T(ut(r.image),`Logo e cores de @${r.handle||a.name}`)}else if(n.kind===`instagram`&&a&&n.place_id===a.place_id){if(M(),n.error||!/^data:image\//.test(n.image||``))return I(n.error||`Não veio a foto do perfil.`,`error`);T(ut(n.image),`Logo e cores do Instagram`)}};window.addEventListener(`message`,R);let ee=e=>{let t=[...e.clipboardData&&e.clipboardData.files||[]].find(e=>/^image\//.test(e.type));t&&(e.preventDefault(),T(t))};document.addEventListener(`paste`,ee);let te=()=>{document.removeEventListener(`paste`,ee),window.removeEventListener(`message`,R),clearTimeout(E)},V=e.querySelector(`[data-logo-drop]`);V.addEventListener(`dragover`,e=>{e.preventDefault(),V.classList.add(`over`)}),V.addEventListener(`dragleave`,()=>V.classList.remove(`over`)),V.addEventListener(`drop`,e=>{e.preventDefault(),V.classList.remove(`over`),e.dataTransfer.files[0]?T(e.dataTransfer.files[0]):I(`Arraste o arquivo da imagem, ou copie a imagem e aperte Ctrl+V aqui.`,`error`)}),x.addEventListener(`input`,()=>{let e=x.value.trim();(/^https?:\/\//i.test(e)||!e)&&(_.value=e||(a&&a.logo_local?`logo.png`:``)),C(),g(!1)}),a&&!a.logo_local&&!ft.has(a.place_id)&&(ft.add(a.place_id),N(!1)),e.addEventListener(`input`,e=>{e.target.matches(`[data-k]`)&&g(!1)}),e.querySelector(`[data-k="tipo"]`).addEventListener(`change`,t=>{let n=lt[t.target.value];e.querySelector(`[data-k="cor"]`).value=n.cor,e.querySelector(`[data-k="cor2"]`).value=n.cor2,a||(e.querySelector(`[data-k="nome"]`).value=n.nome),g(!0)}),e.querySelector(`[data-lead]`).addEventListener(`change`,e=>{location.hash=e.target.value?`#/radar/site?lead=${encodeURIComponent(e.target.value)}`:`#/radar/site`}),e.addEventListener(`click`,async t=>{if(t.target.closest(`[data-copy-public]`))return a&&n.has_github&&!K(a,n)?re(!0):B(K(a,n)||mt(n.demo_base,f(!1),n.owner_name),`Link copiado: cole no WhatsApp do cliente`);let r=t.target.closest(`[data-copy-path]`);if(r)return B(r.dataset.copyPath,`Caminho do arquivo copiado`);if(t.target.closest(`[data-base-edit]`))e.querySelector(`[data-base-form]`).hidden=!1;else{if(t.target.closest(`[data-insta-auto]`))return N(!0);if(t.target.closest(`[data-insta-choose]`))return L(a.insta?`@${a.insta}`:a.name);if(t.target.closest(`[data-insta-import]`))return e.querySelector(`[data-insta]`).value.trim()?P():L(a.name);if(t.target.closest(`[data-logo-remove]`)){let e=a&&a.logo_local;if(e)try{Object.assign(a,(await S(`/leads/${encodeURIComponent(a.place_id)}/logo`,{method:`DELETE`})).lead)}catch(e){return I(e.message,`error`)}return _.value=``,x.value=``,C(),g(!0),I(e?`Logo tirado do site dele.`:`Logo tirado. Clique em Salvar para valer no site.`,`success`)}if(t.target.closest(`[data-gh-publish]`))return _t(e,n);if(t.target.closest(`[data-gh-save]`))try{await S(`/github`,{method:`PUT`,body:{token:e.querySelector(`[data-gh-token]`).value.trim()}}),I(`Chave salva. Publicando o site…`,`success`),c()}catch(e){I(e.message,`error`)}else if(t.target.closest(`[data-gh-forget]`))await S(`/github`,{method:`DELETE`}),I(`Chave removida deste PC.`,`success`),c();else if(t.target.closest(`[data-base-save]`))try{await S(`/settings`,{method:`PUT`,body:{demo_base:e.querySelector(`[data-base]`).value.trim()}}),D(`settings`),I(`Endereço salvo. Agora o painel gera o link de cada cliente.`,`success`),c()}catch(e){I(e.message,`error`)}else if(t.target.closest(`[data-save]`)&&a){if(n.has_github&&n.demo_base)return re(!1);try{Object.assign(a,await S(`/leads/${encodeURIComponent(a.place_id)}`,{method:`PUT`,body:{demo:u()}})),I(`Site exemplo salvo em ${a.name}.`,`success`)}catch(e){I(e.message,`error`)}}}});let ne=!1;async function re(e,t){if(!ne){ne=!0;try{let n=await S(`/github/publish-lead`,{method:`POST`,body:{place_id:a.place_id,demo:u()}});e?await B(n.url,`Publicado e copiado: o link entra no ar em 1 a 2 minutos`):I(t||`Salvo e publicado. A versão nova entra no ar em 1 a 2 minutos: ${n.url}`,`success`),c()}catch(e){I(e.message,`error`)}ne=!1}}return{unmount(){clearTimeout(m),te()}}}var xt=/* @__PURE__ */ t({render:()=>Tt});const St=()=>d()+`clinica/`,X={nome:`Clínica & Odontologia`,sub:`Harmonização Orofacial & Lentes VIP`,doutora:`Dra. Responsável`,cor:`#D4AF37`,cor2:`#070709`,logo:``,whats:`5511998760001`,end:`Av. Pres. Juscelino Kubitschek, 1455 · Itaim Bibi, São Paulo`,nota:`5,0`,aval:`2.840`,instagram:`clinicaviotto`};function Ct(e){if(!e)return{...X};let t=e.demo||{},n=e.whatsapp||e.whats||e.phone||t.whats||X.whats;return{nome:t.nome||e.name||X.nome,sub:t.sub||(e.category?`${e.category}`:X.sub),doutora:t.doutora||e.doutora||e.name,cor:t.cor?t.cor.startsWith(`#`)?t.cor:`#`+t.cor:X.cor,cor2:t.cor2?t.cor2.startsWith(`#`)?t.cor2:`#`+t.cor2:X.cor2,logo:t.logo||e.logo||``,whats:String(n).replace(/\D/g,``),end:t.end||e.address||X.end,nota:e.rating?String(e.rating).replace(`.`,`,`):t.nota||X.nota,aval:e.reviews?A(e.reviews):t.aval||X.aval,instagram:t.instagram||e.insta||e.instagram||``}}function wt(e,t,n){let r=new URLSearchParams;return Object.entries(t).forEach(([e,t])=>{String(t||``).trim()&&r.set(e,String(t).replace(/^#/,``).trim())}),r.set(`por`,n||`John`),`${e.replace(/\/+$/,``)+`/`}?${r}`}async function Tt(e){let[t,n,r]=await Promise.all([w(!0),S(`/clinic/leads`).catch(()=>[]),S(`/leads`).catch(()=>[])]),i=Array.isArray(n)?n:[],a=Array.isArray(r)?r:[],o=a.filter(e=>e.is_clinic||e.modelo===`clinica`),s=[...o,...i.filter(e=>!o.some(t=>t.name===e.name))],c=new URLSearchParams(location.hash.split(`?`)[1]||``).get(`lead`)||``,l=null;c&&(l=s.find(e=>e.place_id&&e.place_id===c||String(e.id)===c)||a.find(e=>e.place_id===c)),l||=s[0]||a[0]||null;let u=Ct(l),f=(e,t,n=``,r=``)=>v`
-    <div class="field full">
-      <span>${t}</span>
-      <input class="input" data-k="${e}" value="${u[e]}" ${h(n)}>
-      ${r?v`<small class="dim" style="font-size:11.5px;margin-top:2px">${r}</small>`:``}
-    </div>
-  `;b(e,v`
-    <div class="page-head">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-          <span class="badge" style="background:rgba(212,175,55,0.15);color:#fcd34d;border:1px solid rgba(212,175,55,0.3)">
-            ★ Estilo Clínica Viotto
-          </span>
-          <span class="badge good">Expo Glass Nav</span>
-        </div>
-        <h1>${y(`sparkles`)}Site de clínica</h1>
-        <p class="sub">
-          Editor e visualizador de alta conversão para Doutoras e Clínicas de Harmonização e Lentes. A prévia ao lado atualiza em tempo real.
-        </p>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn btn-secondary" type="button" data-new-lead>
-          ${y(`plus`)}Novo Lead de Clínica
-        </button>
-      </div>
-    </div>
-
-    <div style="display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
-      <!-- Coluna da Esquerda: Formulário e Seletor de Leads -->
-      <div>
-        <div class="card">
-          <div class="card-head" style="margin-bottom:14px">
-            <h3>${y(`user`)}Lead da Clínica Selecionado</h3>
-            ${l?v`<button class="btn btn-ghost btn-sm" type="button" data-delete-lead title="Excluir este lead da clínica">${y(`trash`)}Remover lead</button>`:``}
-          </div>
-
-          <div class="form-grid">
-            <div class="field full">
-              <span>Selecione a Doutora ou Clínica</span>
-              <select class="input" data-clinic-select style="font-weight:600">
-                ${s.map(e=>v`
-                  <option value="${e.place_id||e.id}" ${l&&(l.place_id?l.place_id===e.place_id:l.id===e.id)?h(`selected`):``}>
-                    ${e.name} · ${e.category||(e.query?`Busca: ${e.query}`:`Clínica`)} ${e.demo&&Object.keys(e.demo).length?`✓`:``}
-                  </option>
-                `)}
-              </select>
-            </div>
-
-            ${f(`nome`,`Nome da Clínica ou Consultório`,``,`Nome exibido no topo e rodapé do site.`)}
-            ${f(`sub`,`Especialidade / Subtítulo`,``,`Ex.: Harmonização Orofacial & Lentes VIP`)}
-            ${f(`doutora`,`Dra. Responsável / Especialista`,``,`Nome do profissional para o cartão de apresentação.`)}
-
-            <div class="field">
-              <span>Cor Dourada / Champagne <em>(Destaques & Botões)</em></span>
-              <input type="color" data-k="cor" value="${u.cor}">
-            </div>
-            <div class="field">
-              <span>Fundo Obsidian / Escuro</span>
-              <input type="color" data-k="cor2" value="${u.cor2}">
-            </div>
-
-            <!-- Logo e Cores -->
-            <div class="field full">
-              <span>Logo da Clínica / Monograma</span>
-              <div class="logo-drop" data-logo-drop style="background:rgba(212,175,55,0.03);border:1.5px dashed rgba(212,175,55,0.3);border-radius:16px;padding:14px">
-                <span class="logo-prev" data-logo-prev style="width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(212,175,55,0.4);background-size:cover;background-position:center;background-color:var(--panel-3)"></span>
-                <div style="flex:1;min-width:0">
-                  <b style="font-size:13.5px;color:var(--ink)">${l?`Cole o logo aqui (Ctrl+V) ou copie do Instagram`:`Selecione um lead`}</b>
-                  <small style="display:block;margin-top:2px;color:var(--faint)">
-                    No Instagram ou Google Imagens: clique com botão direito na foto/logo › <b>Copiar imagem</b> › volte aqui e aperte <b>Ctrl+V</b>.
-                  </small>
-                  ${l?v`
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-                      <a class="btn btn-ghost btn-sm" href="https://www.instagram.com/${l.instagram||``}" target="_blank" rel="noopener noreferrer">${y(`external`)}Instagram</a>
-                      <a class="btn btn-ghost btn-sm" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(l.name)}+logo" target="_blank" rel="noopener noreferrer">${y(`external`)}Google Imagens</a>
-                      <button class="btn btn-ghost btn-sm" type="button" data-logo-remove>${y(`x`)}Tirar logo</button>
-                    </div>
-                  `:``}
-                </div>
-              </div>
-              <input type="hidden" data-k="logo" value="${u.logo}">
-              <input class="input" data-logo-url placeholder="ou cole o link direto da imagem (https://…)" value="${/^https?:/i.test(u.logo)?u.logo:``}" style="margin-top:6px">
-            </div>
-
-            ${f(`whats`,`WhatsApp da Concierge / Clínica`,`placeholder="5511998760001"`,`Número que recebe as solicitações com procedimentos formatados.`)}
-            ${f(`end`,`Endereço Completo`,`placeholder="Av. Pres. Juscelino Kubitschek, 1455 · Itaim Bibi"`,`Localização que abre no GPS e no Google Maps.`)}
-
-            <div class="field">
-              <span>Nota no Google</span>
-              <input class="input" data-k="nota" value="${u.nota}">
-            </div>
-            <div class="field">
-              <span>Avaliações Google</span>
-              <input class="input" data-k="aval" value="${u.aval}">
-            </div>
-          </div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-            ${l?v`
-              <button class="btn btn-primary" type="button" data-save-lead>
-                ${y(`check`)}Salvar neste Lead
-              </button>
-            `:``}
-            <a class="btn btn-secondary" data-open-clinic target="_blank" rel="noopener noreferrer">
-              ${y(`external`)}Abrir para mostrar
-            </a>
-            <button class="btn btn-ghost" type="button" data-copy-clinic>
-              ${y(`copy`)}Copiar link deste cliente
-            </button>
-          </div>
-          <p class="dim" style="font-size:12px;margin-top:10px">
-            "Abrir para mostrar" abre o site boutique em tela cheia numa aba nova para você compartilhar a tela durante ligações ou reuniões.
-          </p>
-        </div>
-      </div>
-
-      <!-- Coluna da Direita: iPhone Mockup com Live Preview -->
-      <div style="display:flex;flex-direction:column;align-items:center">
-        <div style="position:relative;width:375px;height:780px;border-radius:50px;border:12px solid var(--ink);background:var(--panel-3);box-shadow:0 24px 60px rgba(0,0,0,0.7), inset 0 0 0 2px rgba(255,255,255,0.15);overflow:hidden">
-          <!-- Dynamic Island / Notch -->
-          <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:115px;height:26px;background:var(--panel-3);border-radius:20px;z-index:20;display:flex;align-items:center;justify-content:center">
-            <div style="width:10px;height:10px;border-radius:50%;background:var(--panel-3);margin-right:6px"></div>
-            <div style="width:7px;height:7px;border-radius:50%;background:var(--acc-deep)"></div>
-          </div>
-          <!-- Live Iframe -->
-          <iframe data-clinic-preview title="Prévia do Site Clínica Viotto" style="width:100%;height:100%;border:0;background:var(--panel-3)"></iframe>
-        </div>
-        <p class="dim" style="font-size:12px;margin-top:10px;text-align:center">
-          📱 <b>Prévia ao Vivo</b> · Simulação exata de navegação no iPhone com botões liquid glass.
-        </p>
-      </div>
-    </div>
-  `);let p=()=>Object.fromEntries([...e.querySelectorAll(`[data-k]`)].map(e=>[e.dataset.k,e.value.trim()])),m=()=>{let e=p();return e.logo===`logo.png`&&(e.logo=l&&l.logo_local?`${d().replace(/\/$/,``)}${l.logo_local}`:``),e},g=e.querySelector(`[data-clinic-preview]`),_=null;function x(n){let r=wt(St(),m(),t.owner_name);e.querySelector(`[data-open-clinic]`).href=r,clearTimeout(_),_=setTimeout(()=>{g.src=r},n?0:350)}x(!0);let C=e.querySelector(`[data-k="logo"]`),T=e.querySelector(`[data-logo-url]`);function E(){let t=C.value,n=t===`logo.png`?l&&l.logo_local?`${d().replace(/\/$/,``)}${l.logo_local}`:``:/^https?:\/\//i.test(t)?t:``,r=e.querySelector(`[data-logo-prev]`);r.style.backgroundImage=n?`url("${n.replace(/"/g,`%22`)}")`:``,r.textContent=n?``:l?l.name.slice(0,2).toUpperCase():`CV`;let i=e.querySelector(`[data-logo-remove]`);i&&(i.hidden=!t)}E();async function D(t){if(!l)return I(`Selecione um lead primeiro.`,`error`);if(!t||!/^image\//.test(t.type))return I(`Isso não é uma imagem válida.`,`error`);try{let n=await createImageBitmap(t),r=Math.min(1,256/Math.max(n.width,n.height)),i=document.createElement(`canvas`);i.width=Math.max(1,Math.round(n.width*r)),i.height=Math.max(1,Math.round(n.height*r)),i.getContext(`2d`).drawImage(n,0,0,i.width,i.height);let a=st(n);if(a.cor&&(e.querySelector(`[data-k="cor"]`).value=a.cor),l.place_id)await S(`/leads/${encodeURIComponent(l.place_id)}/logo`,{method:`PUT`,body:{image:i.toDataURL(`image/png`)}}),l.logo_local=`/logos/${l.place_id}.png?v=${Date.now()}`,C.value=`logo.png`;else{let e=await S(`/clinic/leads/${l.id}/logo`,{method:`PUT`,body:{image:i.toDataURL(`image/png`)}});Object.assign(l,e.lead),C.value=`logo.png`}T.value=``,E(),x(!0),I(`Logo boutique aplicado na clínica com sucesso!`,`ok`)}catch(e){I(e.message||`Erro ao processar imagem do logo.`,`error`)}}e.addEventListener(`input`,e=>{e.target.dataset.k&&x(!1),e.target===T&&(C.value=T.value.trim(),E(),x(!1))});let O=e.querySelector(`[data-clinic-select]`);O.addEventListener(`change`,()=>{let e=O.value;location.hash=`#/radar/site-clinica?lead=${e}`});function k(){let e=z(v`
-      <div style="padding:4px">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-          <span class="badge good">Novo Lead</span>
-          <h2 style="font-size:18px">Cadastrar Clínica ou Doutora</h2>
-        </div>
-        <p class="dim" style="font-size:13px;margin-bottom:14px">
-          Cadastre os dados de contato da clínica para criar uma demonstração VIP personalizada no estilo Viotto.
-        </p>
-        <div class="form-grid">
-          <div class="field full">
-            <span>Nome da Clínica ou Consultório *</span>
-            <input class="input" id="nlName" placeholder="Ex.: Dra. Gabriela Fontana · Harmonização" required>
-          </div>
-          <div class="field full">
-            <span>Doutora Responsável</span>
-            <input class="input" id="nlDoc" placeholder="Ex.: Dra. Gabriela Fontana">
-          </div>
-          <div class="field full">
-            <span>Especialidade Principal</span>
-            <input class="input" id="nlCat" value="Harmonização Orofacial & Lentes de Contato">
-          </div>
-          <div class="field full">
-            <span>WhatsApp da Concierge</span>
-            <input class="input" id="nlWa" placeholder="5511999998888">
-          </div>
-          <div class="field full">
-            <span>Endereço Completo</span>
-            <input class="input" id="nlEnd" placeholder="Rua Oscar Freire, 1200 · Jardins, São Paulo">
-          </div>
-          <div class="field full">
-            <span>Instagram (@)</span>
-            <input class="input" id="nlIg" placeholder="dragabriela.hof">
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
-          <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
-          <button class="btn btn-primary" type="button" id="btnSaveNewLead">${y(`check`)}Salvar Lead</button>
-        </div>
-      </div>
-    `);e.querySelector(`#btnSaveNewLead`).onclick=async()=>{let t=e.querySelector(`#nlName`).value.trim();if(!t)return I(`Digite o nome da clínica ou doutora.`,`error`);let n=e.querySelector(`#nlDoc`).value.trim(),r=e.querySelector(`#nlCat`).value.trim(),i=e.querySelector(`#nlWa`).value.trim(),a=e.querySelector(`#nlEnd`).value.trim(),o=e.querySelector(`#nlIg`).value.trim();try{let s=await S(`/clinic/leads`,{method:`POST`,body:{name:t,doutora:n,category:r,whatsapp:i,address:a,instagram:o,demo:{sub:r,doutora:n||t,cor:`D4AF37`,cor2:`070709`}}});e.close(),I(`Lead "${s.name}" cadastrado com sucesso!`,`success`),location.hash=`#/radar/site-clinica?lead=${s.id}`}catch(e){I(e.message,`error`)}}}let A=e=>{let t=[...e.clipboardData?.items||[]].find(e=>e.type.startsWith(`image/`));t&&(e.preventDefault(),D(t.getAsFile()))};return window.addEventListener(`paste`,A),e.addEventListener(`click`,async e=>{if(e.target.closest(`[data-new-lead]`))return k();if(e.target.closest(`[data-copy-clinic]`))return B(wt(`https://theboyxd.github.io/starnet-clinicas/`,m(),t.owner_name),`Link oficial da clínica copiado (GitHub Pages): pronto para enviar no WhatsApp`);if(e.target.closest(`[data-logo-remove]`)&&l){C.value=``,T.value=``,E(),x(!0);try{l.place_id?(await S(`/leads/${encodeURIComponent(l.place_id)}/logo`,{method:`DELETE`}),l.demo&&(l.demo.logo=``),l.logo_local=``):await S(`/clinic/leads/${l.id}`,{method:`PUT`,body:{logo:``,demo:{...l.demo,logo:``}}}),I(`Logo removido deste lead.`,`ok`)}catch(e){I(e.message,`err`)}}if(e.target.closest(`[data-save-lead]`)&&l)try{let e=p(),t={nome:e.nome,sub:e.sub,doutora:e.doutora,cor:e.cor.replace(`#`,``),cor2:e.cor2.replace(`#`,``),logo:e.logo,whats:e.whats,end:e.end,nota:e.nota,aval:e.aval,tipo:`clinica`};if(l.place_id)await S(`/leads/${encodeURIComponent(l.place_id)}`,{method:`PUT`,body:{whats:e.whats,demo:t}}),l.demo=t,I(`Configurações salvas no lead "${l.name}".`,`ok`);else{let n=await S(`/clinic/leads/${l.id}`,{method:`PUT`,body:{name:e.nome,doutora:e.doutora,whatsapp:e.whats,address:e.end,rating:parseFloat(e.nota.replace(`,`,`.`))||5,demo:t}});Object.assign(l,n),I(`Configurações salvas no lead "${l.name}".`,`ok`)}}catch(e){I(e.message,`err`)}if(e.target.closest(`[data-delete-lead]`)&&l){if(!confirm(`Tem certeza que deseja remover o lead "${l.name}"?`))return;try{l.place_id?await S(`/leads/${encodeURIComponent(l.place_id)}`,{method:`DELETE`}):await S(`/clinic/leads/${l.id}`,{method:`DELETE`}),I(`Lead "${l.name}" removido.`,`ok`),location.hash=`#/radar/site-clinica`}catch(e){I(e.message,`err`)}}}),{unmount(){clearTimeout(_),window.removeEventListener(`paste`,A)}}}var Et=/* @__PURE__ */ t({render:()=>Dt});async function Dt(e){b(e,v`
-    <div class="page-head">
-      <div>
-        <h1 class="page-title">Página de pagamento</h1>
-        <p class="page-sub">Personalize seu checkout inspirado na YuvexPay, integre sua API Key e hospede no GitHub Pages.</p>
-      </div>
-      <div class="btn-row">
-        <a class="btn btn-ghost" id="btn-open-gh" href="https://theboyxd.github.io/cardapio/checkout/" target="_blank" rel="noopener">
-          ${y(`external`)}Abrir no GitHub Pages
-        </a>
-        <button class="btn btn-primary" id="btn-publish-checkout" type="button">
-          ${y(`upload`)}Publicar Checkout no GitHub
-        </button>
-      </div>
-    </div>
-
-    <div class="grid-2" style="display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:start">
-      <div style="display:flex;flex-direction:column;gap:18px">
-        <!-- Card 1: Chave API YuvexPay -->
-        <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <h3 style="margin:0;display:flex;align-items:center;gap:8px">
-              ${y(`wallet`)}Conexão API YuvexPay
-            </h3>
-            <span class="badge" id="yvx-status-badge">Verificando...</span>
-          </div>
-          <p class="muted" style="font-size:13px;margin-bottom:12px">
-            Cole sua chave da YuvexPay (<code>ypk_live_...</code> para produção ou <code>ypk_test_...</code> para sandbox).
-            Crie em <a href="https://app.yuvexpay.com" target="_blank" rel="noopener">app.yuvexpay.com › Configurações › Chaves de API</a>.
-          </p>
-          <div style="display:flex;gap:8px">
-            <input type="password" class="input" id="inp-yvx-key" placeholder="ypk_live_... ou ypk_test_..." style="flex:1;font-family:monospace">
-            <button class="btn btn-primary" id="btn-save-yvx-key" type="button">Salvar Chave</button>
-          </div>
-          <div id="yvx-account-info" style="margin-top:10px;font-size:12.5px;color:var(--muted)"></div>
-        </div>
-
-        <!-- Card 2: Personalização do Produto & Aparência -->
-        <div class="card">
-          <h3 style="margin:0 0 12px">${y(`sliders`)}Produto e Visual do Checkout</h3>
-          <form id="form-checkout-cfg" style="display:flex;flex-direction:column;gap:12px">
-            <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:10px">
-              <label class="field">
-                <span class="field-label">Título do Produto</span>
-                <input type="text" class="input" id="cfg-product-name" placeholder="Site Profissional Completo">
-              </label>
-              <label class="field">
-                <span class="field-label">Valor Padrão (R$)</span>
-                <input type="number" step="0.01" min="0.01" class="input" id="cfg-amount" placeholder="597.00">
-              </label>
-            </div>
-
-            <label class="field">
-              <span class="field-label">Descrição abaixo do preço</span>
-              <input type="text" class="input" id="cfg-product-sub" placeholder="Site no ar, cardápio digital, botão direto do WhatsApp e destaque no Google">
-            </label>
-
-            <label class="field">
-              <span class="field-label">URL de Sucesso (completionUrl opcional)</span>
-              <input type="url" class="input" id="cfg-completion-url" placeholder="https://...">
-            </label>
-
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-top:4px">
-              <input type="checkbox" id="cfg-embed-key">
-              <span>Incluir chave restrita no checkout do GitHub Pages (permite criar cobranças direto pelo link público)</span>
-            </label>
-
-            <div style="display:flex;gap:10px;margin-top:6px">
-              <button type="submit" class="btn btn-primary" style="flex:1">
-                ${y(`check`)}Salvar Configurações
-              </button>
-              <button type="button" class="btn btn-ghost" id="btn-refresh-preview">
-                ${y(`refresh`)}Atualizar Prévia
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Card 3: Gerador de Link Personalizado para Cliente -->
-        <div class="card">
-          <h3 style="margin:0 0 8px">${y(`link`)}Gerador de Link de Checkout para Cliente</h3>
-          <p class="muted" style="font-size:12.5px;margin-bottom:12px">
-            Crie um link personalizado do seu checkout no GitHub Pages com o nome da empresa e valor sob medida:
-          </p>
-          <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:10px">
-            <input type="text" class="input" id="lnk-empresa" placeholder="Nome da Empresa (ex: Pizzaria Bella)">
-            <input type="number" step="0.01" class="input" id="lnk-valor" placeholder="Valor (ex: 597.00)">
-          </div>
-          <div style="display:flex;gap:8px">
-            <input type="text" class="input" id="lnk-result" readonly style="flex:1;font-family:monospace;font-size:12px">
-            <button type="button" class="btn btn-primary" id="btn-copy-link">${y(`copy`)}Copiar Link</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Coluna Direita: Prévia Ao Vivo + Últimos Pagamentos -->
-      <div style="display:flex;flex-direction:column;gap:18px">
-        <div class="card" style="padding:14px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <strong style="font-size:14px">Prévia Ao Vivo do Checkout</strong>
-            <a id="lnk-local-preview" href="${d()}checkout.html?v=${Date.now()}" target="_blank" rel="noopener" style="font-size:12.5px">
-              Abrir em nova aba ↗
-            </a>
-          </div>
-          <iframe
-            id="checkout-preview-frame"
-            src="${d()}checkout.html?v=${Date.now()}"
-            style="width:100%;height:680px;border:1px solid var(--border);border-radius:14px;background:var(--panel-2)"
-            title="Prévia do Checkout YuvexPay"
-          ></iframe>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <h3 style="margin:0">${y(`wallet`)}Pagamentos Recentes (YuvexPay)</h3>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-reload-payments">${y(`refresh`)}</button>
-          </div>
-          <div id="yvx-payments-list" style="font-size:13px;color:var(--muted)">
-            Carregando pagamentos...
-          </div>
-        </div>
-      </div>
-    </div>
-  `);let t=`https://theboyxd.github.io/cardapio/checkout/`;function n(){let n=new URL(t),r=(f(`#lnk-empresa`,e).value||``).trim(),i=(f(`#lnk-valor`,e).value||``).trim();r&&n.searchParams.set(`empresa`,r),i&&n.searchParams.set(`valor`,i),f(`#lnk-result`,e).value=n.toString()}async function r(){try{let r=await S(`/yuvexpay/account`);if(r.github_checkout_url){t=r.github_checkout_url;let n=r.github_checkout_url.includes(`?`)?`&`:`?`;f(`#btn-open-gh`,e).href=`${r.github_checkout_url}${n}v=${Date.now()}`}if(r.local_checkout_url){let t=r.local_checkout_url.includes(`?`)?`&`:`?`;f(`#lnk-local-preview`,e).href=`${r.local_checkout_url}${t}v=${Date.now()}`}let i=f(`#yvx-status-badge`,e),a=f(`#yvx-account-info`,e);r.connected?(i.textContent=r.environment===`sandbox`?`Conectado (Sandbox)`:`Conectado (Produção)`,i.style.background=`#10b98122`,i.style.color=`#34d399`,a.textContent=`Chave ativa: ${r.masked_key}`):r.has_key?(i.textContent=`Chave salva (Verifique)`,i.style.background=`#f59e0b22`,i.style.color=`#fbbf24`,a.textContent=r.error?`Aviso: ${r.error}`:`Chave salva: ${r.masked_key}`):(i.textContent=`Modo Demonstração`,i.style.background=`#64748b22`,i.style.color=`#94a3b8`,a.textContent=`Nenhuma chave configurada ainda. O checkout funciona em modo demonstração interativo até você colar sua chave ypk_.`);let o=r.checkout||{};f(`#cfg-product-name`,e).value=o.product_name||`Site Profissional Completo`,f(`#cfg-product-sub`,e).value=o.product_sub||``,f(`#cfg-amount`,e).value=o.amount==null?597:o.amount,f(`#cfg-completion-url`,e).value=o.completion_url||``,f(`#cfg-embed-key`,e).checked=o.embed_key!==!1,f(`#lnk-valor`,e).placeholder=`Valor (padrão ${o.amount||597})`,n()}catch(e){I(e.message,`err`)}}async function i(){let t=f(`#yvx-payments-list`,e);try{let e=await S(`/yuvexpay/payments`);if(!e.has_key){t.innerHTML=`Cole sua chave de API YuvexPay acima para listar suas vendas em tempo real.`;return}let n=e.payments||[];if(!n.length){t.innerHTML=`Nenhum pagamento registrado ainda neste ambiente.`;return}b(t,v`
-        <div style="display:flex;flex-direction:column;gap:8px">
-          ${n.slice(0,10).map(e=>v`
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--border);border-radius:8px">
-              <div>
-                <div style="font-weight:700;color:var(--fg)">${e.description||e.txId||e.id}</div>
-                <div style="font-size:11.5px;color:var(--muted)">${e.paymentMethod||`PIX`} • ${e.status}</div>
-              </div>
-              <div style="text-align:right">
-                <div style="font-weight:700;color:#6ee7b7">${k(e.amount)}</div>
-              </div>
-            </div>
-          `)}
-        </div>
-      `)}catch(e){t.textContent=e.message}}f(`#btn-save-yvx-key`,e).addEventListener(`click`,async()=>{let t=(f(`#inp-yvx-key`,e).value||``).trim();try{await S(`/yuvexpay/key`,{method:`POST`,body:{api_key:t}}),f(`#inp-yvx-key`,e).value=``,I(t?`Chave YuvexPay salva!`:`Chave removida.`,`ok`),await r(),await i(),f(`#checkout-preview-frame`,e).src=`${d()}checkout.html?v=${Date.now()}`}catch(e){I(e.message,`err`)}});function a(){return{product_name:f(`#cfg-product-name`,e).value,product_sub:f(`#cfg-product-sub`,e).value,amount:parseFloat(f(`#cfg-amount`,e).value||`597`),methods:[`PIX`],completion_url:f(`#cfg-completion-url`,e).value,embed_key:f(`#cfg-embed-key`,e).checked}}f(`#form-checkout-cfg`,e).addEventListener(`submit`,async t=>{t.preventDefault();try{await S(`/yuvexpay/checkout`,{method:`PUT`,body:a()}),I(`Configurações do checkout salvas!`,`ok`),f(`#checkout-preview-frame`,e).src=`${d()}checkout.html?t=${Date.now()}`,n()}catch(e){I(e.message,`err`)}}),f(`#btn-refresh-preview`,e).addEventListener(`click`,()=>{f(`#checkout-preview-frame`,e).src=`${d()}checkout.html?t=${Date.now()}`}),f(`#btn-publish-checkout`,e).addEventListener(`click`,async()=>{let r=f(`#btn-publish-checkout`,e);r.disabled=!0;try{let r=await S(`/yuvexpay/publish`,{method:`POST`,body:{checkout:a()}});I(`Checkout publicado no GitHub Pages: ${r.url}`,`ok`),r.url&&(t=r.url,f(`#btn-open-gh`,e).href=r.url,n())}catch(e){I(e.message,`err`)}finally{r.disabled=!1}}),[`#lnk-empresa`,`#lnk-valor`].forEach(t=>{f(t,e).addEventListener(`input`,n),f(t,e).addEventListener(`change`,n)}),f(`#btn-copy-link`,e).addEventListener(`click`,async()=>{let t=f(`#lnk-result`,e).value;try{await navigator.clipboard.writeText(t),I(`Link do checkout copiado!`,`ok`)}catch{f(`#lnk-result`,e).select(),document.execCommand(`copy`),I(`Link copiado!`,`ok`)}}),f(`#btn-reload-payments`,e).addEventListener(`click`,i),await r(),await i()}var Ot=/* @__PURE__ */ t({render:()=>kt});async function kt(e){let t=[],n=[],r=[],i={connected:!1,account:null,runs:[]},a={accounts:[],total:0,active_count:0,exhausted_count:0},o={running:!1,status:`idle`,message:``},s={running:!1,status:`idle`,message:``},c=`Geral`,l=`todos`,u=``,f=null,p=`restaurante, pizzaria`,m=`Porto Alegre, RS`,h=100,g=`auto`,_=`todos`,x=`todos`,C=!0,w=1,T=async()=>{try{let e=x===`todos`?``:`&has_website=${encodeURIComponent(x)}`,[i,a,u,d,f]=await Promise.all([S(`/email/leads?list_name=${encodeURIComponent(c)}&status=${l}${e}`),S(`/email/lists`),S(`/email/templates`),S(`/email/apify/extract-status`),S(`/email/campaigns/status`)]);t=i,n=a,r=u,o=d,s=f,r.length&&!r.some(e=>e.id===w)&&(w=r[0].id)}catch(e){I(e.message,`error`)}},E=async()=>{try{let[e,t]=await Promise.all([S(`/email/apify/accounts`),S(`/email/apify/account`)]);a=e||{accounts:[],total:0,active_count:0,exhausted_count:0},i=t||{connected:!1,account:null,runs:[]}}catch{}};await Promise.all([T(),E()]);function D(){let f=u.toLowerCase().trim(),S=t.filter(e=>!f||e.email&&e.email.toLowerCase().includes(f)||e.username&&e.username.toLowerCase().includes(f)||e.full_name&&e.full_name.toLowerCase().includes(f)||e.category&&e.category.toLowerCase().includes(f)||e.city&&e.city.toLowerCase().includes(f)),T=n.reduce((e,t)=>e+(t.total||0),0),E=n.find(e=>e.name.toLowerCase()===c.toLowerCase())||{name:c,total:t.length,novo:t.filter(e=>e.status===`novo`).length,enviado:t.filter(e=>e.status===`enviado`).length,sem_site:t.filter(e=>!e.has_website).length,com_site:t.filter(e=>!!e.has_website).length,sem_site_novos:t.filter(e=>!e.has_website&&e.status===`novo`).length},D=s.status===`running`,k=s.status===`paused`,j=(a.active_count||0)>0,M=a.total||0,N=`Conectar Contas Apify`,P=`btn-primary`;j?(N=`Contas Apify (${a.active_count}/${M} ativas)`,P=`btn-secondary`):M>0&&(N=`⚠️ Contas Apify (${M} sem créditos)`,P=`btn-danger`),b(e,v`
-      <div class="page-head">
-        <div>
-          <h1>${y(`user`)}Contatos do Instagram</h1>
-          <p class="sub">Extraia e-mails direto do seu App, separe em listas e inicie o disparo sem enviar 2x para a mesma empresa.</p>
-        </div>
-        <div class="head-actions">
-          <button class="btn ${P}" id="btn-apify-key" title="Gerenciar Pool de Contas Apify">
-            ${y(`key`)}${N}
-          </button>
-          ${M>0?v`
-            <button class="btn btn-secondary" id="btn-apify-runs">${y(`download`)}Minhas Extrações Apify (${(i.runs||[]).length})</button>
-          `:``}
-          <button class="btn btn-ghost" id="btn-import-file">${y(`upload`)}Importar CSV/JSON</button>
-          <input type="file" id="file-input" accept=".csv,.json" style="display:none">
-        </div>
-      </div>
-
-      <!-- 1. BARRA DE LISTAS DE E-MAIL SEPARADAS (ANTI-DUPLICIDADE) -->
-      <div class="card" style="margin-bottom:16px;border:1px solid rgba(215,156,69,0.3);background:rgba(215,156,69,0.05)">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-          <div>
-            <b style="font-size:14.5px;color:var(--brand)">📂 Listas de E-mail Separadas</b>
-            <span class="badge good" style="margin-left:8px;font-size:11.5px">🛡️ Proteção Ativa: Mesma empresa nunca repete entre listas</span>
-          </div>
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-secondary btn-sm" id="btn-new-list">${y(`plus`)}Nova Lista de E-mail</button>
-            ${c!==`todas`&&c!==`Geral`?v`
-              <button class="btn btn-ghost btn-sm" id="btn-del-list" title="Excluir esta lista">${y(`trash`)}Excluir Lista</button>
-            `:``}
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <button class="chip ${c===`todas`?`active`:``}" data-list-tab="todas">
-            Todas as Listas (${T})
-          </button>
-          ${n.map(e=>v`
-            <button class="chip ${c.toLowerCase()===e.name.toLowerCase()?`active`:``}" data-list-tab="${e.name}">
-              📂 ${e.name} (${e.total||0} · ${e.novo||0} novos)
-            </button>
-          `)}
-        </div>
-      </div>
-
-      <!-- 2. GRADE DE CONTROLE DIRETO: EXTRAÇÃO APIFY + DISPARO IMEDIATO DA LISTA -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:16px">
-        <!-- Card Esquerdo: Extrair E-mails Direto pelo App -->
-        <div class="card" style="border:1px solid ${o.running?`#10b981`:`var(--border)`}">
-          <div class="card-head" style="margin-bottom:10px">
-            <div>
-              <h3>${y(`radar`)}1. Extrair Novos E-mails Direto no App</h3>
-              <small class="dim" style="font-size:11.5px;display:block;margin-top:2px">
-                🛡️ <b>Anti-Desperdício:</b> Não repete estabelecimentos que você já tem na lista (poupa créditos da Apify).
-              </small>
-            </div>
-            <span class="badge ${j?`good`:M>0?`danger`:`warning`}">
-              ${j?`Via Apify API (${a.active_count} ativas)`:M>0?`⚠️ Todas contas sem créditos ($5)`:`Busca Direta (ou conecte Apify)`}
-            </span>
-          </div>
-
-          <div class="form-grid" style="display:flex;flex-direction:column;gap:10px">
-            <div class="field full">
-              <span>Ferramenta de Extração (Salvas na sua Conta Apify)</span>
-              <select class="input" id="ext-actor" style="width:100%">
-                <option value="auto" ${g===`auto`?`selected`:``}>⚡ Modo Combinado Automático (Recomendado: Google Sniper + Instagram Email Scraper + Sites)</option>
-                <option value="apify~google-search-scraper" ${g===`apify~google-search-scraper`?`selected`:``}>1. Instagram & Facebook Email Sniper (apify/google-search-scraper)</option>
-                <option value="bhansalisoft~instagram-email-scraper" ${g===`bhansalisoft~instagram-email-scraper`?`selected`:``}>2. Instagram Email Scraper Direto (bhansalisoft/instagram-email-scraper)</option>
-                <option value="easy_scraper~mass-instagram-email-scraper" ${g===`easy_scraper~mass-instagram-email-scraper`?`selected`:``}>3. Mass Instagram Email Scraper (easy_scraper/mass-instagram-email-scraper)</option>
-                <option value="apify~instagram-scraper" ${g===`apify~instagram-scraper`?`selected`:``}>4. Instagram Scraper Oficial - Perfis & Bios (apify/instagram-scraper)</option>
-                <option value="lukaskrivka~google-maps-with-contact-details" ${g===`lukaskrivka~google-maps-with-contact-details`?`selected`:``}>5. Google Maps Email & Contact Extractor (lukaskrivka/google-maps)</option>
-                <option value="afanasenko~instagram-profile-scraper" ${g===`afanasenko~instagram-profile-scraper`?`selected`:``}>6. Instagram Profile & Email Scraper (afanasenko/instagram-profile-scraper)</option>
-                <option value="memo23~instagram-email-phone-scraper" ${g===`memo23~instagram-email-phone-scraper`?`selected`:``}>7. Instagram Phone and Email Scraper (memo23/instagram-email-phone-scraper)</option>
-                <option value="apify~instagram-profile-scraper" ${g===`apify~instagram-profile-scraper`?`selected`:``}>8. Instagram Profile Scraper Oficial (apify/instagram-profile-scraper)</option>
-                <option value="local~leads-website-scraper" ${g===`local~leads-website-scraper`?`selected`:``}>9. Extrair E-mails dos Sites dos Meus Clientes (Grátis / Local)</option>
-              </select>
-            </div>
-
-            <div class="field full">
-              <span>Filtro de Site na Extração</span>
-              <select class="input" id="ext-filter-web" style="width:100%">
-                <option value="todos" ${_===`todos`?`selected`:``}>Salvar todos (classificar quem tem e quem não tem site)</option>
-                <option value="sem_site" ${_===`sem_site`?`selected`:``}>🎯 Salvar APENAS empresas SEM site próprio (Alvo ideal)</option>
-              </select>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-              <div class="field">
-                <span>Nicho / Segmento</span>
-                <input class="input" id="ext-terms" value="${p}" placeholder="restaurante, pizzaria" style="width:100%">
-              </div>
-              <div class="field">
-                <span>Cidade / Região</span>
-                <input class="input" id="ext-city" value="${m}" placeholder="Porto Alegre, RS" style="width:100%">
-              </div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
-              <div class="field">
-                <span>Salvar na Lista</span>
-                <input class="input" id="ext-list-target" value="${c===`todas`?`Geral`:c}" style="width:100%;font-weight:600">
-              </div>
-              <div class="field">
-                <span>Meta de Novos E-mails</span>
-                <input class="input" id="ext-limit" type="number" min="10" max="1000" step="10" value="${h}" style="width:100%">
-                <small class="dim" style="font-size:11px;display:block;margin-top:2px">Meta de e-mails inéditos (empresas já salvas são ignoradas e poupam créditos).</small>
-              </div>
-            </div>
-
-            <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
-              ${o.running?v`
-                <button class="btn btn-ghost" id="btn-stop-extract" style="width:100%;justify-content:center;border-color:rgba(255,138,92,.42);color:#ffa88a">
-                  ${y(`stop`)}Parar Extração em Andamento
-                </button>
-              `:v`
-                <button class="btn btn-primary" id="btn-start-extract" style="width:100%;justify-content:center">
-                  ${y(`radar`)}Extrair E-mails Agora para "${c===`todas`?`Geral`:c}"
-                </button>
-              `}
-            </div>
-
-            ${o.message&&o.status!==`idle`?v`
-              <div id="ext-status-box" style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:12.5px">
-                <div style="display:flex;align-items:center;gap:6px;font-weight:600;color:${o.running?`#10b981`:`var(--ez-tx)`}">
-                  <span id="ext-spinner" style="display:inline-flex;animation:${o.running?`spin 1.5s linear infinite`:`none`}">${y(o.running?`loader`:`info`)}</span>
-                  <span id="ext-status-msg">${o.message}</span>
-                </div>
-                <div id="ext-progress-wrap" style="margin-top:8px;${o.running?``:`display:none`}">
-                  <div style="height:7px;border-radius:4px;background:rgba(255,255,255,0.08);overflow:hidden">
-                    <div id="ext-progress-bar" style="height:100%;background:linear-gradient(90deg,#1f9d6b,#1f9d6b);width:${o.progress_percent||0}%;transition:width 0.3s ease"></div>
-                  </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:11px" class="dim">
-                    <span>⚡ Progresso em tempo real (Nunca trava)</span>
-                    <span id="ext-live-count" style="font-weight:700;color:var(--brand)">${o.found||0} / ${o.target_limit||h} e-mails</span>
-                  </div>
-                </div>
-                ${o.conflicts&&o.conflicts.length?v`
-                  <div class="dim" style="margin-top:6px;font-size:11.5px">
-                    🛡️ <b>Empresas bloqueadas por já estarem em outra lista:</b>
-                    ${o.conflicts.slice(0,4).map(e=>`${e.company} (${e.owner_list})`).join(` · `)}
-                  </div>
-                `:``}
-              </div>
-            `:``}
-          </div>
-        </div>
-
-        <!-- Card Direito: Iniciar Disparo Direto da Lista Selecionada -->
-        <div class="card" style="border:1px solid ${D?`#10b981`:k?`#f59e0b`:`var(--border)`}">
-          <div class="card-head" style="margin-bottom:10px">
-            <h3>${y(`send`)}2. Disparar E-mails desta Lista</h3>
-            <span class="badge ${D?`good`:k?`warning`:``}">
-              <i class="dot"></i>${D?`Disparando agora`:k?`Pausado`:`Pronto para disparar`}
-            </span>
-          </div>
-
-          <div class="form-grid" style="display:flex;flex-direction:column;gap:10px">
-            <div class="field full">
-              <span>Lista Selecionada para Disparo</span>
-              <div style="padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:13px;display:flex;justify-content:space-between;align-items:center">
-                <b>📂 ${c===`todas`?`Todas as Listas`:c}</b>
-                <span class="badge good">${C?E.sem_site_novos||0:E.novo||0} novos na fila</span>
-              </div>
-            </div>
-
-            <div class="field full">
-              <span>Modelo de E-mail (João Pedro Culau)</span>
-              <select class="input" id="quick-tpl-select" style="width:100%">
-                ${r.map(e=>v`<option value="${e.id}" ${e.id===w?`selected`:``}>${e.title}</option>`)}
-              </select>
-            </div>
-
-            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer;background:rgba(16,185,129,0.08);padding:9px 12px;border-radius:8px;border:1px solid rgba(16,185,129,0.25);margin-top:2px">
-              <input type="checkbox" id="quick-only-no-site" ${C?`checked`:``} style="width:17px;height:17px;accent-color:#6ee7b7;cursor:pointer">
-              <span>🎯 Enviar SOMENTE para quem NÃO tem site próprio (${E.sem_site_novos||0} na fila)</span>
-            </label>
-            <small class="dim" style="font-size:11.5px;line-height:1.4">
-              🛡️ Protege sua credibilidade: o e-mail <i>"Vi que a empresa ainda não tem um site..."</i> nunca será enviado para quem já tem site institucional.
-            </small>
-
-            ${!D&&!k?v`
-              <button class="btn btn-primary" id="btn-quick-dispatch" style="width:100%;justify-content:center;margin-top:4px">
-                ${y(`send`)}Iniciar Disparo para "${c===`todas`?`Todas as Listas`:c}"
-              </button>
-            `:v`
-              <div style="padding:10px 12px;border-radius:8px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.25);font-size:12.5px">
-                <div style="margin-bottom:6px"><b>Status:</b> ${s.message}</div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px" class="dim">
-                  <span>Enviados: <b style="color:#6ee7b7">${s.sent||0}</b> / <b>${s.total||0}</b></span>
-                  <span>Atual: <b>${s.current_lead||`-`}</b></span>
-                </div>
-                <div style="display:flex;gap:8px">
-                  ${D?v`<button class="btn btn-secondary btn-sm" id="btn-quick-pause">${y(`pause`)}Pausar</button>`:``}
-                  ${k?v`<button class="btn btn-primary btn-sm" id="btn-quick-resume">${y(`send`)}Retomar</button>`:``}
-                  <button class="btn btn-ghost btn-sm" id="btn-quick-stop">${y(`stop`)}Parar</button>
-                </div>
-              </div>
-            `}
-            <small class="dim" style="font-size:11.5px">
-              🛡️ O sistema bloqueia automaticamente qualquer envio repetido para a mesma empresa, mesmo que ela tenha mais de um e-mail.
-            </small>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. TABELA DE LEADS DA LISTA SELECIONADA -->
-      <div class="card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-          <button class="chip ${l===`todos`?`active`:``}" data-f="todos">Todos (${t.length})</button>
-          <button class="chip ${l===`novo`?`active`:``}" data-f="novo">Novos (${t.filter(e=>e.status===`novo`).length})</button>
-          <button class="chip ${l===`enviado`?`active`:``}" data-f="enviado">Enviados (${t.filter(e=>e.status===`enviado`).length})</button>
-          <button class="chip ${l===`duplicado`?`active`:``}" data-f="duplicado">Duplicados (${t.filter(e=>e.status===`duplicado`).length})</button>
-          <button class="chip ${l===`erro`?`active`:``}" data-f="erro">Erros (${t.filter(e=>e.status===`erro`).length})</button>
-
-          <div style="display:inline-flex;gap:4px;padding:3px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid var(--border)">
-            <button class="chip ${x===`todos`?`active`:``}" data-web="todos" style="font-size:11.5px">Todos Sites</button>
-            <button class="chip ${x===`sem_site`?`active`:``}" data-web="sem_site" style="font-size:11.5px;${x===`sem_site`?`background:rgba(16,185,129,0.2);border-color:rgba(52,211,153,.4);color:#6ee7b7;font-weight:700`:``}">🎯 Sem Site Próprio (${E.sem_site||0})</button>
-            <button class="chip ${x===`com_site`?`active`:``}" data-web="com_site" style="font-size:11.5px">🌐 Com Site (${E.com_site||0})</button>
-          </div>
-
-          <input class="input" id="input-search" placeholder="Buscar empresa, e-mail, @instagram…" value="${u}" style="margin-left:auto;max-width:250px">
-          ${t.length?v`<button class="btn btn-ghost btn-sm" id="btn-clear-leads" title="Limpar leads desta lista">${y(`trash`)}Limpar Lista</button>`:``}
-        </div>
-
-        ${S.length?v`
-          <div class="list" style="display:flex;flex-direction:column;gap:8px">
-            ${S.map(e=>v`
-              <div class="li" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg)">
-                ${e.profile_pic?v`<img src="${String(e.profile_pic).startsWith(`/logos/`)?d().replace(/\/$/,``)+e.profile_pic:e.profile_pic}" alt="@${e.username}" referrerpolicy="no-referrer" data-some-se-falhar style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(215,156,69,0.35);flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.25)">`:v`<div style="width:40px;height:40px;border-radius:50%;background:rgba(215,156,69,0.15);border:1px solid rgba(215,156,69,0.3);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--brand);flex-shrink:0;font-size:15px">${(e.full_name||e.username||`@`).charAt(0).toUpperCase()}</div>`}
-                <div style="flex:1;min-width:0">
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                    <b style="font-size:14px;color:var(--ez-tx)">${e.full_name||e.username||`Empresa`}</b>
-                    <span style="font-size:13px;color:var(--brand);font-weight:600">${e.email}</span>
-                    ${e.username?v`<a class="badge" href="https://instagram.com/${e.username}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">@${e.username} ${y(`external`)}</a>`:``}
-                    <span class="badge" style="font-size:11px">📂 ${e.list_name||`Geral`}</span>
-                    <span class="badge ${e.status===`enviado`?`good`:e.status===`erro`||e.status===`duplicado`?`warning`:``}">${e.status}</span>
-                    ${e.has_website?v`
-                      <span class="badge warning" style="font-size:11px;background:rgba(245,158,11,0.12);color:#fcd34d;border:1px solid rgba(245,158,11,0.25)">
-                        🌐 Tem site: <a href="${e.website}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">${(e.website||``).replace(/^https?:\/\/(www\.)?/,``).slice(0,24)}</a>
-                      </span>
-                    `:v`
-                      <span class="badge good" style="font-size:11px;background:rgba(16,185,129,0.15);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3)">
-                        🎯 Sem site próprio (${e.website_kind||`Sem site`})
-                      </span>
-                    `}
-                  </div>
-                  <div class="dim" style="font-size:12.5px;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap">
-                    <span>[Nome]: <b>${e.first_name||`-`}</b></span>
-                    ${e.followers?v`<span>· <b>${A(e.followers)}</b> seguidores</span>`:``}
-                    ${e.category?v`<span>· ${e.category}</span>`:``}
-                    ${e.city?v`<span>· ${e.city}</span>`:``}
-                  </div>
-                  ${e.error_message?v`<div style="color:#ffa88a;font-size:12px;margin-top:2px">${e.error_message}</div>`:``}
-                </div>
-                <div style="display:flex;gap:6px">
-                  <button class="btn-icon sm" data-copy-email="${e.email}" title="Copiar e-mail">${y(`copy`)}</button>
-                  <button class="btn-icon sm" data-del-lead="${e.id}" title="Excluir">${y(`trash`)}</button>
-                </div>
-              </div>
-            `)}
-          </div>
-        `:v`
-          <div class="empty" style="text-align:center;padding:36px 10px">
-            <span class="ic">${y(`radar`)}</span>
-            <h3>Esta lista ainda está vazia</h3>
-            <p class="dim" style="font-size:13px;max-width:480px;margin:8px auto">
-              Use o painel <b>"1. Extrair Novos E-mails Direto no App"</b> acima (ou clique em <b>Minhas Extrações Apify</b>) para preencher a lista <b>${c}</b> automaticamente.
-            </p>
-          </div>
-        `}
-      </div>
-    `),O()}function O(){let t=e.querySelector(`#file-input`);t&&(t.onchange=()=>{t.files[0]&&k(t.files[0])});let n=e.querySelector(`#input-search`);n&&(n.oninput=t=>{u=t.target.value;let n=t.target.selectionStart;D();let r=e.querySelector(`#input-search`);r&&(r.focus(),r.setSelectionRange(n,n))});let r=e.querySelector(`#ext-terms`);r&&(r.oninput=e=>{p=e.target.value});let i=e.querySelector(`#ext-city`);i&&(i.oninput=e=>{m=e.target.value});let a=e.querySelector(`#ext-limit`);a&&(a.oninput=e=>{h=parseInt(e.target.value||`100`,10)});let o=e.querySelector(`#ext-actor`);o&&(o.onchange=e=>{g=e.target.value});let s=e.querySelector(`#ext-filter-web`);s&&(s.onchange=e=>{_=e.target.value});let c=e.querySelector(`#quick-only-no-site`);c&&(c.onchange=e=>{C=e.target.checked,D()});let l=e.querySelector(`#quick-tpl-select`);l&&(l.onchange=e=>{w=parseInt(e.target.value,10)})}e.addEventListener(`click`,async t=>{let n=t.target.closest(`[data-list-tab]`);if(n)return c=n.dataset.listTab,await T(),D();let r=t.target.closest(`[data-f]`);if(r)return l=r.dataset.f,await T(),D();let i=t.target.closest(`[data-web]`);if(i)return x=i.dataset.web,await T(),D();if(t.target.closest(`#btn-new-list`))return j();if(t.target.closest(`#btn-del-list`)){if(!confirm(`Deseja excluir a lista "${c}" e os leads dela?`))return;try{await S(`/email/lists`,{method:`POST`,body:{action:`delete`,name:c,delete_leads:!0}}),c=`Geral`,await T(),D(),I(`Lista removida.`,`info`)}catch(e){I(e.message,`error`)}return}if(t.target.closest(`#btn-apify-key`))return N();if(t.target.closest(`#btn-apify-runs`))return P();if(t.target.closest(`#btn-import-file`)){let t=e.querySelector(`#file-input`);t&&t.click();return}if(t.target.closest(`#btn-start-extract`)){let t=(e.querySelector(`#ext-terms`)?.value||p).trim(),n=(e.querySelector(`#ext-city`)?.value||m).trim(),r=parseInt(e.querySelector(`#ext-limit`)?.value||`100`,10),i=e.querySelector(`#ext-actor`)?.value||g||`auto`,a=e.querySelector(`#ext-filter-web`)?.value||_||`todos`,s=(e.querySelector(`#ext-list-target`)?.value||(c===`todas`?`Geral`:c)).trim()||`Geral`;if(!t&&i!==`local~leads-website-scraper`)return I(`Digite o nicho para buscar (ex: restaurante, pizzaria).`,`error`);try{let e=await S(`/email/apify/extract`,{method:`POST`,body:{terms:t,city:n,limit:r,list_name:s,actor_id:i,filter_website:a}});c=s,o=e.state,I(e.message,`success`),await T(),D()}catch(e){I(e.message,`error`)}return}if(t.target.closest(`#btn-stop-extract`)){try{o=await S(`/email/apify/stop`,{method:`POST`,body:{}}),I(`Extração interrompida.`,`info`),D()}catch(e){I(e.message,`error`)}return}if(t.target.closest(`#btn-quick-dispatch`)){let t=parseInt(e.querySelector(`#quick-tpl-select`)?.value||String(w),10),n=e.querySelector(`#quick-only-no-site`)?e.querySelector(`#quick-only-no-site`).checked:C;try{let e=await S(`/email/campaigns/quick-start`,{method:`POST`,body:{target_list:c,template_id:t,only_no_website:n}});s=e.state,I(e.message,`success`),await T(),D()}catch(e){I(e.message,`error`)}return}if(t.target.closest(`#btn-quick-pause`)){s=await S(`/email/campaigns/pause`,{method:`POST`,body:{}}),D();return}if(t.target.closest(`#btn-quick-resume`)){s=await S(`/email/campaigns/resume`,{method:`POST`,body:{}}),D();return}if(t.target.closest(`#btn-quick-stop`)){if(!confirm(`Parar o disparo atual?`))return;s=await S(`/email/campaigns/stop`,{method:`POST`,body:{}}),D();return}let a=t.target.closest(`[data-copy-email]`);if(a)return B(a.dataset.copyEmail,`E-mail copiado!`);let u=t.target.closest(`[data-del-lead]`);if(u)try{await S(`/email/leads/${u.dataset.delLead}`,{method:`DELETE`}),I(`Lead excluído.`,`info`),await T(),D()}catch(e){I(e.message,`error`)}else if(t.target.closest(`#btn-clear-leads`)){let e=c===`todas`?`TODAS as listas`:`a lista "${c}"`;if(!confirm(`Deseja realmente limpar os leads de ${e}?`))return;try{await S(`/email/leads?list_name=${encodeURIComponent(c)}`,{method:`DELETE`}),I(`Lista limpa.`,`info`),await T(),D()}catch(e){I(e.message,`error`)}}});async function k(e){let t=c===`todas`?`Geral`:c;I(`Importando ${e.name} para a lista "${t}"…`,`info`);let n=new FileReader;n.onload=async()=>{try{let r=await S(`/email/leads/import-file`,{method:`POST`,body:{filename:e.name,content:n.result,list_name:t}});I(`${r.total_imported} novos leads salvos em "${t}" (${r.skipped_duplicates||0} ignorados por já existirem em outra lista/empresa)!`,`success`),await T(),D()}catch(e){I(`Erro ao importar: `+e.message,`error`)}},n.readAsText(e)}function j(){let e=document.createElement(`div`);b(e,v`
-      <div class="field full">
-        <span>Nome da Nova Lista de E-mail</span>
-        <input class="input" id="modal-list-name" placeholder="Ex: Restaurantes Porto Alegre, Pizzarias RS, Lista Semana 1…" style="width:100%">
-        <small class="dim" style="display:block;margin-top:6px">
-          🛡️ Ao importar ou extrair leads para esta lista, o sistema verificará automaticamente todas as outras listas para garantir que a mesma empresa nunca seja adicionada duas vezes.
-        </small>
-      </div>
-    `),z({title:`Criar Nova Lista de E-mail`,icon:`plus`,body:e,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Criar Lista`,cls:`btn-primary`,icon:`check`,onClick:async()=>{let t=e.querySelector(`#modal-list-name`).value.trim();if(!t)return I(`Digite o nome da lista.`,`error`),!1;try{return await S(`/email/lists`,{method:`POST`,body:{action:`create`,name:t}}),c=t,await T(),D(),I(`Lista "${t}" criada!`,`success`),!0}catch(e){return I(e.message,`error`),!1}}}]})}function M(){let e=document.createElement(`div`),t=()=>{let n=a.accounts||[],r=a.total||0,i=a.active_count||0;b(e,v`
-        <div style="background:rgba(215,156,69,0.08);border:1px solid rgba(215,156,69,0.3);border-radius:8px;padding:12px;margin-bottom:14px">
-          <div style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--brand);margin-bottom:4px;font-size:13.5px">
-            ${y(`radar`)} Pool Inteligente: Rotação Automática de Contas Apify
-          </div>
-          <p class="dim" style="font-size:12px;line-height:1.5;margin:0">
-            Cada conta gratuita da Apify oferece <b>$5 USD/mês</b>. Conecte múltiplas contas aqui. Quando os créditos de uma esgotarem, o extrator <b>passa automaticamente para a próxima conta</b>, garantindo extração contínua e sem interrupções!
-          </p>
-        </div>
-
-        <!-- ADICIONAR NOVA CONTA -->
-        <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:16px;background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;border:1px solid var(--border)">
-          <div style="flex:1">
-            <span style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Adicionar Token de Outra Conta Apify:</span>
-            <input class="input" id="pool-new-token" type="password" placeholder="apify_api_xxxxxxxxxxxxxxxxxxxx" style="width:100%;font-size:12.5px">
-            <small class="dim" style="font-size:11px;display:block;margin-top:4px">
-              Gere em: <i>console.apify.com › Settings › Integrations › Personal API tokens</i>
-            </small>
-          </div>
-          <button class="btn btn-primary" id="btn-add-account" style="white-space:nowrap;margin-bottom:18px">
-            ${y(`plus`)} Conectar Conta
-          </button>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <b style="font-size:13px">
-            Contas Conectadas (${i} ativas de ${r})
-          </b>
-          <button class="btn btn-ghost btn-sm" id="btn-refresh-all-accounts" style="font-size:11.5px">
-            ${y(`refresh`)} Atualizar Saldos Live
-          </button>
-        </div>
-
-        ${n.length===0?v`
-          <div style="text-align:center;padding:24px;border:1px dashed var(--border);border-radius:8px">
-            <p class="dim" style="font-size:12.5px">Nenhuma conta conectada ainda. Cole um token acima para adicionar ao pool.</p>
-          </div>
-        `:v`
-          <div style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;padding-right:4px">
-            ${n.map(e=>{let t=e.status===`active`,n=e.status===`exhausted`,r=Number(e.usage_usd||0).toFixed(2),i=Number(e.limit_usd||5).toFixed(2),a=Math.max(0,i-r).toFixed(2),o=Math.min(100,Math.round(r/(i||5)*100)),s=v`<span class="badge warning" style="font-size:11px">⚠️ Inválida</span>`;return t?s=v`<span class="badge good" style="font-size:11px;font-weight:600">🟢 Ativa · $${a} disp.</span>`:n&&(s=v`<span class="badge danger" style="font-size:11px;font-weight:600">🔴 Créditos Esgotados ($5)</span>`),v`
-                <div style="background:rgba(255,255,255,0.02);border:1px solid ${t?`rgba(46,204,113,0.35)`:n?`rgba(231,76,60,0.35)`:`var(--border)`};border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
-                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-                    <div style="display:flex;align-items:center;gap:8px">
-                      <b style="font-size:13.5px">@${e.username||`Conta Apify`}</b>
-                      ${s}
-                    </div>
-                    <div style="display:flex;gap:6px">
-                      ${n?v`
-                        <button class="btn btn-ghost btn-sm btn-reactivate-acc" data-id="${e.id}" title="Reativar para testar novamente" style="font-size:11px;padding:3px 8px">
-                          🔁 Reativar
-                        </button>
-                      `:``}
-                      <button class="btn btn-ghost btn-sm btn-del-acc" data-id="${e.id}" title="Remover conta do pool" style="font-size:11px;padding:3px 8px;color:var(--danger)">
-                        ${y(`trash`)}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim)">
-                    <span>${e.email?`✉️ ${e.email}`:`Plano: ${e.plan||`FREE`}`}</span>
-                    <span><b>$${r}</b> / $${i} USD (${o}%)</span>
-                  </div>
-
-                  <div style="background:rgba(255,255,255,0.08);height:5px;border-radius:3px;overflow:hidden">
-                    <div style="background:${t?`#2ecc71`:`#e74c3c`};width:${o}%;height:100%;transition:width 0.3s"></div>
-                  </div>
-
-                  ${e.last_error?v`
-                    <small style="color:var(--danger);font-size:10.5px;line-height:1.3;display:block">
-                      ⚠️ ${e.last_error}
-                    </small>
-                  `:``}
-                </div>
-              `}).join(``)}
-          </div>
-        `}
-      `);let o=e.querySelector(`#btn-add-account`);o&&(o.onclick=async()=>{let n=(e.querySelector(`#pool-new-token`)?.value||``).trim();if(!n)return I(`Cole o token da Apify.`,`error`);I(`Verificando conta na Apify…`,`info`);try{I(`Conta @${(await S(`/email/apify/account/add`,{method:`POST`,body:{token:n}})).account.username||`Apify`} conectada ao pool!`,`success`),await E(),t(),D()}catch(e){I(e.message,`error`)}});let s=e.querySelector(`#btn-refresh-all-accounts`);s&&(s.onclick=async()=>{I(`Consultando saldo de todas as contas na Apify…`,`info`);try{a=await S(`/email/apify/account/check-all`,{method:`POST`,body:{}}),I(`Contas e saldos atualizados com sucesso!`,`success`),t(),D()}catch(e){I(e.message,`error`)}}),e.querySelectorAll(`.btn-del-acc`).forEach(e=>{e.onclick=async()=>{let n=e.dataset.id;if(confirm(`Deseja remover esta conta Apify do pool?`))try{await S(`/email/apify/account/delete`,{method:`POST`,body:{id:n}}),I(`Conta removida do pool.`,`info`),await E(),t(),D()}catch(e){I(e.message,`error`)}}}),e.querySelectorAll(`.btn-reactivate-acc`).forEach(e=>{e.onclick=async()=>{let n=e.dataset.id;try{await S(`/email/apify/account/reset`,{method:`POST`,body:{id:n}}),I(`Conta reativada!`,`success`),await E(),t(),D()}catch(e){I(e.message,`error`)}}})};t(),z({title:`Pool de Contas Apify (Rotação Automática)`,icon:`key`,body:e,actions:[{label:`Concluído`,cls:`btn-secondary`}]})}let N=M;function P(){let e=i.runs||[],t=c===`todas`?`Geral`:c,n=document.createElement(`div`);b(n,v`
-      <p class="dim" style="font-size:13px;margin-bottom:12px">
-        Importe com 1 clique qualquer extração recente da sua conta Apify direto para a lista <b>${t}</b> (ou cole um Dataset ID abaixo):
-      </p>
-      ${e.length?v`
-        <div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:14px">
-          ${e.map(e=>v`
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.02)">
-              <div style="font-size:12.5px">
-                <b>Extração ${(e.started_at||``).slice(0,10)} ${(e.started_at||``).slice(11,16)}</b>
-                <span class="badge ${e.status===`SUCCEEDED`?`good`:``}" style="margin-left:6px">${e.status}</span>
-                <div class="dim" style="font-size:11.5px">Dataset: <code>${e.dataset_id}</code></div>
-              </div>
-              <button class="btn btn-primary btn-sm" data-pick-ds="${e.dataset_id}">${y(`download`)}Importar</button>
-            </div>
-          `)}
-        </div>
-      `:v`<p class="dim" style="font-size:12.5px;margin-bottom:12px">Nenhuma execução recente listada.</p>`}
-      <div class="field full">
-        <span>Ou digite um Dataset ID específico</span>
-        <input class="input" id="modal-dataset-id" placeholder="Ex: 8xG7kQpL9m2..." style="width:100%">
-      </div>
-    `),n.addEventListener(`click`,e=>{let t=e.target.closest(`[data-pick-ds]`);t&&(n.querySelector(`#modal-dataset-id`).value=t.dataset.pickDs)}),z({title:`Importar da Apify para "${t}"`,icon:`download`,body:n,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Importar Dataset`,cls:`btn-primary`,icon:`check`,onClick:async()=>{let e=n.querySelector(`#modal-dataset-id`).value.trim();if(!e)return I(`Selecione uma extração ou digite o Dataset ID.`,`error`),!1;I(`Puxando leads da Apify e verificando empresas duplicadas…`,`info`);try{let n=await S(`/email/leads/import-apify-dataset`,{method:`POST`,body:{dataset_id:e,list_name:t}});return I(`${n.total_imported} novos leads salvos em "${t}" (${n.skipped_duplicates||0} repetidos bloqueados)!`,`success`),await T(),D(),!0}catch(e){return I(e.message,`error`),!1}}}]})}return D(),f=setInterval(async()=>{try{let[t,n]=await Promise.all([S(`/email/apify/extract-status`),S(`/email/campaigns/status`)]),r=!!t.running,i=!!o.running;if(r){o=t;let n=e.querySelector(`#ext-status-msg`);n&&(n.textContent=t.message);let r=e.querySelector(`#ext-progress-bar`),i=t.progress_percent??(t.target_limit?Math.min(100,Math.round(t.found/t.target_limit*100)):0);r&&(r.style.width=`${i}%`);let a=e.querySelector(`#ext-live-count`);a&&(a.textContent=`${t.found||0} / ${t.target_limit||h} e-mails`);let s=e.querySelector(`#ext-progress-wrap`);s&&(s.style.display=`block`);let c=e.querySelector(`#ext-spinner`);c&&(c.style.animation=`spin 1.5s linear infinite`)}else if(i&&!r)o=t,await T(),D(),I(t.message||`Extração de e-mails concluída!`,`success`);else{let e=t.message!==o.message||t.imported!==o.imported,r=n.status!==s.status||n.sent!==s.sent;(e||r)&&(o=t,s=n,await T(),D())}}catch{}},1500),{unmount(){f&&clearInterval(f)}}}var At=/* @__PURE__ */ t({render:()=>jt});async function jt(e){let t=window.location.hash||``,n=window.location.search||``,r=t.includes(`?`)?t.split(`?`)[1]:n?n.slice(1):``;if(r){let e=new URLSearchParams(r);e.get(`oauth_success`)?(I(`Conta Microsoft (${e.get(`email`)||`sua conta`}) conectada com sucesso!`,`success`),window.history.replaceState({},document.title,window.location.pathname+`#/radar/contas`)):e.get(`oauth_error`)&&(I(`Falha na autorização Microsoft: ${e.get(`oauth_error`)}`,`error`),window.history.replaceState({},document.title,window.location.pathname+`#/radar/contas`))}let i=[],a=async()=>{try{i=await S(`/email/accounts`)}catch(e){I(e.message,`error`)}};await a();function o(){b(e,v`
-      <div class="page-head">
-        <div>
-          <h1>${y(`layers`)}Contas de e-mail</h1>
-          <p class="sub">Todas as suas caixas de e-mail conectadas. O Radar rotaciona entre elas para multiplicar os disparos diários com segurança anti-spam.</p>
-        </div>
-        <div class="head-actions" style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn btn-primary" id="btn-add-starnet" style="background:#1f9d6b;border-color:rgba(52,211,153,.4);color:#fff;display:inline-flex;align-items:center;gap:6px">
-            ${y(`plus`)}Adicionar Caixa Própria
-          </button>
-          <a href="https://webmail.web-starnet.tech" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:6px">
-            ${y(`external`)}Abrir Webmail
-          </a>
-          <button class="btn btn-secondary" id="btn-add-account">${y(`plus`)}Adicionar Gmail / SMTP</button>
-          <button class="btn btn-ghost" id="btn-ms-oauth" style="color:#5eead4;border-color:rgba(56,189,248,0.3);display:inline-flex;align-items:center;gap:6px">
-            <svg width="14" height="14" viewBox="0 0 23 23" fill="none"><rect width="11" height="11" fill="#f35325"/><rect x="12" width="11" height="11" fill="#81bc06"/><rect y="12" width="11" height="11" fill="#05a6f0"/><rect x="12" y="12" width="11" height="11" fill="#ffba08"/></svg>
-            Conectar Microsoft
-          </button>
-        </div>
-      </div>
-
-      <!-- Card da Infraestrutura Própria -->
-      <div class="card" style="margin-bottom:16px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.35)">
-        <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <div style="display:flex;align-items:center;gap:10px">
-            <span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:rgba(16,185,129,0.2);color:#6ee7b7">
-              ${y(`shield`)}
-            </span>
-            <div>
-              <h3 style="color:#6ee7b7;margin:0">Infraestrutura Própria: 5 Domínios Ativos</h3>
-              <small class="dim">100% no seu servidor VPS próprio. SPF, DKIM 2048-bit, DMARC e PTR ativos em todos os domínios.</small>
-            </div>
-          </div>
-          <a href="https://webmail.web-starnet.tech" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:6px;border-color:rgba(52,211,153,.4);color:#6ee7b7">
-            ${y(`external`)}Acessar Webmail (Roundcube)
-          </a>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px;font-size:13px;color:var(--ez-tx2)">
-          <div>🌐 <b>Servidor SMTP:</b> <code>mail.web-starnet.tech:465 (SSL)</code></div>
-          <div>📬 <b>Servidor IMAP:</b> <code>mail.web-starnet.tech:993 (SSL)</code></div>
-          <div>🛡️ <b>Autenticação:</b> SPF + DKIM + DMARC + PTR (10/10)</div>
-          <div>💻 <b>Domínios Próprios:</b> <code>@web-starnet.tech</code>, <code>@star-net.pro</code>, <code>@odacefirm.com</code>, <code>@easyjump.online</code>, <code>@star-web.sbs</code></div>
-        </div>
-      </div>
-
-      <!-- Lista de Inboxes Conectadas -->
-      <div class="card">
-        <div class="card-head">
-          <h3>${y(`check-circle`)}Inboxes Conectadas no Radar (${i.length})</h3>
-        </div>
-
-        ${i.length?v`
-          <div class="list" style="display:flex;flex-direction:column;gap:12px">
-            ${i.map(e=>{let t=e.provider===`microsoft_graph`||e.provider===`microsoft_oauth`,n=e.provider===`hostinger`,r=e.provider===`starnet`||e.email&&[`web-starnet.tech`,`star-net.pro`,`odacefirm.com`,`easyjump.online`,`star-web.sbs`].some(t=>e.email.endsWith(`@`+t)),i=r?`INFRA PRÓPRIA`:t?`Microsoft OAuth`:n?`Hostinger`:e.provider.toUpperCase(),a=r?`background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.4);color:#10b981`:t?`background:rgba(0,120,212,0.18);border:1px solid rgba(0,120,212,0.4);color:#38bdf8`:n?`background:rgba(103,58,183,0.18);border:1px solid rgba(103,58,183,0.4);color:#a78bfa`:`background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.4);color:#f87171`,o=e.daily_limit?Math.min(100,Math.round(e.sent_today/e.daily_limit*100)):0,s=e.sent_today>=e.daily_limit;return v`
-              <div class="li" style="display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--border);border-radius:12px;background:var(--card-bg)">
-                <span style="padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600;${a}">
-                  ${i}
-                </span>
-
-                <div style="flex:1;min-width:0">
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                    <b style="font-size:15px;color:var(--ez-tx)">${e.email}</b>
-                    <span class="badge ${e.status===`active`?s?`warning`:`good`:`warning`}">
-                      <i class="dot" style="background:${e.status===`active`?s?`#f59e0b`:`#10b981`:`#ef4444`}"></i>
-                      ${e.status===`active`?s?`Limite (24h) atingido`:`Ativa / Pronta`:`Pausada / Erro`}
-                    </span>
-                  </div>
-
-                  <div style="margin-top:6px;max-width:320px">
-                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ez-tx2);margin-bottom:3px">
-                      <span>Envios (24h): <b>${e.sent_today}</b> / ${e.daily_limit}</span>
-                      <span><b>${o}%</b></span>
-                    </div>
-                    <div style="background:var(--border);height:6px;border-radius:3px;overflow:hidden">
-                      <div style="background:${s?`#f59e0b`:`#10b981`};height:100%;width:${o}%"></div>
-                    </div>
-                  </div>
-
-                  <div class="dim" style="font-size:12px;margin-top:6px">
-                    Método: <code>${t?`Microsoft Graph API (HTTPS)`:`${e.smtp_host}:${e.smtp_port} (${e.use_ssl?`SSL`:`TLS`})`}</code>
-                    ${e.last_sent_at?v`· Último envio: <b>${e.last_sent_at.slice(11,19)}</b>`:``}
-                  </div>
-                  ${e.last_error?v`<div style="color:#ffa88a;font-size:12px;margin-top:4px">${e.last_error}</div>`:``}
-                </div>
-
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                  <button class="btn btn-secondary btn-sm" data-edit-limit="${e.id}" data-current-limit="${e.daily_limit}" title="Alterar limite diário de envios">
-                    ${y(`edit`)}Limite: ${e.daily_limit}
-                  </button>
-                  <button class="btn ${e.status===`active`?`btn-ghost`:`btn-primary`} btn-sm" data-toggle-status="${e.id}" data-new-status="${e.status===`active`?`paused`:`active`}" title="${e.status===`active`?`Pausar conta (não enviará mais)`:`Ativar conta para envios`}">
-                    ${e.status===`active`?`Pausar`:`Ativar`}
-                  </button>
-                  <button class="btn btn-secondary btn-sm" data-test-acc="${e.id}">${y(`send`)}Testar</button>
-                  <button class="btn-icon sm" data-del-acc="${e.id}" title="Excluir">${y(`trash`)}</button>
-                </div>
-              </div>
-            `})}
-          </div>
-        `:v`
-          <div class="empty" style="text-align:center;padding:40px 10px">
-            <span class="ic">${y(`layers`)}</span>
-            <h3>Nenhuma inbox conectada ainda</h3>
-            <p class="dim" style="font-size:13px;max-width:440px;margin:8px auto">
-              Adicione a sua caixa própria @web-starnet.tech ou conecte uma conta Google/Microsoft para iniciar os disparos.
-            </p>
-          </div>
-        `}
-      </div>
-    `)}function s(){e.addEventListener(`click`,async e=>{if(e.target.closest(`#btn-add-starnet`)){l(`starnet`);return}if(e.target.closest(`#btn-add-hostinger`)){l(`hostinger`);return}if(e.target.closest(`#btn-add-account`)||e.target.closest(`#btn-add-account-empty`)){l(`starnet`);return}if(e.target.closest(`#btn-ms-oauth`)||e.target.closest(`#btn-ms-oauth-empty`)){c();return}let t=e.target.closest(`[data-test-acc]`);if(t){let e=t.dataset.testAcc;t.disabled=!0,b(t,v`${y(`loader`)}Testando…`);try{I((await S(`/email/accounts/${e}/test`,{method:`POST`,body:{}})).message,`success`),await a(),o()}catch(e){I(e.message,`error`),await a(),o()}return}let n=e.target.closest(`[data-edit-limit]`);if(n){let e=n.dataset.editLimit,t=n.dataset.currentLimit||`35`,r=prompt(`Novo limite diário de envios para esta conta (recomendado 30 a 50 para novos domínios):`,t);if(r!==null){let t=parseInt(r,10);if(isNaN(t)||t<5||t>1e3){I(`Limite inválido. Digite um número entre 5 e 1000.`,`error`);return}try{await S(`/email/accounts/${e}`,{method:`PUT`,body:{daily_limit:t}}),I(`Limite atualizado para ${t} envios/dia.`,`success`),await a(),o()}catch(e){I(e.message,`error`)}}return}let r=e.target.closest(`[data-toggle-status]`);if(r){let e=r.dataset.toggleStatus,t=r.dataset.newStatus;try{await S(`/email/accounts/${e}`,{method:`PUT`,body:{status:t}}),I(t===`active`?`Conta ativada para envios!`:`Conta pausada. Não enviará mais e-mails.`,`info`),await a(),o()}catch(e){I(e.message,`error`)}return}let i=e.target.closest(`[data-del-acc]`);if(i){if(!confirm(`Remover esta conta de envio do Radar?`))return;let e=i.dataset.delAcc;try{await S(`/email/accounts/${e}`,{method:`DELETE`}),I(`Conta removida com sucesso.`,`info`),await a(),o()}catch(e){I(e.message,`error`)}}})}function c(){let e=document.createElement(`div`);b(e,v`
-      <div style="font-size:13.5px;color:var(--ez-tx);line-height:1.6">
-        <p style="margin-bottom:12px">
-          Conecte sua conta pessoal <b>@outlook.com</b> ou <b>@hotmail.com</b> diretamente pelos servidores oficiais da Microsoft com autorização OAuth 2.0.
-        </p>
-        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:8px;padding:12px;margin-bottom:14px;color:#6ee7b7">
-          ✓ <b>100% Grátis:</b> Não exige Azure nem cartão.<br>
-          ✓ <b>Sem bloqueio de SMTP:</b> Usa a Graph API oficial da Microsoft.<br>
-          ✓ <b>Zero configuração:</b> Basta fazer login e clicar em "Sim".
-        </div>
-      </div>
-    `),z({title:`Conectar Microsoft (Outlook / Hotmail)`,icon:`wallet`,body:e,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Iniciar Login Microsoft`,cls:`btn-primary`,icon:`external`,onClick:async()=>{try{let e=await S(`/email/oauth/microsoft/start`);return e.auth_url?(window.open(e.auth_url,`_blank`,`noopener`),!0):(I(`URL de autenticação não recebida.`,`error`),!1)}catch(e){return I(e.message,`error`),!1}}}]})}function l(e=`starnet`){let t=document.createElement(`div`),n=e===`starnet`,r=e===`hostinger`;b(t,v`
-      <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
-        <div class="field full">
-          <span>Provedor de E-mail</span>
-          <select class="input" id="acc-provider" style="width:100%">
-            <option value="starnet" ${n?`selected`:``}>Infra Própria (5 Domínios - SSL 465)</option>
-            <option value="hostinger" ${r?`selected`:``}>Hostinger E-mail (smtp.hostinger.com)</option>
-            <option value="gmail" ${!n&&!r?`selected`:``}>Google / Gmail (smtp.gmail.com)</option>
-            <option value="outlook">Microsoft / Outlook / Hotmail (SMTP Clássico)</option>
-            <option value="custom">Outro SMTP Personalizado</option>
-          </select>
-        </div>
-
-        <div class="field full">
-          <span>Seu Nome de Remetente</span>
-          <input class="input" id="acc-name" placeholder="ex: Comercial | StarNet" style="width:100%">
-        </div>
-
-        <div class="field full">
-          <span>Endereço de E-mail</span>
-          <input class="input" id="acc-email" type="email" placeholder="${n?`contato@web-starnet.tech`:r?`comercial@star-net.pro`:`seuemail@gmail.com`}" style="width:100%">
-        </div>
-
-        <div class="field full">
-          <span id="acc-pwd-label">Senha do E-mail</span>
-          <input class="input" id="acc-password" type="password" placeholder="Sua senha da caixa de e-mail" style="width:100%">
-          <small class="dim" id="acc-pwd-help" style="display:block;margin-top:4px">
-            ${n?`Digite a senha da caixa criada no seu servidor próprio.`:r?`Digite a senha da caixa de e-mail criada na Hostinger.`:`Acesse sua Conta Google › Segurança › Senhas de app.`}
-          </small>
-        </div>
-
-        <div class="field full">
-          <span>Limite Diário de Envios Seguros</span>
-          <input class="input" id="acc-limit" type="number" value="${n?`35`:r?`150`:`50`}" min="5" max="500" style="width:100%">
-          <small class="dim" style="display:block;margin-top:2px">Recomendamos 30 a 40 disparos/dia por caixa para aquecimento seguro dos domínios próprios.</small>
-        </div>
-
-        <div id="outlook-smtp-tip" style="display:none;background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.3);border-radius:8px;padding:10px;font-size:12.5px;color:#fde047;line-height:1.5">
-          ⚠️ <b>Atenção:</b> A Microsoft desativou senhas normais para o Outlook/Hotmail (erro 535). Use o botão <b>Conectar Microsoft</b> via OAuth!
-        </div>
-
-        <div id="custom-smtp-fields" style="display:none;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:10px">
-          <div class="field full">
-            <span>Servidor SMTP</span>
-            <input class="input" id="acc-host" placeholder="mail.seusite.com" style="width:100%">
-          </div>
-          <div class="field full">
-            <span>Porta SMTP</span>
-            <input class="input" id="acc-port" type="number" value="587" style="width:100%">
-          </div>
-        </div>
-      </div>
-    `);let i=t.querySelector(`#acc-provider`),s=t.querySelector(`#custom-smtp-fields`),c=t.querySelector(`#outlook-smtp-tip`),l=t.querySelector(`#acc-pwd-help`),u=t.querySelector(`#acc-email`);i.addEventListener(`change`,()=>{let e=i.value;s.style.display=e===`custom`?`flex`:`none`,c&&(c.style.display=e===`outlook`?`block`:`none`),e===`starnet`?(l.innerHTML=`Digite a senha da caixa criada no servidor web-starnet.tech.`,u.placeholder=`contato@web-starnet.tech`):e===`hostinger`?(l.innerHTML=`Digite a senha da caixa de e-mail criada na Hostinger.`,u.placeholder=`comercial@star-net.pro`):e===`gmail`?(l.innerHTML=`Acesse sua Conta Google › Segurança › Verificação em duas etapas › <b>Senhas de app</b>.`,u.placeholder=`seuemail@gmail.com`):e===`outlook`?(l.innerHTML=`Digite a senha da sua conta Microsoft.`,u.placeholder=`seuemail@outlook.com`):(l.innerHTML=`Digite a senha do seu servidor SMTP.`,u.placeholder=`contato@seusite.com`)}),z({title:n?`Adicionar Caixa Própria (@web-starnet.tech)`:r?`Adicionar Caixa Hostinger`:`Adicionar Conta de E-mail / SMTP`,icon:`wallet`,body:t,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Testar e Salvar`,cls:`btn-primary`,icon:`check`,onClick:async()=>{let e=i.value,n=t.querySelector(`#acc-name`).value.trim(),r=u.value.trim(),s=t.querySelector(`#acc-password`).value.trim(),c=parseInt(t.querySelector(`#acc-limit`).value||`50`,10),l=t.querySelector(`#acc-host`).value.trim(),d=parseInt(t.querySelector(`#acc-port`).value||`587`,10);if(!r||!r.includes(`@`))return I(`Digite um e-mail válido.`,`error`),!1;if(!s)return I(`Digite a senha da conta.`,`error`),!1;try{return I(`Validando e salvando conta…`,`info`),await S(`/email/accounts`,{method:`POST`,body:{provider:e,email:r,password:s,name:n,daily_limit:c,smtp_host:l,smtp_port:d}}),I(`Conta configurada com sucesso!`,`success`),await a(),o(),!0}catch(e){return I(e.message,`error`),!1}}}]})}s(),o()}var Mt=/* @__PURE__ */ t({render:()=>Nt});async function Nt(e){let t=[],n=null,r=async()=>{try{t=await S(`/email/templates`),!n&&t.length&&(n=t[0].id)}catch(e){I(e.message,`error`)}};await r();let i=t.find(e=>e.id===n)||t[0]||{id:0,title:`Novo Modelo`,subject:``,body_html:``,body_text:``};function a(){b(e,v`
-      <div class="page-head">
-        <div>
-          <h1>${y(`edit`)}Modelos de e-mail</h1>
-          <p class="sub">Mensagens personalizadas com variações automáticas para que cada e-mail saia único e caia direto na caixa de entrada principal.</p>
-        </div>
-        <div class="head-actions">
-          <button class="btn btn-secondary" id="btn-new-tpl">${y(`plus`)}Novo Modelo</button>
-          <button class="btn btn-primary" id="btn-save-tpl">${y(`check`)}Salvar Alterações</button>
-        </div>
-      </div>
-
-      <!-- Banner Explicativo Descomplicado -->
-      <div class="card" style="margin-bottom:16px;background:rgba(215,156,69,0.06);border:1px solid rgba(215,156,69,0.25);padding:16px 20px">
-        <div style="display:flex;align-items:flex-start;gap:12px">
-          <span style="font-size:24px;line-height:1">💡</span>
-          <div>
-            <b style="color:var(--brand);font-size:14.5px">Como funciona o Spintax de forma simples:</b>
-            <p style="margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ez-tx)">
-              Se você enviar 100 e-mails com as mesmas palavras, o Gmail e o Outlook bloqueiam por suspeita de robô/spam.<br>
-              Com o <b>Spintax</b>, você coloca alternativas entre chaves com barra: <code>{Olá|Oi|Tudo bem}</code>. A cada e-mail disparado, o sistema sorteia uma das palavras. Assim, <b>nenhum e-mail sai igual ao outro</b> e todos parecem 100% digitados à mão!
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start">
-        <!-- Coluna da Esquerda: Editor -->
-        <div>
-          <div class="card">
-            <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
-              <div class="field full">
-                <span>Escolha o Modelo de Abordagem</span>
-                <select class="input" id="sel-template" style="width:100%;font-weight:600">
-                  ${t.map(e=>v`<option value="${e.id}" ${e.id===i.id?`selected`:``}>${e.title}</option>`)}
-                </select>
-              </div>
-
-              <div class="field full">
-                <span>Título Interno (apenas para você identificar)</span>
-                <input class="input" id="tpl-title" value="${i.title}" style="width:100%">
-              </div>
-
-              <div class="field full">
-                <span>Assunto do E-mail</span>
-                <input class="input" id="tpl-subject" value="${i.subject}" style="width:100%;font-weight:600">
-                <small class="dim" style="display:block;margin-top:3px">ex: <code>Uma dúvida sobre a sua empresa, [nome]</code></small>
-              </div>
-
-              <!-- Pílulas de Variáveis Rápidas -->
-              <div>
-                <span class="dim" style="font-size:12.5px;display:block;margin-bottom:6px">Clique para inserir dados automáticos do cliente:</span>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <button class="chip" type="button" data-var="[Tratamento]" style="border-color:rgba(255,138,92,0.35);color:#fda4af">🩺 [Tratamento] (Dr./Dra.)</button>
-                  <button class="chip" type="button" data-var="[Nome]">👤 [Nome]</button>
-                  <button class="chip" type="button" data-var="[Nome da Empresa]">🏢 [Nome da Empresa]</button>
-                  <button class="chip" type="button" data-var="@{username}">📸 @{username}</button>
-                  <button class="chip" type="button" data-var="[cidade]">📍 [cidade]</button>
-                  <button class="chip" type="button" data-var="[categoria]">🩺 [categoria]</button>
-                </div>
-              </div>
-
-              <div class="field full">
-                <span>Corpo da Mensagem (Texto simples — parágrafos são formatados automaticamente)</span>
-                <textarea class="input" id="tpl-body" rows="12" style="width:100%;font-family:inherit;font-size:13.5px;line-height:1.6">${i.body_html}</textarea>
-              </div>
-
-              <div style="display:flex;gap:8px">
-                <button class="btn btn-secondary" id="btn-test-preview">${y(`sparkles`)}Sortear Novas Variações</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Coluna da Direita: Prévia Real & Variações -->
-        <div>
-          <div class="card" id="box-preview-results">
-            <div class="card-head" style="display:flex;justify-content:space-between;align-items:center">
-              <h3>${y(`sparkles`)}Como os Clientes Vão Receber</h3>
-              <span class="badge good"><i class="dot"></i>3 Variações Geradas</span>
-            </div>
-            <p class="dim" style="font-size:12px;margin:2px 0 12px">
-              Veja abaixo como o mesmo modelo vira 3 e-mails com frases e palavras completamente diferentes:
-            </p>
-            <div id="preview-list" style="display:flex;flex-direction:column;gap:14px"></div>
-          </div>
-        </div>
-      </div>
-    `),s(),o()}async function o(){let t=e.querySelector(`#tpl-subject`)?.value||i.subject,n=e.querySelector(`#tpl-body`)?.value||i.body_html;if(t&&n)try{let e=await S(`/email/templates/preview`,{method:`POST`,body:{subject:t,body_html:n}});c(e.variations,e.sample)}catch{}}function s(){let s=e.querySelector(`#sel-template`);s&&s.addEventListener(`change`,e=>{n=parseInt(e.target.value,10),a()});let c=e.querySelector(`#tpl-body`);e.querySelectorAll(`[data-var]`).forEach(e=>{e.addEventListener(`click`,()=>{if(!c)return;let t=e.dataset.var,n=c.selectionStart,r=c.selectionEnd,i=c.value;c.value=i.slice(0,n)+t+i.slice(r),c.focus(),c.selectionStart=c.selectionEnd=n+t.length,o()})});let l=e.querySelector(`#btn-test-preview`);l&&l.addEventListener(`click`,o);let u=e.querySelector(`#btn-save-tpl`);u&&u.addEventListener(`click`,async()=>{let t=e.querySelector(`#tpl-title`).value.trim(),o=e.querySelector(`#tpl-subject`).value.trim(),s=e.querySelector(`#tpl-body`).value.trim();if(!t||!o||!s)return I(`Preencha título, assunto e corpo.`,`error`);try{I(`Salvando modelo…`,`info`),i.id?(await S(`/email/templates/${i.id}`,{method:`PUT`,body:{title:t,subject:o,body_html:s,body_text:s}}),I(`Modelo atualizado com sucesso!`,`success`)):(n=(await S(`/email/templates`,{method:`POST`,body:{title:t,subject:o,body_html:s,body_text:s}})).id,I(`Novo modelo criado!`,`success`)),await r(),a()}catch(e){I(e.message,`error`)}});let d=e.querySelector(`#btn-new-tpl`);d&&d.addEventListener(`click`,()=>{let e=`Oi, [Tratamento] [Nome], tudo bem?
-
-Uma dúvida rápida sobre o consultório: hoje você tem alguém cuidando da captação de pacientes particulares?
-
-Vi que vocês têm excelentes avaliações no Google mas estão sem uma página profissional no ar. Se for você quem cuida ou se ninguém estiver olhando pra isso, tem 10 min essa semana pra gente conversar?
-
-João Pedro`;t.unshift({id:0,title:`Novo Modelo - Consultórios (Dra./Dr.)`,subject:`Dúvida rápida sobre o consultório, [Nome]`,body_html:e,body_text:e}),n=0,a()})}function c(t,n){let r=e.querySelector(`#preview-list`);r&&b(r,v`
-      ${t.map((e,t)=>v`
-        <div style="border:1px solid var(--border);border-radius:10px;background:var(--card-bg);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
-          <div style="background:rgba(255,255,255,0.03);padding:8px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11.5px">
-            <span style="font-weight:700;color:var(--brand)">EXEMPLO ENVIADO #${t+1}</span>
-            <span class="dim">Para: ${n.email}</span>
-          </div>
-          <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px">
-            <b style="color:var(--ez-tx)">Assunto:</b> <span style="color:var(--ez-tx-strong)">${e.subject}</span>
-          </div>
-          <div style="padding:14px;font-size:13px;line-height:1.6;color:var(--ez-tx)">
-            ${h(e.body_html)}
-          </div>
-        </div>
-      `)}
-    `)}a()}var Pt=/* @__PURE__ */ t({render:()=>Ft});async function Ft(e){let t=[],n=[],r=[],i=[],a={},o=null,s=!0,c=async()=>{try{let[e,o,s,c,l]=await Promise.all([S(`/email/campaigns`),S(`/email/templates`),S(`/email/campaigns/status`),S(`/email/logs`),S(`/email/lists`)]);t=e||[],n=o||[],a=s||{},i=c||[],r=l||[]}catch(e){I(e.message,`error`)}};await c();function l(){if(!s)return;let n=a.status===`running`,r=a.status===`paused`;b(e,v`
-      <div class="page-head">
-        <div>
-          <h1>${y(`send`)}Enviar e-mails</h1>
-          <p class="sub">Envie e-mails em segundo plano com pausas humanas e proteção anti-repetição de empresas.</p>
-        </div>
-        <div class="head-actions">
-          <button class="btn btn-primary" id="btn-new-camp">${y(`plus`)}Criar Nova Campanha</button>
-        </div>
-      </div>
-
-      <!-- Caixa de Controle em Tempo Real -->
-      <div class="card" style="margin-bottom:20px;border:1px solid ${n?`#10b981`:r?`#f59e0b`:`var(--border)`}">
-        <div class="card-head">
-          <h3>${y(`target`)}Status do Disparo Atual</h3>
-          <span class="badge ${n?`good`:r?`warning`:``}">
-            <i class="dot"></i>${n?`Disparando agora`:r?`Pausado`:`Parado`}
-          </span>
-        </div>
-
-        <div style="padding:6px 0">
-          <div style="font-size:14px;color:var(--ez-tx);margin-bottom:6px">
-            <b>Andamento:</b> ${a.message||`Pronto para iniciar.`}
-          </div>
-
-          <div style="background:var(--border);height:10px;border-radius:5px;overflow:hidden;margin:12px 0">
-            <div style="background:var(--brand);height:100%;transition:width .3s;width:${a.total?Math.min(100,Math.round(((a.sent||0)+(a.failed||0))/a.total*100)):0}%"></div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;font-size:13px;color:var(--ez-tx2);margin-bottom:14px">
-            <div>Enviados com sucesso: <b style="color:#6ee7b7">${a.sent||0}</b> / <b>${a.total||0}</b></div>
-            <div>Falhas de envio: <b style="color:#ffa88a">${a.failed||0}</b></div>
-            <div>Lead em processo: <b>${a.current_lead||`-`}</b></div>
-            <div>Conta remetente: <b>${a.current_account||`-`}</b></div>
-          </div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${n?v`
-              <button class="btn btn-secondary" id="btn-pause-camp">${y(`pause`)}Pausar Disparo</button>
-              <button class="btn btn-ghost" id="btn-stop-camp">${y(`stop`)}Parar</button>
-            `:``}
-            ${r?v`
-              <button class="btn btn-primary" id="btn-resume-camp">${y(`send`)}Retomar Disparo</button>
-              <button class="btn btn-ghost" id="btn-stop-camp">${y(`stop`)}Parar</button>
-            `:``}
-          </div>
-        </div>
-      </div>
-
-      <!-- Lista de Campanhas Criadas -->
-      <div class="card" style="margin-bottom:20px">
-        <div class="card-head">
-          <h3>${y(`layers`)}Campanhas Criadas (${t.length})</h3>
-        </div>
-
-        ${t.length?v`
-          <div class="list" style="display:flex;flex-direction:column;gap:10px">
-            ${t.map(e=>v`
-              <div class="li" style="display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card-bg)">
-                <div style="flex:1;min-width:0">
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                    <b style="font-size:14.5px;color:var(--ez-tx)">${e.name}</b>
-                    <span class="badge">📂 ${e.target_list||`Todas as Listas`}</span>
-                    <span class="badge ${e.status===`running`?`good`:e.status===`paused`?`warning`:(e.status,``)}">
-                      <i class="dot" style="${e.status===`running`?`background:#10b981`:e.status===`paused`?`background:#f59e0b`:`display:none`}"></i>
-                      ${e.status===`running`?`Em andamento`:e.status===`paused`?`Pausada`:e.status===`completed`?`Concluída`:e.status===`stopped`?`Parada`:`Aguardando`}
-                    </span>
-                  </div>
-                  <div class="dim" style="font-size:12.5px;margin-top:4px">
-                    Modelo: <b>${e.template_title||`Padrão`}</b> ·
-                    Intervalo: <b>${e.delay_min_seconds}s a ${e.delay_max_seconds}s</b> ·
-                    Enviados: <b>${e.sent_count}</b> / <b>${e.total_leads||`Fila`}</b>
-                    ${e.filter_category?v`· Filtro: <i>${e.filter_category}</i>`:``}
-                  </div>
-                </div>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                  ${e.status===`running`?v`
-                    <button class="btn btn-secondary btn-sm" data-pause-camp="${e.id}">${y(`pause`)}Pausar</button>
-                    <button class="btn btn-ghost btn-sm" data-stop-camp="${e.id}">${y(`stop`)}Parar</button>
-                  `:e.status===`paused`?v`
-                    <button class="btn btn-primary btn-sm" data-resume-camp="${e.id}">${y(`send`)}Retomar</button>
-                    <button class="btn btn-ghost btn-sm" data-stop-camp="${e.id}">${y(`stop`)}Parar</button>
-                  `:v`
-                    <button class="btn btn-primary btn-sm" data-start-camp="${e.id}">${y(`send`)}Iniciar</button>
-                    <button class="btn btn-ghost btn-sm" data-delete-camp="${e.id}" title="Excluir">${y(`trash`)}</button>
-                  `}
-                </div>
-              </div>
-            `)}
-          </div>
-        `:v`
-          <div class="empty" style="text-align:center;padding:30px 10px">
-            <span class="ic">${y(`layers`)}</span>
-            <h3>Nenhuma campanha criada</h3>
-            <p class="dim" style="font-size:13px;max-width:440px;margin:8px auto">
-              Crie uma campanha escolhendo um modelo de e-mail e filtros para começar o envio automático.
-            </p>
-          </div>
-        `}
-      </div>
-
-      <!-- Histórico de Envios Recentes -->
-      <div class="card">
-        <div class="card-head">
-          <h3>${y(`clock`)}Últimos E-mails Processados (${i.length})</h3>
-        </div>
-
-        ${i.length?v`
-          <div class="table-wrap" style="overflow-x:auto">
-            <table class="table" style="width:100%;font-size:13px;text-align:left;border-collapse:collapse">
-              <thead>
-                <tr style="border-bottom:1px solid var(--border);color:var(--ez-tx3)">
-                  <th style="padding:8px">Hora</th>
-                  <th style="padding:8px">Destinatário</th>
-                  <th style="padding:8px">Remetente</th>
-                  <th style="padding:8px">Assunto</th>
-                  <th style="padding:8px">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${i.map(e=>v`
-                  <tr style="border-bottom:1px solid rgba(255,255,255,0.03)">
-                    <td style="padding:8px" class="dim">${e.sent_at.slice(11,19)}</td>
-                    <td style="padding:8px"><b>${e.lead_email}</b></td>
-                    <td style="padding:8px" class="dim">${e.account_email}</td>
-                    <td style="padding:8px">${e.subject}</td>
-                    <td style="padding:8px">
-                      <span class="badge ${e.status===`sent`?`good`:`warning`}">${e.status===`sent`?`Enviado`:`Falha`}</span>
-                      ${e.error_message?v`<small class="dim" style="display:block;color:#ffa88a">${e.error_message}</small>`:``}
-                    </td>
-                  </tr>
-                `)}
-              </tbody>
-            </table>
-          </div>
-        `:v`
-          <div class="dim" style="text-align:center;padding:20px;font-size:13px">Nenhum envio registrado ainda.</div>
-        `}
-      </div>
-    `)}function u(){e.addEventListener(`click`,async e=>{if(e.target.closest(`#btn-new-camp`)){d();return}let t=e.target.closest(`[data-start-camp]`);if(t){let e=t.dataset.startCamp;t.disabled=!0;try{I((await S(`/email/campaigns/${e}/start`,{method:`POST`,body:{}})).message,`success`),await c(),l()}catch(e){I(e.message,`error`)}finally{t.disabled=!1}return}let n=e.target.closest(`#btn-pause-camp`)||e.target.closest(`[data-pause-camp]`);if(n){let e=n.dataset&&n.dataset.pauseCamp?n.dataset.pauseCamp:null;n.disabled=!0;try{await S(e?`/email/campaigns/${e}/pause`:`/email/campaigns/pause`,{method:`POST`,body:{}}),I(`Campanha pausada.`,`info`),await c(),l()}catch(e){I(e.message,`error`)}finally{n.disabled=!1}return}let r=e.target.closest(`#btn-resume-camp`)||e.target.closest(`[data-resume-camp]`);if(r){let e=r.dataset&&r.dataset.resumeCamp?r.dataset.resumeCamp:null;r.disabled=!0;try{await S(e?`/email/campaigns/${e}/resume`:`/email/campaigns/resume`,{method:`POST`,body:{}}),I(`Campanha retomada!`,`success`),await c(),l()}catch(e){I(e.message,`error`)}finally{r.disabled=!1}return}let i=e.target.closest(`#btn-stop-camp`)||e.target.closest(`[data-stop-camp]`);if(i){let e=i.dataset&&i.dataset.stopCamp?i.dataset.stopCamp:null;if(!confirm(`Deseja realmente parar o disparo desta campanha?`))return;i.disabled=!0;try{await S(e?`/email/campaigns/${e}/stop`:`/email/campaigns/stop`,{method:`POST`,body:{}}),I(`Campanha cancelada.`,`info`),await c(),l()}catch(e){I(e.message,`error`)}finally{i.disabled=!1}return}let a=e.target.closest(`[data-delete-camp]`);if(a){let e=a.dataset.deleteCamp;if(!confirm(`Deseja excluir esta campanha?`))return;a.disabled=!0;try{await S(`/email/campaigns/${e}`,{method:`DELETE`}),I(`Campanha excluída com sucesso.`,`info`),await c(),l()}catch(e){I(e.message,`error`)}finally{a.disabled=!1}}})}function d(){let e=document.createElement(`div`);b(e,v`
-      <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
-        <div class="field full">
-          <span>Nome da Campanha</span>
-          <input class="input" id="camp-name" placeholder="ex: Prospecção Restaurantes RS" style="width:100%">
-        </div>
-
-        <div class="field full">
-          <span>Lista de E-mail de Destino</span>
-          <select class="input" id="camp-list" style="width:100%">
-            <option value="">Todas as Listas</option>
-            ${r.map(e=>v`<option value="${e.name}">📂 ${e.name} (${e.novo||0} novos)</option>`)}
-          </select>
-        </div>
-
-        <div class="field full">
-          <span>Modelo de E-mail a Enviar</span>
-          <select class="input" id="camp-template" style="width:100%">
-            ${n.map(e=>v`<option value="${e.id}">${e.title}</option>`)}
-          </select>
-        </div>
-
-        <div class="field full">
-          <span>Filtro de Categoria (opcional)</span>
-          <input class="input" id="camp-category" placeholder="ex: Restaurante, Barbearia…" style="width:100%">
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="field">
-            <span>Mínimo de Seguidores</span>
-            <input class="input" id="camp-min-followers" type="number" value="0" style="width:100%">
-          </div>
-          <div class="field">
-            <span>Máximo de Seguidores</span>
-            <input class="input" id="camp-max-followers" type="number" value="0" placeholder="0 = sem limite" style="width:100%">
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="field">
-            <span>Intervalo Mínimo (segundos)</span>
-            <input class="input" id="camp-delay-min" type="number" value="35" min="5" style="width:100%">
-          </div>
-          <div class="field">
-            <span>Intervalo Máximo (segundos)</span>
-            <input class="input" id="camp-delay-max" type="number" value="75" min="10" style="width:100%">
-          </div>
-        </div>
-        <small class="dim" style="display:block">
-          🛡️ Empresas que já receberam e-mail em qualquer lista anterior serão bloqueadas automaticamente para evitar mensagens repetidas.
-        </small>
-      </div>
-    `),z({title:`Criar Nova Campanha de E-mail`,icon:`send`,body:e,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Criar Campanha`,cls:`btn-primary`,icon:`check`,onClick:async()=>{let t=e.querySelector(`#camp-name`).value.trim(),n=e.querySelector(`#camp-list`).value.trim(),r=parseInt(e.querySelector(`#camp-template`).value,10),i=e.querySelector(`#camp-category`).value.trim(),a=parseInt(e.querySelector(`#camp-min-followers`).value||`0`,10),o=parseInt(e.querySelector(`#camp-max-followers`).value||`0`,10),s=parseInt(e.querySelector(`#camp-delay-min`).value||`35`,10),u=parseInt(e.querySelector(`#camp-delay-max`).value||`75`,10);if(!t)return I(`Digite o nome da campanha.`,`error`),!1;try{return I(`Criando campanha…`,`info`),await S(`/email/campaigns`,{method:`POST`,body:{name:t,target_list:n,template_id:r,filter_category:i,filter_min_followers:a,filter_max_followers:o,delay_min_seconds:s,delay_max_seconds:u}}),I(`Campanha criada com sucesso!`,`success`),await c(),l(),!0}catch(e){return I(e.message,`error`),!1}}}]})}return u(),l(),o=setInterval(async()=>{if(s)try{let e=await S(`/email/campaigns/status`);if(e.status!==a.status||e.sent!==a.sent||e.failed!==a.failed||e.campaign_id!==a.campaign_id){a=e;let[n,r]=await Promise.all([S(`/email/campaigns`),S(`/email/logs`)]);t=n||[],i=r||[],l()}}catch{}},2500),{unmount(){s=!1,o&&clearInterval(o)}}}var It=/* @__PURE__ */ t({render:()=>Lt});async function Lt(e){let t=[],n=[],r=`all`,i=`all`,a=!1,o=async()=>{a=!0,s();try{if(!n.length)try{n=await S(`/email/inbox/accounts`)}catch{}t=await S(`/email/inbox${r&&r!==`all`?`?account=${encodeURIComponent(r)}`:``}`)}catch(e){I(e.message,`error`)}finally{a=!1,s()}};function s(){let o=t.filter(e=>e.unread).length,s=t.filter(e=>e.lead).length,c=t;i===`unread`&&(c=t.filter(e=>e.unread)),i===`leads`&&(c=t.filter(e=>e.lead)),b(e,v`
-      <div class="page-head">
-        <div>
-          <h1>${y(`chat`)}Respostas</h1>
-          <p class="sub">Todas as suas contas de e-mail reunidas em um só lugar. Visualize respostas, DMARC e retornos sem trocar de tela.</p>
-        </div>
-        <div class="head-actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          ${n.length?v`
-            <div style="display:flex;align-items:center;gap:6px">
-              <span class="dim" style="font-size:12.5px;font-weight:600">Visualizar:</span>
-              <select id="sel-inbox-account" class="input" style="padding:6px 12px;font-size:13px;border-radius:8px;font-weight:600">
-                <option value="all" ${r===`all`||!r?`selected`:``}>
-                  📥 Todas as Caixas (${n.length} contas unificadas)
-                </option>
-                ${n.map(e=>v`
-                  <option value="${e.email}" ${e.email===r?`selected`:``}>
-                    ${e.email} (${e.provider===`gmail`?`Gmail`:e.provider})
-                  </option>
-                `)}
-              </select>
-            </div>
-          `:``}
-          <button class="btn btn-primary" id="btn-refresh" style="background:#1f9d6b;border-color:rgba(52,211,153,.4);display:inline-flex;align-items:center;gap:6px">
-            ${y(`refresh`)}Atualizar Caixa
-          </button>
-          <a href="https://webmail.web-starnet.tech" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:6px">
-            ${y(`external`)}Abrir Webmail Roundcube
-          </a>
-        </div>
-      </div>
-
-      <!-- Métricas rápidas -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px">
-        <div class="card" style="padding:16px;background:var(--card-bg);border:1px solid var(--border);border-radius:12px">
-          <div class="dim" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Total Recebidos</div>
-          <div style="font-size:26px;font-weight:700;margin-top:4px;color:var(--ez-tx)">${t.length}</div>
-        </div>
-        <div class="card" style="padding:16px;background:var(--card-bg);border:1px solid var(--border);border-radius:12px">
-          <div class="dim" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Não Lidas</div>
-          <div style="font-size:26px;font-weight:700;margin-top:4px;color:${o?`#10b981`:`var(--ez-tx)`}">
-            ${o}
-          </div>
-        </div>
-        <div class="card" style="padding:16px;background:var(--card-bg);border:1px solid var(--border);border-radius:12px">
-          <div class="dim" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Leads Identificados</div>
-          <div style="font-size:26px;font-weight:700;margin-top:4px;color:#5eead4">${s}</div>
-        </div>
-        <div class="card" style="padding:16px;background:var(--card-bg);border:1px solid var(--border);border-radius:12px">
-          <div class="dim" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Contas Monitoradas</div>
-          <div style="font-size:26px;font-weight:700;margin-top:4px;color:var(--brand)">${n.length}</div>
-        </div>
-      </div>
-
-      <!-- Filtros -->
-      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
-        <button class="btn btn-sm ${i===`all`?`btn-primary`:`btn-ghost`}" data-filter="all">
-          Todas (${t.length})
-        </button>
-        <button class="btn btn-sm ${i===`unread`?`btn-primary`:`btn-ghost`}" data-filter="unread">
-          Não Lidas (${o})
-        </button>
-        <button class="btn btn-sm ${i===`leads`?`btn-primary`:`btn-ghost`}" data-filter="leads">
-          Leads do Instagram (${s})
-        </button>
-      </div>
-
-      <!-- Lista de Mensagens -->
-      <div class="card">
-        ${a?v`
-          <div style="text-align:center;padding:50px 20px">
-            <span class="ic">${y(`loader`)}</span>
-            <p class="dim" style="margin-top:10px">Buscando mensagens em todas as contas ativas via IMAP…</p>
-          </div>
-        `:c.length?v`
-          <div class="list" style="display:flex;flex-direction:column;gap:10px">
-            ${c.map(e=>{let t=e.lead,n=t&&t.phone?t.phone.replace(/\\D/g,``):``,r=n?n.startsWith(`55`)?`https://wa.me/${n}`:`https://wa.me/55${n}`:``,i=(e.account||``).includes(`gmail.com`);return v`
-              <div class="li" style="display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid var(--border);border-radius:12px;background:${e.unread?`rgba(16,185,129,0.03)`:`var(--card-bg)`};cursor:pointer" data-msg-id="${e.id}">
-                <div style="display:flex;align-items:center;padding-top:2px">
-                  <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${e.unread?`#10b981`:`transparent`};border:1px solid ${e.unread?`#10b981`:`var(--border)`}"></span>
-                </div>
-
-                <div style="flex:1;min-width:0">
-                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                      <b style="font-size:15px;color:var(--ez-tx);${e.unread?`font-weight:700`:`font-weight:500`}">
-                        ${e.from_name||e.from_email}
-                      </b>
-                      <span class="dim" style="font-size:12.5px">&lt;${e.from_email}&gt;</span>
-
-                      <!-- Selo da Conta que recebeu a mensagem -->
-                      <span class="badge" style="font-size:11.5px;font-weight:600;background:${i?`rgba(239,68,68,0.12)`:`rgba(215,156,69,0.12)`};color:${i?`#f87171`:`var(--brand)`};border:1px solid ${i?`rgba(239,68,68,0.3)`:`rgba(215,156,69,0.3)`}">
-                        📥 ${e.account}
-                      </span>
-
-                      ${t?v`
-                        <span style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.35);color:#5eead4;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px">
-                          ${y(`user`)}Lead: ${t.full_name||t.username||`Identificado`}
-                        </span>
-                        ${t.username?v`
-                          <a href="https://instagram.com/${t.username}" target="_blank" rel="noopener noreferrer" style="color:#f0abfc;font-size:12px;text-decoration:none;font-weight:600" onclick="event.stopPropagation()">
-                            📸 @${t.username}
-                          </a>
-                        `:``}
-                      `:``}
-                    </div>
-
-                    <small class="dim" style="font-size:12px">${e.date?e.date.slice(0,22):``}</small>
-                  </div>
-
-                  <div style="margin-top:6px;font-size:14px;color:var(--ez-tx);${e.unread?`font-weight:600`:``}">
-                    ${e.subject||`(Sem assunto)`}
-                  </div>
-
-                  <div class="dim" style="font-size:13px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:850px">
-                    ${e.snippet||`(Mensagem sem prévia)`}
-                  </div>
-                </div>
-
-                <div style="display:flex;gap:8px;align-items:center" onclick="event.stopPropagation()">
-                  ${r?v`
-                    <a href="${r}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="color:#6ee7b7;border-color:rgba(34,197,94,0.3);display:inline-flex;align-items:center;gap:4px" title="Chamar no WhatsApp">
-                      ${y(`chat`)}WhatsApp
-                    </a>
-                  `:``}
-                  <button class="btn btn-secondary btn-sm" data-reply-btn="${e.id}">${y(`send`)}Responder</button>
-                </div>
-              </div>
-            `})}
-          </div>
-        `:v`
-          <div style="text-align:center;padding:50px 20px">
-            <span class="ic">${y(`inbox`)}</span>
-            <h3 style="margin-top:10px;font-size:16px;color:var(--ez-tx)">Nenhuma mensagem encontrada</h3>
-            <p class="dim" style="margin-top:4px;font-size:13px">
-              As respostas dos seus disparos cairão automaticamente nesta caixa centralizada.
-            </p>
-          </div>
-        `}
-      </div>
-    `)}function c(){e.addEventListener(`change`,e=>{e.target&&e.target.id===`sel-inbox-account`&&(r=e.target.value,o())}),e.addEventListener(`click`,async e=>{if(e.target.closest(`#btn-refresh`)){await o();return}let n=e.target.closest(`[data-filter]`);if(n){i=n.dataset.filter,s();return}let r=e.target.closest(`[data-reply-btn]`);if(r){let e=r.dataset.replyBtn,n=t.find(t=>t.id===e);n&&u(n);return}let a=e.target.closest(`[data-msg-id]`);if(a){let e=a.dataset.msgId,n=t.find(t=>t.id===e);n&&await l(n)}})}async function l(e){I(`Carregando mensagem…`,`info`);let t=null;try{t=await S(`/email/inbox/${encodeURIComponent(e.uid)}?account=${encodeURIComponent(e.account)}`)}catch(e){I(e.message,`error`);return}e.unread=!1,s();let n=document.createElement(`div`),r=t.lead,i=r&&r.phone?r.phone.replace(/\\D/g,``):``,a=i?i.startsWith(`55`)?`https://wa.me/${i}`:`https://wa.me/55${i}`:``;b(n,v`
-      <div style="display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow-y:auto">
-        <!-- Detalhes do Lead se encontrado -->
-        ${r?v`
-          <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-            <div>
-              <div style="font-weight:600;color:#5eead4;font-size:14px">
-                👤 Lead Reconhecido: ${r.full_name||r.username||`Cliente`}
-              </div>
-              <div style="font-size:12.5px;color:var(--ez-tx2);margin-top:2px">
-                Categoria: <b>${r.category||`Geral`}</b> · Cidade: <b>${r.city||`—`}</b>
-                ${r.username?v` · Instagram: <a href="https://instagram.com/${r.username}" target="_blank" rel="noopener noreferrer" style="color:#f0abfc;font-weight:600">@${r.username}</a>`:``}
-              </div>
-            </div>
-            ${a?v`
-              <a href="${a}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#1f9d6b;border-color:rgba(52,211,153,.4);color:#fff;display:inline-flex;align-items:center;gap:4px">
-                ${y(`chat`)}Abrir no WhatsApp
-              </a>
-            `:``}
-          </div>
-        `:``}
-
-        <!-- Cabeçalho do E-mail -->
-        <div style="border-bottom:1px solid var(--border);padding-bottom:12px">
-          <h3 style="margin:0 0 8px 0;font-size:17px;color:var(--ez-tx)">${t.subject||`(Sem assunto)`}</h3>
-          <div style="font-size:13px;color:var(--ez-tx2);display:flex;flex-direction:column;gap:4px">
-            <div><b>De:</b> ${t.from_name} &lt;${t.from_email}&gt;</div>
-            <div><b>Para:</b> ${t.to}</div>
-            <div style="display:flex;align-items:center;gap:6px">
-              <b>Caixa Postal:</b>
-              <span class="badge" style="font-size:11.5px;font-weight:600;color:var(--brand);border-color:rgba(215,156,69,0.4)">
-                📥 ${t.account}
-              </span>
-            </div>
-            <div><b>Data:</b> ${t.date}</div>
-          </div>
-        </div>
-
-        <!-- Conteúdo do E-mail -->
-        <div style="background:var(--card-bg);padding:14px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;line-height:1.6;color:var(--ez-tx);min-height:140px;overflow-x:auto">
-          ${t.body_html?h(t.body_html):v`<pre style="white-space:pre-wrap;font-family:inherit;margin:0">${t.body_text}</pre>`}
-        </div>
-      </div>
-    `),z({title:`Mensagem Recebida`,icon:`chat`,size:`lg`,body:n,actions:[{label:`Fechar`,cls:`btn-ghost`},{label:`Responder`,cls:`btn-primary`,icon:`send`,onClick:()=>(u(t),!0)}]})}function u(e){let t=document.createElement(`div`),i=e.subject&&e.subject.toLowerCase().startsWith(`re:`)?e.subject:`Re: ${e.subject||`Contato`}`,a=e.account||(r===`all`?n[0]?n[0].email:``:r);b(t,v`
-      <div class="form-grid" style="display:flex;flex-direction:column;gap:14px">
-        <div class="field full">
-          <span>Para</span>
-          <input class="input" id="reply-to" value="${e.from_email}" readonly style="width:100%;background:rgba(255,255,255,0.05)">
-        </div>
-
-        <div class="field full">
-          <span>Assunto</span>
-          <input class="input" id="reply-subject" value="${i}" style="width:100%">
-        </div>
-
-        <div class="field full">
-          <span>Enviar resposta usando a conta:</span>
-          <select class="input" id="reply-account" style="width:100%;font-weight:600">
-            ${n.map(e=>v`
-              <option value="${e.email}" ${e.email===a?`selected`:``}>
-                ${e.email} (${e.provider===`gmail`?`Gmail`:e.provider})
-              </option>
-            `)}
-          </select>
-        </div>
-
-        <div class="field full">
-          <span>Sua Resposta</span>
-          <textarea class="input" id="reply-body" rows="6" placeholder="Olá! Tudo bem? Segue a proposta..." style="width:100%;resize:vertical"></textarea>
-        </div>
-      </div>
-    `),z({title:`Responder para ${e.from_name||e.from_email}`,icon:`send`,body:t,actions:[{label:`Cancelar`,cls:`btn-ghost`},{label:`Enviar Resposta`,cls:`btn-primary`,icon:`send`,onClick:async()=>{let n=t.querySelector(`#reply-body`).value.trim(),r=t.querySelector(`#reply-subject`).value.trim(),i=t.querySelector(`#reply-account`).value.trim()||a;if(!n)return I(`Escreva sua resposta antes de enviar.`,`error`),!1;try{return I(`Enviando resposta…`,`info`),I((await S(`/email/inbox/${encodeURIComponent(e.uid)}/reply?account=${encodeURIComponent(i)}`,{method:`POST`,body:{to:e.from_email,subject:r,body:n,account:i}})).message,`success`),!0}catch(e){return I(e.message,`error`),!1}}}]})}c(),await o()}var Rt=/* @__PURE__ */ t({fmtSeg:()=>Kt,listFromFile:()=>Zt,render:()=>nn});const zt={fila:[`🟡`,`Na fila`],aprovado:[`✅`,`Aprovado`],negado:[`❌`,`Negado`]},Bt=[[`novo`,`Novo`],[`contatado`,`Contatado`],[`interessado`,`Interessado`],[`fechado`,`Fechado`],[`perdido`,`Perdido`]],Vt=[10,25,50,100];let Z=`todas`,Ht=``,Ut=``,Wt=``,Gt=25,Q=`todas`;const Kt=e=>(e=Number(e)||0,e>=1e6?`${(e/1e6).toFixed(1).replace(`.`,`,`).replace(/,0$/,``)} mi`:e>=1e3?`${Math.round(e/1e3)} mil`:String(e)),qt=e=>e==null?`—`:`${String(Math.round(e*100)/100).replace(`.`,`,`)}%`,Jt=e=>`https://www.instagram.com/${encodeURIComponent(e)}/`,Yt=e=>`https://ig.me/m/${encodeURIComponent(e)}`,Xt=e=>`US$ ${Number(e||0).toFixed(3).replace(`.`,`,`)}`;function Zt(e){let t=String(e||``).replace(/\.(csv|tsv|txt)$/i,``).normalize(`NFC`);return t=t.replace(/^.*?minera[cç][aã]o\s+influ\.?\s*-\s*/i,``),t=t.split(/\s*\[\s*snh\s*bot\s*\]/i)[0],t.replace(/_/g,`/`).replace(/\s+/g,` `).replace(/^[\s-]+|[\s-]+$/g,``).slice(0,60)||`SennaHub`}function Qt(e){let[t,n]=zt[e.verdict]||[``,e.verdict],r=e.verdict===`aprovado`?`good`:e.verdict===`negado`?`serious`:`warning`,i=e.manual?e.verdict===`fila`?` · aprovado à mão`:` (à mão)`:``;return v`<span class="badge ${r}" title="${e.reason||``}">${t} ${n}${i}</span>`}const $t=e=>e.verdict===`aprovado`||e.reason===`decidido à mão`?``:e.reason,en=e=>/^55\d{10,11}$/.test(e)?`(${e.slice(2,4)}) ${e.slice(4,-4)}-${e.slice(-4)}`:`+${e}`;function tn(e,t){let n=e.whats[0]||``,r=e.emails[0]||``,i=[`${Kt(e.followers)} seguidores`,e.engagement==null?``:`${qt(e.engagement)} de engajamento`,e.last_post_at?`último post ${F(e.last_post_at)}`:``,e.story?`story aberto`:``,e.found_via?`veio de @${e.found_via}`:``].filter(Boolean).join(` · `),a=[r,n?`WhatsApp ${en(n)}`:``].filter(Boolean).join(` · `);return v`<div class="li" data-u="${e.username}" style="align-items:flex-start">
-    ${re(e.pic)}
-    <div class="grow" style="min-width:0">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <a href="${Jt(e.username)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none"><b style="display:inline">@${e.username}</b></a>
-        ${e.verified?v`<span class="badge good" title="Selo azul">${y(`check`)}verificado</span>`:``}
-        ${e.full_name?v`<span class="muted" style="font-size:13px">${e.full_name}</span>`:``}
-        ${Qt(e)}
-        <span class="badge" style="font-size:11.5px">${e.list_name}</span>
-      </div>
-      ${e.checked_at||e.followers?v`<div class="dim" style="font-size:13px;margin:4px 0 2px">${i}</div>`:v`<div class="dim" style="font-size:13px;margin:4px 0 2px">Ainda não minerado.</div>`}
-      ${a?v`<div style="font-size:13px;margin:2px 0;overflow-wrap:anywhere">${a}</div>`:``}
-      ${$t(e)?v`<div class="dim" style="font-size:12.5px;margin-bottom:4px">${$t(e)}</div>`:``}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
-        ${n?v`<a class="btn btn-primary btn-sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${y(`send`)}WhatsApp${e.whats.length>1?` (+${e.whats.length-1})`:``}</a>`:``}
-        ${r?v`<button class="btn btn-secondary btn-sm" type="button" data-copy="${r}" title="Copiar ${r}">${y(`copy`)}E-mail</button>`:``}
-        ${e.link?v`<a class="btn btn-ghost btn-sm" href="${e.link}" target="_blank" rel="noopener noreferrer">${y(`link`)}Bio</a>`:``}
-        <a class="btn btn-ghost btn-sm" href="${Yt(e.username)}" target="_blank" rel="noopener noreferrer" title="Mandar mensagem no Direct">${y(`chat`)}Direct</a>
-        <select class="input" data-status aria-label="Status" style="width:auto;min-height:32px;padding:0 8px">${Bt.map(([t,n])=>v`<option value="${t}" ${e.status===t?`selected`:``}>${n}</option>`)}</select>
-        ${e.verdict===`aprovado`?``:v`<button class="btn-icon sm" type="button" data-set="aprovado" title="Aprovar à mão (a mineração não muda)" aria-label="Aprovar">${y(`check`)}</button>`}
-        ${e.verdict===`negado`?``:v`<button class="btn-icon sm" type="button" data-set="negado" title="Negar à mão" aria-label="Negar">${y(`x`)}</button>`}
-        ${e.verdict===`fila`?``:v`<button class="btn-icon sm" type="button" data-set="fila" title="Voltar para a fila (minera de novo)" aria-label="Voltar para a fila">${y(`refresh`)}</button>`}
-        <button class="btn-icon sm" type="button" data-notes-open title="Notas" aria-label="Notas">${y(`edit`)}</button>
-        ${H()?``:v`<button class="btn-icon sm" type="button" data-del title="Apagar da lista" aria-label="Apagar">${y(`trash`)}</button>`}
-      </div>
-      ${e.notes||t?v`<textarea class="input" data-notes rows="2" placeholder="Notas: com quem falou, valor, retorno…" style="margin-top:8px;width:100%">${e.notes}</textarea>`:``}
-    </div></div>`}async function nn(e,t={}){let n=t.query&&t.query.get(`lista`);n&&(Z=n,Q=n);let r={items:[],lists:[],counts:{},miner:{},apify_active:0,bands:[],active_days:30,price_usd:.0026},i=150,a=null,o=null,s=/* @__PURE__ */ new Set,c=()=>{let e=new URLSearchParams;Z!==`todas`&&e.set(`lista`,Z),Ht&&e.set(`verdict`,Ht),Ut&&e.set(`contato`,Ut),Wt.trim()&&e.set(`q`,Wt.trim());let t=e.toString();return t?`?${t}`:``},l=async()=>{try{r=await S(`/influencers${c()}`)}catch(e){I(e.message,`error`)}Z!==`todas`&&!r.lists.some(e=>e.name===Z)&&(Z=`todas`)},u=()=>{let e=r.miner||{},t=e.running;return v`${y(t?`loader`:`info`)}<span data-miner-msg>${e.message||`Pronto para minerar.`}</span>`};function d(){let t=r.counts||{},n=r.lists.find(e=>e.name===Z),a=n?{fila:n.fila,aprovado:n.aprovado,negado:n.negado,total:n.total}:t,o=r.miner||{},c=r.items||[],l=Q===`todas`?t.fila||0:(r.lists.find(e=>e.name===Q)||{}).fila||0,d=Math.min(Gt,l)*(r.price_usd||.0026);b(e,v`
-      <div class="page-head"><div><h1>${y(`star`)}Influenciadores</h1>
-        <p class="sub">O minerador da S3nna Hub dentro do Radar: lê o perfil público de cada @, mede o engajamento, acha WhatsApp e e-mail e aprova pelas faixas.</p></div>
-        <div class="head-actions">
-          <button class="btn btn-primary" type="button" data-import>${y(`upload`)}Importar planilhas (CSV)</button>
-          <input type="file" data-file accept=".csv,text/csv,.tsv,.txt" multiple hidden>
-          <button class="btn btn-secondary" type="button" data-add>${y(`plus`)}Colar @</button>
-          ${H()?``:v`<button class="btn btn-secondary" type="button" data-to-email title="Os aprovados que têm e-mail vão para Contatos do Instagram, para as campanhas de e-mail">${y(`send`)}Aprovados para e-mail</button>`}
-          <button class="btn btn-ghost" type="button" data-csv>${y(`download`)}Planilha</button>
-        </div></div>
-
-      <div class="stats small" style="margin-bottom:14px">
-        <div class="stat"><span class="label">🟡 Na fila</span><span class="value">${t.fila||0}</span></div>
-        <div class="stat"><span class="label">✅ Aprovados</span><span class="value">${t.aprovado||0}</span></div>
-        <div class="stat"><span class="label">${y(`send`)}Com WhatsApp</span><span class="value">${t.wpp||0}</span></div>
-        <div class="stat"><span class="label">${y(`inbox`)}Com e-mail</span><span class="value">${t.email||0}</span></div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px">
-        <div class="card-head"><h3>${y(`target`)}Minerar a fila</h3>
-          <span class="hint">perfil público pela Apify · cerca de US$ 0,0026 por perfil, dos créditos grátis</span></div>
-        <div class="status-line" data-miner-line>${u()}</div>
-        ${r.apify_active?``:v`<p style="margin:10px 0 0;font-size:13.5px">${y(`alert`)} Nenhuma conta da Apify ativa.
-          Ligue uma em <a href="#/radar/email-leads">Contatos do Instagram › Contas Apify</a> (é grátis) para minerar.</p>`}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
-          <label class="muted" style="font-size:13px">Lista
-            <select class="input" data-mine-list style="width:auto;min-height:34px;margin-left:6px">
-              <option value="todas" ${Q===`todas`?`selected`:``}>Todas (${t.fila||0} na fila)</option>
-              ${r.lists.map(e=>v`<option value="${e.name}" ${Q===e.name?`selected`:``}>${e.name} (${e.fila} na fila)</option>`)}
-            </select></label>
-          <span class="muted" style="font-size:13px">Quantos agora:</span>
-          ${Vt.map(e=>v`<button class="chip ${Gt===e?`active`:``}" type="button" data-batch="${e}">${e}</button>`)}
-          ${o.running?v`<button class="btn btn-danger" type="button" data-stop>${y(`stop`)}Parar</button>`:v`<button class="btn btn-primary" type="button" data-mine ${l&&r.apify_active?``:`disabled`}>${y(`play`)}${l?`Minerar ${Math.min(Gt,l)} perfis`:`Nada na fila`}</button>`}
-          ${!o.running&&l?v`<span class="dim" style="font-size:12.5px">≈ ${Xt(d)} de crédito</span>`:``}
-        </div>
-        <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-size:13px">Como ele decide (as regras do minerador)</summary>
-          <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.6">
-            ${r.bands.map(e=>v`<li>${Kt(e.de)} a ${Kt(e.ate)} seguidores: engajamento acima de ${qt(e.eng)}${e.contato?` e com WhatsApp ou e-mail`:``}</li>`)}
-            <li>Ativo = story aberto ou post nos últimos ${r.active_days} dias. Engajamento = média de curtidas + comentários dos posts recentes ÷ seguidores.</li>
-            <li>Aprovado: as "contas semelhantes" que o Instagram mostra no perfil público entram na fila (até 15 por perfil, sem repetir).</li>
-            <li>Aprovado ou negado à mão fica assim; 🟢 na planilha = aprovado à mão.</li>
-            <li class="dim">Ficou de fora do minerador original: login no Instagram pelo AdsPower e o "aquecimento" da sessão, os sites de métricas logados e o bot do Telegram. Tudo aqui sai do perfil público.</li>
-          </ul></details>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-          <span class="muted" style="font-size:13px">Lista:</span>
-          <button class="chip ${Z===`todas`?`active`:``}" type="button" data-lista="todas">Todas (${t.total||0})</button>
-          ${r.lists.map(e=>v`<button class="chip ${Z===e.name?`active`:``}" type="button" data-lista="${e.name}">${e.name} (${e.total})</button>`)}
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-          <span class="muted" style="font-size:13px">Situação:</span>
-          <button class="chip ${Ht?``:`active`}" type="button" data-verdict="">Todos (${a.total||0})</button>
-          ${Object.entries(zt).map(([e,[t,n]])=>v`<button class="chip ${Ht===e?`active`:``}" type="button" data-verdict="${e}">${t} ${n} (${a[e]||0})</button>`)}
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-          <span class="muted" style="font-size:13px">Contato:</span>
-          ${[[``,`Todos`],[`wpp`,`WhatsApp`],[`email`,`E-mail`],[`direct`,`Só Direct`]].map(([e,t])=>v`<button class="chip ${Ut===e?`active`:``}" type="button" data-contato="${e}">${t}</button>`)}
-          <input class="input" data-search aria-label="Procurar influenciador" placeholder="Procurar @, nome, bio…" value="${Wt}" style="margin-left:auto;max-width:240px">
-        </div>
-        ${c.length?v`<div class="list">${c.slice(0,i).map(e=>tn(e,s.has(e.username)))}</div>
-            ${c.length>i?v`<div style="text-align:center;margin-top:12px"><button class="btn btn-secondary" type="button" data-more>Mostrar mais (${c.length-i})</button></div>`:``}`:t.total?v`<p class="muted">Nada com esse filtro.</p>`:v`<div class="empty"><span class="ic">${y(`star`)}</span><h3>Nenhum influenciador ainda</h3>
-                <p>Importe as planilhas do minerador (no Google Planilhas: Arquivo › Fazer download › CSV, uma por aba) ou cole os @.</p>
-                <button class="btn btn-primary" type="button" data-import>${y(`upload`)}Importar planilhas (CSV)</button></div>`}
-      </div>`)}let f=()=>{a||=setInterval(async()=>{try{let t=await S(`/influencers/mine`),n=r.miner&&r.miner.running;r.miner=t;let i=e.querySelector(`[data-miner-msg]`);if(t.running&&i){i.textContent=t.message;return}t.running||(clearInterval(a),a=null,await l(),d(),n&&I(t.message,t.status===`error`?`error`:`success`))}catch{}},2e3)};async function p(e){let t=[...e].filter(e=>e.size>0);if(!t.length)return;let n=document.createElement(`div`);b(n,v`<p class="dim" style="margin-top:0">Cada arquivo vira uma lista. Quem já está em outra lista não é repetido.</p>
+    <div class="envio-p" data-previa aria-live="polite"></div></div>
+    <div class="acao-linha"><button class="btn btn-primary" type="submit" data-vai>${y(`send`)}<span>Começar</span></button>${c?v`<button class="btn btn-ghost" type="button" data-guarda>Deixar pronto</button>`:``}<p class="hint" data-prazo></p></div></form>`);let C=e.querySelector(`[data-envio]`),w=C.querySelector(`[data-modelos]`),T=C.body;function E(){b(w,v`${d.map(e=>v`<option value="${e.id}" ${String(e.id)===f?`selected`:``}>${e.title}</option>`)}<option value="" ${f?``:`selected`}>Escrever do zero</option><optgroup label="Modelos"><option value="+salvar">Salvar como modelo…</option>${f?v`<option value="+apagar">Apagar este modelo…</option>`:``}</optgroup>`)}function D(){C.querySelectorAll(`[data-quem]`).forEach(e=>{let t=e.dataset.quem===p.quem;e.classList.toggle(`active`,t),e.setAttribute(`aria-pressed`,t)});let e=C.querySelector(`[data-conta]`),r=C.querySelector(`[data-vai]`),i=C.querySelector(`[data-prazo]`),o=C.querySelector(`[data-previa]`);e.className=h?`erro`:``,e.textContent=h||(m?m.variacoes>1?`${m.variacoes>=1e9?`Mais de 1 bilhão de`:j(m.variacoes)} jeitos de dizer a mesma coisa.`:`Sem variação: escreva {Oi|Olá} para mudar de uma pessoa para outra.`:``);let s=m&&!h?m.total:0;r.disabled=!s;let l=C.querySelector(`[data-guarda]`);l&&(l.disabled=!s),r.querySelector(`span`).textContent=s?c?a()?`Enviar para ${j(s)}`:`Deixar pronto para ${j(s)}`:`Montar a fila de ${j(s)}`:`Começar`,l&&(l.hidden=!a());let u=s?Math.ceil(s/Math.max(1,Number(C.daily_limit.value)||n.limite)):0;i.textContent=s?`${c&&!a()?`Ligue o WhatsApp para começar. `:``}${u===1?`Termina no mesmo dia.`:`Uns ${j(u)} dias de envio.`}${m.sem_dado?` ${q(m.sem_dado,`pessoa fica`,`pessoas ficam`)} de fora: falta {${m.variavel}}.`:``}`:``,b(o,h?``:m?m.amostras.length?v`<div class="envio-ph"><h4>Como chega</h4><button class="btn btn-ghost btn-sm" type="button" data-outra>${y(`refresh`)}Outro sorteio</button></div>
+      ${m.amostras.map(e=>v`<figure class="balao"><figcaption>${e.nome} <span>${Te(t,e.endereco)}</span></figcaption><p>${e.texto}</p></figure>`)}`:v`<p class="hint">Ninguém desta lista combina com essa escolha.</p>`:``)}async function O(){let e=++g;if(!T.value.trim())m=null,h=``,D();else{try{let n=await S(`/crm/${t}/previa`,{method:`POST`,body:{lista:p.lista,body:T.value,quem:p.quem,fixos:p.fixos}});if(e!==g||!x)return;m=n,h=``}catch(t){if(e!==g||!x)return;h=t.message}D()}}let k=()=>{clearTimeout(_),_=setTimeout(O,450)};function A(e,t,n){T.focus(),T.setSelectionRange(t,n),document.execCommand(`insertText`,!1,e)||T.setRangeText(e,t,n,`end`),k()}async function M(){let e=w.value;if(e===`+salvar`){E();let e=[{key:`title`,label:`Nome do modelo`,type:`text`,full:!0}],r=d.find(e=>String(e.id)===f);I({title:`Salvar como modelo`,icon:`bookmark`,body:v`<div class="form-grid">${e.map(e=>R(e,r?r.title:``))}</div>`,actions:[{label:`Cancelar`},{label:`Salvar`,cls:`btn-primary`,onClick:async({body:i})=>{let a=z(i,e).title||`Mensagem`,o=r&&r.title===a;d=(await S(`/crm/${t}/modelos${o?`/${r.id}`:``}`,{method:o?`PUT`:`POST`,body:{title:a,body:T.value}})).modelos,n.modelos=d,f=String((d.find(e=>e.title===a)||{}).id||``),E(),F(`Modelo salvo.`,`success`)}}]});return}if(e===`+apagar`){let e=d.find(e=>String(e.id)===f);if(E(),e&&await L(`“${e.title}” sai da lista de modelos. Envios já criados não mudam.`,{title:`Apagar o modelo?`,okLabel:`Apagar`,danger:!0}))try{d=(await S(`/crm/${t}/modelos/${e.id}`,{method:`DELETE`})).modelos,n.modelos=d,f=``,E()}catch(e){F(e.message,`error`)}return}f=e;let r=d.find(t=>String(t.id)===e);T.value=r?r.body:``,E(),O(),r||T.focus()}function ee(){let e=T.selectionStart,t=T.selectionEnd,n=T.value.slice(e,t).trim();if(!n||/[{}|]/.test(n)){F(`Selecione um trecho da mensagem, sem chaves, para variar.`,`info`),T.focus();return}let r=[{key:`outros`,label:`Outros jeitos de dizer`,em:`um por linha`,type:`textarea`,rows:4,full:!0}];I({title:`Variar “${n.length>40?`${n.slice(0,40)}…`:n}”`,icon:`refresh`,body:v`<div class="form-grid">${r.map(e=>R(e,``))}</div>`,actions:[{label:`Cancelar`},{label:`Colocar`,cls:`btn-primary`,onClick:({body:i})=>{let a=z(i,r).outros.split(`
+`).map(e=>e.replace(/[{}|]/g,``).trim()).filter(Boolean);return a.length?(setTimeout(()=>A(`{${[n,...a].join(`|`)}}`,e,t),0),!0):(F(`Escreva pelo menos um outro jeito.`,`error`),!1)}}]})}C.addEventListener(`input`,e=>{e.target===T?k():e.target===C.daily_limit&&D()}),C.addEventListener(`change`,e=>{e.target===w?M():e.target.name===`lista`?(p.lista=e.target.value,O()):e.target.name===`fixos`&&(p.fixos=e.target.checked,O())}),C.addEventListener(`click`,e=>{let t=e.target.closest(`[data-quem]`),n=e.target.closest(`[data-var]`);t?(p.quem=t.dataset.quem,D(),O()):n?A(`{${n.dataset.var}}`,T.selectionStart,T.selectionEnd):e.target.closest(`[data-varia]`)?ee():e.target.closest(`[data-outra]`)?O():e.target.closest(`[data-fecha]`)?s():e.target.closest(`[data-guarda]`)&&N(!1)}),C.addEventListener(`submit`,e=>{e.preventDefault(),N(!c||a())});async function N(e){C.querySelectorAll(`[data-vai], [data-guarda]`).forEach(e=>{e.disabled=!0});try{let n=e=>C[e]?C[e].value:void 0,r=await S(`/crm/${t}/campanhas`,{method:`POST`,body:{lista:p.lista,body:T.value,quem:p.quem,fixos:p.fixos,name:n(`name`),daily_limit:n(`daily_limit`),delay_min:n(`delay_min`),delay_max:n(`delay_max`),hour_from:n(`hour_from`),hour_to:n(`hour_to`),weekend:!!(C.weekend&&C.weekend.checked),iniciar:e}});F(c?e?`O envio começou.`:`Envio guardado.`:`Fila pronta.`,`success`),o(r)}catch(e){F(e.message,`error`),D()}}return E(),T.value=d[0]?d[0].body:``,D(),O(),{pinta:D,fim(){x=!1,clearTimeout(_)}}}const at={idle:[``,`Pronto`],running:[`good`,`Enviando`],paused:[`warning`,`Pausado`],completed:[``,`Terminou`],stopped:[``,`Encerrado`]},ot={enviado:[`good`,`Enviada`],pendente:[``,`Na fila`],enviando:[`info`,`Enviando`],pulado:[``,`Pulada`],falhou:[`serious`,`Não saiu`]},st=e=>e>=60?`${Math.floor(e/60)} min${e%60?` ${e%60} s`:``}`:`${e} s`;function ct(e,{canal:t,aoMudar:n,aoContinuar:r}){let i=t===`whatsapp`,a=[],o=0,s=``,c=0;function l(e){let[t,n]=at[e.status]||[``,e.status],r=e.status===`running`,a=e.sent+e.failed+e.skipped,o=[`completed`,`stopped`].includes(e.status);return v`<li class="cp2 ${r?`viva`:``}" data-id="${e.id}"><div class="cp2-t"><div class="grow"><b>${e.name}</b>
+        <small>${[e.lista===e.name?``:e.lista,e.by_who,P(e.created_at).slice(0,5)].filter(Boolean).join(` · `)}</small></div><span class="badge ${t}"><i class="dot"></i>${i||!r?n:`Na fila`}</span></div>
+      <i class="fio g" role="progressbar" aria-valuemin="0" aria-valuemax="${e.total}" aria-valuenow="${a}" aria-label="Andamento"><i style="width:${e.total?Math.round(a/e.total*100):0}%"></i></i>
+      <div class="nus">${Y(v`${j(e.sent)}<em>/${j(e.total)}</em>`,`enviadas`)}${Y(j(e.replied),`responderam`,e.sent?A(e.replied/e.sent*100,0):``)}${e.skipped?Y(j(e.skipped),`puladas`):``}${e.failed?Y(j(e.failed),`não saíram`):``}</div>
+      ${i&&r?v`<p class="cp2-m">${W(e.message||`Começando…`)} <span data-conta></span></p>`:e.message&&(!r||i)?v`<p class="cp2-m">${e.message}</p>`:``}
+      <div class="btn-row">${!i&&r&&e.faltam?v`<button class="btn btn-primary btn-sm" type="button" data-fila>${y(`send`)}Enviar os próximos</button>`:``}
+        ${i&&r?v`<button class="btn btn-secondary btn-sm" type="button" data-acao="pausar">${y(`pause`)}Pausar</button>`:``}
+        ${[`idle`,`paused`].includes(e.status)?v`<button class="btn btn-primary btn-sm" type="button" data-acao="iniciar">${y(`play`)}${e.status===`idle`?`Começar`:`Continuar`}</button>`:``}
+        <button class="btn btn-ghost btn-sm" type="button" data-quem>Ver pessoas</button>
+        ${o?``:e.sent||r?v`<button class="btn btn-ghost btn-sm" type="button" data-acao="encerrar">Encerrar</button>`:v`<button class="btn btn-ghost btn-sm" type="button" data-acao="apagar">Apagar</button>`}</div></li>`}function u(t,n){a=t,o=n?Date.now()+n*1e3:0;let r=a.length?v`<section class="card flush"><div class="card-head"><h3>Envios</h3></div><ul class="linhas cps">${a.map(l)}</ul></section>`:``;String(r)!==s&&(s=String(r),b(e,r)),d()}function d(){clearTimeout(c);let t=e.querySelector(`[data-conta]`),n=Math.round((o-Date.now())/1e3);t&&(t.textContent=o&&n>0?`Próxima em ${st(n)}.`:``,n>0&&(c=setTimeout(d,1e3)))}async function f(e){let n=I({title:e.name,icon:`users`,size:`md`,body:v`<p class="hint">Abrindo…</p>`});try{let r=await S(`/crm/${t}/campanhas/${e.id}`);b(n.body,v`<details class="mais"><summary>Mensagem usada</summary><p class="texto-usado">${r.texto}</p></details>
+        <ul class="linhas soltas pess">${r.alvos.map(e=>v`<li><span class="grow"><b>${e.name||Te(t,e.address)}</b><small>${Te(t,e.address)}${e.reason?` · ${e.reason}`:``}</small></span>
+          <span class="fim"><span class="badge ${(ot[e.status]||[``])[0]}">${(ot[e.status]||[0,e.status])[1]}</span><small>${e.status===`pendente`?``:Ee(e.at)}</small></span></li>`)}</ul>${r.alvos.length>=300?v`<p class="hint">Mostrando as 300 mais recentes de ${j(e.total)}.</p>`:``}`)}catch(e){b(n.body,v`<p class="erro">${e.message}</p>`)}}return e.addEventListener(`click`,async e=>{let i=e.target.closest(`[data-id]`);if(!i)return;let o=a.find(e=>String(e.id)===i.dataset.id),s=e.target.closest(`[data-acao]`);if(e.target.closest(`[data-fila]`)){r(o);return}if(e.target.closest(`[data-quem]`)){f(o);return}if(!s)return;let c=s.dataset.acao;if((c!==`encerrar`||await L(`${q(o.faltam,`pessoa que falta não recebe`,`pessoas que faltam não recebem`)} esta mensagem. Quem já recebeu continua nas conversas.`,{title:`Encerrar o envio?`,okLabel:`Encerrar`,danger:!0}))&&(c!==`apagar`||await L(`Nada foi enviado ainda. As pessoas voltam a ficar livres na lista.`,{title:`Apagar o envio?`,okLabel:`Apagar`,danger:!0}))){s.disabled=!0;try{n(await S(`/crm/${t}/campanhas/${o.id}/${c}`,{method:`POST`}))}catch(e){F(e.message,`error`),s.disabled=!1}}}),{pinta:u,fim(){clearTimeout(c)}}}const lt=[[``,`Todas`],[`novas`,`Não lidas`],[`respondeu`,`Responderam`],[`interessado`,`Interessados`],[`fechado`,`Fechados`],[`perdido`,`Não querem`]],ut={enviada:[`check`,`Enviada`],entregue:[`check-circle`,`Entregue`],lida:[`check-circle`,`Lida`],falhou:[`alert`,`Não saiu`]},dt=()=>{try{return matchMedia(`(pointer: coarse)`).matches}catch{return!1}};function ft(e,{canal:t,aberta:n=0,aoMudar:r}){let i=t===`whatsapp`,a={etapa:``,q:``,pagina:1,id:Number(n)||0},o=null,s=null,c=!0,l=0,u=0,d=0,f=``,p=``;b(e,v`<div class="filtros"><div class="pills" role="group" aria-label="Etapa" data-etapas></div><label class="search-box">${y(`search`)}<input type="search" data-q placeholder="Nome ou ${i?`número`:`usuário`}" aria-label="Procurar conversa"></label></div>
+    <div class="cv ${a.id?`aberta`:``}" data-cv><div class="cv-l" data-ls>${U(`Abrindo`)}</div><section class="cv-c" data-c aria-label="Conversa"></section></div>`);let m=e.querySelector(`[data-cv]`),h=e.querySelector(`[data-ls]`),g=e.querySelector(`[data-c]`),_=e.querySelector(`[data-etapas]`);function x(){let e=v`${lt.filter(([e])=>i||e!==`novas`).map(([e,t])=>v`<button class="pill ${a.etapa===e?`active`:``}" type="button" data-etapa="${e}" aria-pressed="${a.etapa===e}">${t}${e&&o.etapas[e]?v` <span class="n">${j(o.etapas[e])}</span>`:``}</button>`)}`;_.innerHTML!==String(e)&&b(_,e);let n=o.contatos.length?v`<ul class="linhas">${o.contatos.map(e=>v`<li><button type="button" class="cv-i ${e.id===a.id?`on`:``}" data-abre="${e.id}"><span class="grow"><b>${e.name}</b><small>${e.ultima_de===`out`?`Você: `:``}${e.ultima||Te(t,e.address)}</small></span>
+        <span class="fim">${e.unread?v`<em class="ct">${j(e.unread)}</em>`:Oe(e.stage)}<small>${Ee(e.ultima_em||e.last_out_at)}</small></span></button></li>`)}</ul>
+        ${o.paginas>1?v`<div class="paginas"><button class="btn btn-ghost btn-sm" type="button" data-p="-1" ${o.pagina<=1?`disabled`:``}>Anterior</button><span>${j(o.pagina)} de ${j(o.paginas)}</span><button class="btn btn-ghost btn-sm" type="button" data-p="1" ${o.pagina>=o.paginas?`disabled`:``}>Próxima</button></div>`:``}`:B({ic:`chat`,title:a.etapa||a.q?`Ninguém aqui`:`Nenhuma conversa ainda`,text:a.etapa||a.q?``:`Quem receber a sua mensagem aparece aqui.`});String(n)!==f&&(f=String(n),b(h,n))}let C=()=>v`${s.mensagens.map(e=>{let[t,n]=ut[e.status]||[``,``];return v`<li class="ms ${e.direction}"><p>${e.text}</p><small>${e.status===`automatica`?`resposta automática · `:``}${e.direction===`out`&&e.by_who&&e.by_who!==`disparo`?`${e.by_who} · `:``}${Ee(e.at)}${e.direction===`out`&&t?v`<span class="mk ${e.status}" title="${n}">${y(t)}<span class="so-leitor">${n}</span></span>`:``}</small></li>`})}`;function w(e){if(m.classList.toggle(`aberta`,!!s),!s){b(g,v`<div class="empty"><span class="ic">${y(`chat`)}</span><p>Escolha uma conversa.</p></div>`);return}if(!e){let e=g.querySelector(`[data-ms]`),t=e.scrollHeight-e.scrollTop-e.clientHeight<60,n=String(C());e.dataset.t!==n&&(e.dataset.t=n,b(e,n),t&&(e.scrollTop=e.scrollHeight));let r=g.querySelector(`[data-stage]`);document.activeElement!==r&&(r.value=s.stage);return}let n=s.data||{},r=[n.categoria,n.cidade,n.nota&&`★ ${n.nota}`].filter(Boolean).join(` · `),a=i?`https://wa.me/${s.address}`:`https://www.instagram.com/${encodeURIComponent(s.address)}/`;b(g,v`<header class="cv-h"><button class="btn-icon sm cv-v" type="button" data-volta aria-label="Voltar para a lista">${y(`arrow-left`)}</button>
+        <div class="grow"><h2>${s.name}</h2><p class="hint"><a href="${a}" target="_blank" rel="noopener noreferrer">${Te(t,s.address)}</a>${r?` · ${r}`:``}</p></div>
+        <select class="input" data-stage aria-label="Etapa">${Object.entries(De).map(([e,[t]])=>v`<option value="${e}" ${s.stage===e?`selected`:``}>${t}</option>`)}</select></header>
+      <ul class="cv-m" data-ms tabindex="0" aria-label="Mensagens">${C()}</ul>
+      ${s.blocked?v`<p class="status-line warning">${y(`alert`)}Pediu para parar: não recebe mais nada.<button class="btn btn-ghost btn-sm" type="button" data-bloqueia="0">Desbloquear</button></p>`:i?v`<form class="cv-f" data-f><textarea class="input" name="texto" rows="1" placeholder="Responder" aria-label="Sua resposta" maxlength="4000"></textarea><button class="btn btn-primary btn-icon" type="submit" aria-label="Enviar">${y(`send`)}</button></form>`:v`<div class="cv-f so"><a class="btn btn-secondary btn-sm" href="${a}" target="_blank" rel="noopener noreferrer">${y(`insta`)}Abrir no Instagram</a>${s.stage===`enviado`?v`<button class="btn btn-primary btn-sm" type="button" data-respondeu>${y(`check`)}Respondeu</button>`:``}</div>`}
+      <details class="mais cv-n" ${s.notes?`open`:``}><summary>Anotações</summary><textarea class="input" data-notas rows="3" maxlength="3000" aria-label="Anotações">${s.notes}</textarea>
+        <div class="btn-row">${s.lista?v`<a class="btn btn-ghost btn-sm" href="${K(s.list_id)}">Lista: ${s.lista}</a>`:``}${s.blocked?``:v`<button class="btn btn-ghost btn-sm" type="button" data-bloqueia="1">Não chamar mais</button>`}</div></details>`);let o=g.querySelector(`[data-ms]`);o.dataset.t=String(C()),o.scrollTop=o.scrollHeight,p=s.notes}async function T(e){let n=++d;try{let e=await S(`/crm/${t}/contatos?etapa=${a.etapa}&q=${encodeURIComponent(a.q)}&pagina=${a.pagina}`);n===d&&c&&(o=e,x())}catch(t){e||F(t.message,`error`)}}async function E(e){a.id=e,o&&x();try{let t=await S(`/crm/contatos/${e}`);if(a.id!==e||!c)return;s=t,w(!0),s.unread&&(s=await S(`/crm/contatos/${e}`,{method:`PUT`,body:{lida:!0}}),T(!0),r());let n=g.querySelector(`textarea[name=texto]`);n&&!dt()&&n.focus()}catch(e){F(e.message,`error`),a.id=0,s=null,w(!0)}}async function D(e,t){try{s=await S(`/crm/contatos/${a.id}`,{method:`PUT`,body:e}),t&&F(t,`success`),w(!0),T(!0),r()}catch(e){F(e.message,`error`)}}async function O(){clearTimeout(l),c&&(l=setTimeout(async()=>{if(!document.hidden&&(await T(!0),a.id&&i)){let e=a.id;try{let t=await S(`/crm/contatos/${e}`);if(c&&e===a.id&&s){let n=t.unread;s=t,w(!1),n&&await S(`/crm/contatos/${e}`,{method:`PUT`,body:{lida:!0}})}}catch{}}O()},i?7e3:3e4))}return e.addEventListener(`input`,e=>{e.target.matches(`[data-q]`)&&(clearTimeout(u),u=setTimeout(()=>{a.q=e.target.value.trim(),a.pagina=1,T()},280)),e.target.name===`texto`&&(e.target.style.height=`auto`,e.target.style.height=`${Math.min(160,e.target.scrollHeight+2)}px`)}),e.addEventListener(`keydown`,e=>{e.target.name!==`texto`||e.key!==`Enter`||e.shiftKey||dt()||e.isComposing||(e.preventDefault(),e.target.form.requestSubmit())}),e.addEventListener(`focusout`,e=>{e.target.matches(`[data-notas]`)&&e.target.value!==p&&(p=e.target.value,S(`/crm/contatos/${a.id}`,{method:`PUT`,body:{notes:e.target.value}}).then(()=>F(`Anotação salva.`,`success`)).catch(e=>F(e.message,`error`)))}),e.addEventListener(`change`,e=>{e.target.matches(`[data-stage]`)&&D({stage:e.target.value})}),e.addEventListener(`submit`,async e=>{e.preventDefault();let t=e.target.texto,n=e.target.querySelector(`button`),r=t.value.trim();if(r){n.disabled=!0;try{s=await S(`/crm/contatos/${a.id}/enviar`,{method:`POST`,body:{texto:r}}),t.value=``,t.style.height=``,w(!1);let e=g.querySelector(`[data-ms]`);e.scrollTop=e.scrollHeight,T(!0)}catch(e){F(e.message,`error`)}finally{n.disabled=!1}}}),e.addEventListener(`click`,async e=>{let t=t=>e.target.closest(t);if(t(`[data-abre]`))E(Number(t(`[data-abre]`).dataset.abre));else if(t(`[data-etapa]`))a.etapa=t(`[data-etapa]`).dataset.etapa,a.pagina=1,T();else if(t(`[data-p]`))a.pagina+=Number(t(`[data-p]`).dataset.p),T();else if(t(`[data-volta]`))a.id=0,s=null,w(!0),x();else if(t(`[data-respondeu]`))D({stage:`respondeu`},`Marcado como respondeu.`);else if(t(`[data-bloqueia]`)){let e=t(`[data-bloqueia]`).dataset.bloqueia===`1`;(!e||await L(`Esta pessoa sai de todos os envios, os de agora e os próximos.`,{title:`Não chamar mais?`,okLabel:`Não chamar mais`,danger:!0}))&&D({blocked:e})}}),w(!0),T().then(()=>{a.id&&E(a.id)}),O(),{fim(){c=!1,clearTimeout(l),clearTimeout(u)}}}const pt=e=>v`<ol class="steps">
+  <li>No celular deste número, abra o WhatsApp.</li>
+  <li>No Android, toque nos três pontos. No iPhone, em <b>Configurações</b>. Depois <b>Aparelhos conectados</b> e <b>Conectar aparelho</b>.</li>
+  <li>${e}</li></ol>`;function mt(e,{aoMudar:t}){let n={estado:``},r=``,i=0,a=!0,o=``,s=()=>[`ligando`,`qr`,`codigo`,`caiu`].includes(n.estado);async function c(){let t=JSON.stringify([n.estado,n.motivo,n.codigo,n.qr]);if(t!==r){if(r=t,n.estado===`ligado`||!n.estado)b(e,``);else if(n.estado===`fora`)b(e,v`<section class="card"><div class="card-head"><h3>${y(`whats`)}WhatsApp fora do ar</h3></div>
+        <p class="hint">${n.motivo?`${n.motivo[0].toUpperCase()}${n.motivo.slice(1)}.`:`O serviço não respondeu.`}</p>
+        <div class="acao-linha"><button class="btn btn-secondary btn-sm" type="button" data-tenta>${y(`refresh`)}Tentar de novo</button></div></section>`);else if(n.estado===`ligando`||n.estado===`caiu`)b(e,v`<section class="card correndo noite">${H(`Conectando`)}<div class="grow"><h2>${n.estado===`caiu`?`Religando o WhatsApp`:`Conectando`}</h2>
+        <p class="correndo-msg">${W(n.motivo||`Falando com o WhatsApp…`)}</p><button class="btn btn-ghost btn-sm" type="button" data-desliga>Cancelar</button></div></section>`);else if(n.estado===`codigo`)b(e,v`<section class="card liga"><div><h2>Digite este código no celular</h2>
+        <button type="button" class="codigo" data-copia="${n.codigo.replace(`-`,``)}" title="Copiar o código" aria-label="Código ${[...n.codigo].join(` `)}. Copiar">${n.codigo}</button>
+        <p class="hint">${W(`Esperando você digitar o código`)}</p><button class="btn btn-ghost btn-sm" type="button" data-desliga>Cancelar</button></div>
+        ${pt(v`Toque em <b>Conectar com número de telefone</b> e digite o código.`)}</section>`);else if(n.estado===`qr`){b(e,v`<section class="card liga"><div><h2>Aponte a câmera do WhatsApp</h2><img class="qr" alt="QR code para conectar o WhatsApp" width="248" height="248" data-qr>
+        <p class="hint">${W(`Esperando a leitura do código`)}</p><button class="btn btn-ghost btn-sm" type="button" data-desliga>Cancelar</button></div>
+        ${pt(v`Aponte a câmera para o QR code desta tela.`)}</section>`);let t=e.querySelector(`[data-qr]`);try{t.src=await window.QRLib.toDataURL(n.qr,{margin:2,width:496,color:{dark:`#0a0a0a`,light:`#ffffff`}})}catch{t.alt=`Não consegui desenhar o QR code. Use o código por número.`}}else b(e,v`<section class="card"><div class="card-head"><h3>${y(`whats`)}Ligar um número</h3></div>
+      ${n.motivo?v`<p class="status-line warning">${y(`alert`)}${n.motivo}</p>`:``}
+      <form class="liga-f" data-liga><div class="field"><span><label for="w-num">Número com DDD</label></span><input id="w-num" name="numero" type="tel" inputmode="tel" autocomplete="off" placeholder="51 99999-8888" value="${o}" required></div>
+        <button class="btn btn-primary" type="submit">Receber o código</button><button class="btn btn-ghost" type="button" data-qr-code>Usar QR code</button></form>
+      <p class="hint">${y(`alert`)}Use um chip só para isso. Esta conexão não é a oficial paga do WhatsApp: mensagem demais para quem não conhece o número pode bloquear ele.</p></section>`)}}async function l(){if(clearTimeout(i),a){try{d(await S(`/whats/estado`))}catch{}u()}}function u(){clearTimeout(i),a&&(i=setTimeout(()=>document.hidden?u():l(),s()?2e3:15e3))}function d(e){if(!e||!a)return;let r=e.estado!==n.estado,i=e.estado===`ligado`&&n.estado&&n.estado!==`ligado`;n=e,i&&F(`WhatsApp ligado.`,`success`),c(),r&&t(n)}async function f(e){o=e,d({...n,estado:`ligando`,motivo:``});try{d(await S(`/whats/ligar`,{method:`POST`,body:e?{numero:e}:{}}))}catch(e){F(e.message,`error`),await l()}u()}async function p(){try{d(await S(`/whats/desligar`,{method:`POST`}))}catch(e){F(e.message,`error`)}}return e.addEventListener(`submit`,e=>{e.preventDefault(),f(e.target.numero.value.trim())}),e.addEventListener(`click`,e=>{e.target.closest(`[data-qr-code]`)?f(``):e.target.closest(`[data-desliga]`)?p():e.target.closest(`[data-tenta]`)?l():e.target.closest(`[data-copia]`)&&de(e.target.closest(`[data-copia]`).dataset.copia,`Código copiado`)}),{recebe:d,marca:u,estado:()=>n,async desligaPergunta(){await L(`O disparo para e as respostas deixam de chegar aqui. As conversas já guardadas continuam.`,{title:`Desligar o WhatsApp?`,okLabel:`Desligar`,danger:!0})&&await p()},fim(){a=!1,clearTimeout(i)}}}const ht=()=>{try{return matchMedia(`(pointer: coarse)`).matches}catch{return!1}},gt=e=>ht()?`https://ig.me/m/${encodeURIComponent(e)}`:`https://www.instagram.com/${encodeURIComponent(e)}/`;function _t(e,{aoMudar:t}){let n=0,r=null,i=null,a=0;function o(){if(!r){b(e,``);return}let t=r.itens[0],n=r.campanha,a=i?v`<p class="feita">${y(`check`)}<span>Enviada para <b>@${i.usuario}</b></span><button class="btn btn-ghost btn-sm" type="button" data-desfaz>Não enviei</button></p>`:``;t?b(e,v`<section class="card fila">${a}
+      <div class="fila-t"><div class="grow"><h2>${t.nome}</h2><p class="hint"><a href="https://www.instagram.com/${encodeURIComponent(t.usuario)}/" target="_blank" rel="noopener noreferrer">@${t.usuario}</a>${t.sobre?` · ${t.sobre}`:``}</p></div>
+        <p class="fila-n"><b>${j(r.hoje)}</b> de ${j(r.limite)} hoje<small>${q(n.faltam,`na fila`,`na fila`)}</small></p></div>
+      <div class="balao grande"><p data-texto>${t.texto}</p></div>
+      <div class="acao-linha"><button class="btn btn-primary btn-lg" type="button" data-envia>${y(`insta`)}Copiar e abrir</button><button class="btn btn-ghost" type="button" data-pula>Pular</button><button class="btn btn-ghost" type="button" data-fecha>Parar</button></div>
+      <p class="hint">${ht()?`O texto já vai copiado: segure no campo da conversa, cole e envie.`:`O texto já vai copiado: no perfil, clique em Enviar mensagem, cole e envie.`}</p></section>`):b(e,v`<section class="card fila">${a}<h2>${r.cheio?`Limite de hoje feito`:`Fila terminada`}</h2>
+        <p class="hint">${r.cheio?`${q(r.hoje,`pessoa nova`,`pessoas novas`)} hoje. Continua amanhã: passar disso costuma travar a conta.`:`Todos desta lista já foram chamados. As respostas você marca em Conversas.`}</p>
+        <div class="acao-linha"><button class="btn btn-secondary btn-sm" type="button" data-fecha>Fechar</button></div></section>`)}async function s(){let e=++a;try{let t=await S(`/crm/instagram/fila/${n}`,{method:`POST`});e===a&&(r=t,o())}catch(e){F(e.message,`error`)}}e.addEventListener(`click`,e=>{let l=r&&r.itens[0];if(e.target.closest(`[data-envia]`)&&l){try{navigator.clipboard.writeText(l.texto).catch(()=>c(l.texto))}catch{c(l.texto)}window.open(gt(l.usuario),`_blank`,`noopener`),i=l,r.itens.shift(),r.hoje+=1,r.campanha.faltam=Math.max(0,r.campanha.faltam-1),o(),S(`/crm/instagram/alvos/${l.id}/enviado`,{method:`POST`}).then(()=>{t(),r&&!r.itens.length&&s()}).catch(e=>{F(e.message,`error`),i=null,s()})}else if(e.target.closest(`[data-pula]`)&&l)r.itens.shift(),i=null,o(),S(`/crm/instagram/alvos/${l.id}/pular`,{method:`POST`}).then(()=>{t(),r&&!r.itens.length&&s()}).catch(e=>{F(e.message,`error`),s()});else if(e.target.closest(`[data-desfaz]`)&&i){let e=i;i=null,o(),S(`/crm/instagram/alvos/${e.id}/desfazer`,{method:`POST`}).then(()=>{F(`@${e.usuario} voltou para a fila.`,`info`),t(),s()}).catch(e=>{F(e.message,`error`),s()})}else e.target.closest(`[data-fecha]`)&&(n=0,r=null,i=null,a+=1,o(),t())});function c(e){let t=document.createElement(`textarea`);t.value=e,t.style.position=`fixed`,t.style.opacity=`0`,document.body.append(t),t.select();try{document.execCommand(`copy`)}catch{F(`Não consegui copiar: selecione o texto e copie.`,`error`)}t.remove()}return{abre(t){n=t,i=null,s(),e.scrollIntoView({block:`start`,behavior:`smooth`})},aberta:()=>n}}async function vt(e,t,{query:n,caminho:r}){let i=t===`whatsapp`,a=`#/radar/${t}`,o=n||new URLSearchParams,s=/\/conversas$/.test(r||``)||!!o.get(`c`);b(e,U(`Abrindo`));let[c,l]=await Promise.all([S(`/crm/${t}`),S(`/listas`)]),u=!0,d=0,f=null,p=null,m=null,h=null;b(e,v`<div class="page-head"><div><h1>${G[t].nome}</h1>
+      <p class="sub">${i?`Mensagens para as suas listas, com as respostas no mesmo lugar.`:`A mensagem sai pronta para cada pessoa: você toca, cola e envia.`}</p></div>
+      <div class="head-actions"><span class="no-ar" data-estado></span>${s?``:v`<button class="btn btn-primary" type="button" data-novo-envio>${y(`plus`)}Novo envio</button>`}</div></div>
+    ${i?v`<div data-conexao></div>`:``}
+    <div class="nus card" data-nums ${s?`hidden`:``}></div><div data-abas></div>
+    ${s?v`<div data-conversas></div>`:v`${i?``:v`<div data-fila></div>`}<div data-compor></div><div data-envios></div>`}`);let g=t=>e.querySelector(t);function _(){let e=c.numeros,t=c.campanhas.find(e=>e.status===`running`),n=t?t.daily_limit:c.limite,r=i?[e.lidas,`leram`]:[e.fechados,`fecharam`];b(g(`[data-nums]`),v`${Y(v`${j(e.hoje)}<em>de ${j(n)}</em>`,`chamados hoje`,``,xe(e.hoje,n))}${Y(j(e.responderam),`responderam`,e.taxa==null?`ninguém foi chamado`:`${A(e.taxa)} de ${j(e.enviados)}`)}
+      ${Y(j(e.interessados),`interessados`,`${j(r[0])} ${r[1]}`)}${Y(j(e.novas),i?`não lidas`:`para responder`,e.novas?`em Conversas`:`tudo em dia`)}`),Ae(g(`[data-abas]`),[[a,`Envios`],[`${a}/conversas`,`Conversas`,e.novas]],s?`${a}/conversas`:a)}function x(e){if(!i)return;let t=e.estado===`ligado`;b(g(`[data-estado]`),t?v`<span class="gw-c"><i class="pt ok"></i>${J(e.numero)||`Ligado`}</span><button class="btn-icon sm" type="button" data-desligar title="Desligar o WhatsApp" aria-label="Desligar o WhatsApp">${y(`power`)}</button>`:``)}let C=()=>!!(c.whats&&c.whats.estado===`ligado`);function w(e=``){f&&f.fim(),f=it(g(`[data-compor]`),{canal:t,dados:c,listas:l.listas,lista:e,pronto:C,aoFechar:T,aoCriar:e=>{T(),O(!0).then(()=>{!i&&h&&h.abre(e.id)}),S(`/listas`).then(e=>{l=e}).catch(()=>{})}})}function T(){f&&f.fim(),f=null,b(g(`[data-compor]`),``),/[?&]lista=/.test(location.hash)&&history.replaceState(null,``,a)}let E=null;function D(){_(),E&&E.pinta(c.campanhas,c.motor?c.motor.proximo_em:0)}async function O(e){if(clearTimeout(d),u){if(e||!document.hidden)try{let e=await S(`/crm/${t}`);if(!u)return;e.modelos=f?c.modelos:e.modelos,c=e,D(),p&&p.recebe(c.whats)}catch{}u&&(d=setTimeout(O,i&&c.campanhas.some(e=>e.status===`running`)?7e3:3e4))}}return i&&(p=mt(g(`[data-conexao]`),{aoMudar:e=>{c.whats=e,x(e),f&&f.pinta()}}),p.recebe(c.whats),p.marca()),s?m=ft(g(`[data-conversas]`),{canal:t,aberta:o.get(`c`)||0,aoMudar:()=>O(!0)}):(i||(h=_t(g(`[data-fila]`),{aoMudar:()=>O(!0)})),E=ct(g(`[data-envios]`),{canal:t,aoMudar:e=>{c.campanhas=e.campanhas,D(),O(!0)},aoContinuar:e=>h.abre(e.id)}),(o.get(`lista`)||!c.campanhas.length)&&w(o.get(`lista`)||``)),e.addEventListener(`click`,e=>{e.target.closest(`[data-novo-envio]`)?(w(),g(`[data-compor]`).scrollIntoView({block:`start`,behavior:`smooth`})):e.target.closest(`[data-desligar]`)&&p.desligaPergunta()}),D(),d=setTimeout(O,7e3),{unmount(){u=!1,clearTimeout(d),f&&f.fim(),p&&p.fim(),m&&m.fim(),E&&E.fim()}}}var yt=/* @__PURE__ */ t({render:()=>bt});const bt=(e,t={})=>vt(e,`whatsapp`,t);var xt=/* @__PURE__ */ t({render:()=>St});const St=(e,t={})=>vt(e,`instagram`,t);var Ct=/* @__PURE__ */ t({render:()=>Tt});const wt={idle:[``,`Pronto`],running:[`good`,`Enviando`],paused:[`warning`,`Pausado`],completed:[``,`Terminou`],stopped:[``,`Encerrado`],error:[`serious`,`Parou com erro`]};async function Tt(e,{query:t,aoMudar:n=()=>{}}={}){b(e,U(`Abrindo`));let[r,i,a,o]=await Promise.all([S(`/email/lists`),S(`/email/templates`),S(`/email/campaigns`),S(`/email/campaigns/status`)]),s=!0,c=0,l=0,u=``,d=null,f=t&&t.get(`lista`)||``,p={aberto:!!f||!a.length,lista:``,so:!0,modelo:i[0]?i[0].id:0},m=e=>p.so?e.sem_site_novos:e.novo;b(e,v`<div data-aviso></div><div data-compor></div><div data-envios></div><div data-ultimos></div>`);let h=e.querySelector(`[data-compor]`),g=e.querySelector(`[data-envios]`),_=e.querySelector(`[data-ultimos]`);function x(){if(!p.aberto){b(h,``);return}let e=r.filter(e=>e.novo);if(!e.length||!i.length){b(h,v`<section class="card"><p class="hint">${i.length?`Todos os contatos de e-mail já receberam uma mensagem.`:`Falta um modelo de e-mail.`}</p>
+        <div class="acao-linha"><a class="btn btn-primary" href="${i.length?`#/radar/email/contatos`:`#/radar/email/modelos`}">${i.length?`Buscar mais contatos`:`Escrever um modelo`}</a></div></section>`);return}e.some(e=>e.name===p.lista)||(p.lista=(e.find(e=>e.name.toLowerCase()===f.toLowerCase())||e[0]).name);let t=e.find(e=>e.name===p.lista);p.so&&!t.sem_site_novos&&(p.so=!1),b(h,v`<form class="card envio" data-envio><div class="card-head"><h3>${y(`mail`)}Novo envio</h3>${a.length?v`<button class="btn-icon sm" type="button" data-fecha aria-label="Fechar">${y(`x`)}</button>`:``}</div>
+      <div class="envio-g"><div class="envio-f">
+        <div class="field"><span><label for="m-lista">Lista</label></span><select id="m-lista" name="lista">${e.map(e=>v`<option value="${e.name}" ${e.name===p.lista?`selected`:``}>${e.name} (${j(e.novo)})</option>`)}</select></div>
+        <div class="field"><span id="m-quem">Quem recebe</span><div class="pills" role="group" aria-labelledby="m-quem">${[[!0,`Sem site`,t.sem_site_novos],[!1,`Todos`,t.novo]].map(([e,t,n])=>v`<button class="pill ${p.so===e?`active`:``}" type="button" data-so="${+!!e}" aria-pressed="${p.so===e}">${t} <span class="n">${j(n)}</span></button>`)}</div></div>
+        <div class="field"><span><label for="m-modelo">Modelo</label><a href="#/radar/email/modelos">Editar modelos</a></span><select id="m-modelo" name="modelo">${i.map(e=>v`<option value="${e.id}" ${e.id===p.modelo?`selected`:``}>${e.title}</option>`)}</select></div>
+        <details class="mais"><summary>Mais opções</summary><div class="form-grid">
+          <div class="field"><span><label for="m-nome">Nome do envio</label></span><input id="m-nome" name="nome" maxlength="80"></div>
+          <div class="field"><span><label for="m-cat">Só a categoria</label></span><input id="m-cat" name="categoria" maxlength="60" placeholder="todas"></div>
+          <div class="field"><span>Seguidores no Instagram</span><span class="par"><input name="min" type="number" min="0" placeholder="de" aria-label="Mínimo de seguidores"><b>a</b><input name="max" type="number" min="0" placeholder="até" aria-label="Máximo de seguidores"></span></div>
+          <div class="field"><span>Espera entre um e outro</span><span class="par"><input name="dmin" type="number" min="5" max="3600" value="35" aria-label="Menor espera"><b>a</b><input name="dmax" type="number" min="10" max="3600" value="75" aria-label="Maior espera"></span></div></div></details></div>
+      <div class="envio-p" data-previa aria-live="polite"></div></div>
+      <div class="acao-linha"><button class="btn btn-primary" type="submit" ${m(t)?``:`disabled`}>${y(`send`)}<span>Enviar para ${j(m(t))}</span></button><button class="btn btn-ghost" type="button" data-guarda ${m(t)?``:`disabled`}>Deixar pronto</button>
+        <p class="hint">Quem já recebeu um e-mail nosso, em qualquer lista, fica de fora.</p></div></form>`),C(),w()}function C(){let e=h.querySelector(`[data-previa]`);e&&b(e,d?v`<div class="envio-ph"><h4>Como chega</h4><button class="btn btn-ghost btn-sm" type="button" data-outra>${y(`refresh`)}Outro sorteio</button></div>
+      ${d.variations.slice(0,1).map(e=>v`<figure class="balao carta"><figcaption>${e.to}</figcaption><b>${e.subject}</b><p>${e.text}</p></figure>`)}`:``)}async function w(){let e=++l,t=i.find(e=>e.id===p.modelo);if(t)try{let n=await S(`/email/templates/preview`,{method:`POST`,body:{subject:t.subject,body_html:t.body_html,lista:p.lista,only_no_website:p.so}});e===l&&s&&(d=n,C())}catch{}}function T(e){let t=e.status===`running`,[n,r]=wt[e.status]||[``,e.status],i=t&&o.campaign_id===e.id?o:null,a=i?i.sent+i.failed:e.sent_count+e.failed_count,s=Math.max(e.total_leads||0,i?i.total:0,a),c=i?i.message:e.status===`paused`&&o.campaign_id===e.id?o.message:``;return v`<li class="cp2 ${t?`viva`:``}" data-id="${e.id}"><div class="cp2-t"><div class="grow"><b>${e.name}</b><small>${[e.target_list||`Todas as listas`,e.template_title,P(e.created_at).slice(0,5)].filter(Boolean).join(` · `)}</small></div><span class="badge ${n}"><i class="dot"></i>${r}</span></div>
+      <i class="fio g" role="progressbar" aria-valuemin="0" aria-valuemax="${s}" aria-valuenow="${a}" aria-label="Andamento"><i style="width:${s?Math.min(100,Math.round(a/s*100)):0}%"></i></i>
+      <div class="nus">${Y(v`${j(i?i.sent:e.sent_count)}${s?v`<em>/${j(s)}</em>`:``}`,`enviados`)}${Y(j(e.replied_count||0),`responderam`,e.sent_count?A(e.replied_count/e.sent_count*100,0):``)}${e.failed_count?Y(j(e.failed_count),`não saíram`):``}</div>
+      ${c?v`<p class="cp2-m">${t?W(c):c}</p>`:``}
+      <div class="btn-row">${t?v`<button class="btn btn-secondary btn-sm" type="button" data-acao="pause">${y(`pause`)}Pausar</button>`:``}
+        ${e.status===`idle`?v`<button class="btn btn-primary btn-sm" type="button" data-acao="start">${y(`play`)}Começar</button>`:[`paused`,`error`,`stopped`].includes(e.status)?v`<button class="btn btn-primary btn-sm" type="button" data-acao="resume">${y(`play`)}Continuar</button>`:``}
+        ${[`running`,`paused`].includes(e.status)?v`<button class="btn btn-ghost btn-sm" type="button" data-acao="stop">Encerrar</button>`:t?``:v`<button class="btn btn-ghost btn-sm" type="button" data-acao="apagar">Apagar</button>`}</div></li>`}function E(){let e=a.length?v`<section class="card flush"><div class="card-head"><h3>Envios</h3></div><ul class="linhas cps">${a.slice(0,30).map(T)}</ul></section>`:``;String(e)!==u&&(u=String(e),b(g,e))}async function D(){if(clearTimeout(c),s){if(!document.hidden)try{let e=await S(`/email/campaigns/status`),t=[`status`,`sent`,`failed`,`campaign_id`,`message`].some(t=>e[t]!==o[t]);o=e,t&&(a=await S(`/email/campaigns`),s&&(E(),n()))}catch{}s&&(c=setTimeout(D,o.status===`running`?4e3:25e3))}}async function O(){[r,a,o]=await Promise.all([S(`/email/lists`),S(`/email/campaigns`),S(`/email/campaigns/status`)]),s&&(x(),E(),n())}h.addEventListener(`click`,e=>{let t=e.target.closest(`[data-so]`);t?(p.so=t.dataset.so===`1`,x()):e.target.closest(`[data-fecha]`)?(p.aberto=!1,x()):e.target.closest(`[data-outra]`)?w():e.target.closest(`[data-guarda]`)&&k(!1)}),h.addEventListener(`change`,e=>{e.target.name===`lista`&&(p.lista=e.target.value,p.so=!0,d=null,x()),e.target.name===`modelo`&&(p.modelo=Number(e.target.value),w())}),h.addEventListener(`submit`,e=>{e.preventDefault(),k(!0)});async function k(e){let t=h.querySelector(`[data-envio]`);t.querySelectorAll(`.acao-linha .btn`).forEach(e=>{e.disabled=!0});try{let n=await S(`/email/campaigns`,{method:`POST`,body:{name:t.nome.value.trim()||`${p.lista}${p.so?`, sem site`:``}`,target_list:p.lista,template_id:p.modelo,only_no_website:p.so,filter_category:t.categoria.value.trim(),filter_min_followers:Number(t.min.value)||0,filter_max_followers:Number(t.max.value)||0,delay_min_seconds:Number(t.dmin.value)||35,delay_max_seconds:Number(t.dmax.value)||75}});e&&await S(`/email/campaigns/${n.id}/start`,{method:`POST`}),F(e?`O envio começou.`:`Envio guardado.`,`success`),p.aberto=!1,/[?&]lista=/.test(location.hash)&&history.replaceState(null,``,`#/radar/email`)}catch(e){F(e.message,`error`)}await O().catch(e=>F(e.message,`error`)),D()}return g.addEventListener(`click`,async e=>{let t=e.target.closest(`[data-acao]`),n=e.target.closest(`[data-id]`);if(!t||!n)return;let r=a.find(e=>String(e.id)===n.dataset.id),i=t.dataset.acao;if((i!==`stop`||await L(`Quem ainda não recebeu continua na lista para outro envio.`,{title:`Encerrar o envio?`,okLabel:`Encerrar`,danger:!0}))&&(i!==`apagar`||await L(`“${r.name}” sai desta lista. Os contatos e o histórico de enviados continuam.`,{title:`Apagar o envio?`,okLabel:`Apagar`,danger:!0}))){t.disabled=!0;try{await S(`/email/campaigns/${r.id}${i===`apagar`?``:`/${i}`}`,{method:i===`apagar`?`DELETE`:`POST`}),await O()}catch(e){F(e.message,`error`),t.disabled=!1}D()}}),x(),E(),c=setTimeout(D,4e3),S(`/email/logs`).then(e=>{s&&e.length&&b(_,v`<details class="mais"><summary>Últimos enviados</summary><section class="card flush"><ul class="linhas soltas">${e.slice(0,60).map(e=>v`<li><span class="grow"><b>${e.lead_email}</b><small>${e.subject}${e.error_message?` · ${e.error_message}`:``}</small></span>
+      <span class="fim"><span class="badge ${e.status===`sent`?`good`:`serious`}">${e.status===`sent`?`Enviado`:`Não saiu`}</span><small>${Ee(e.sent_at)}</small></span></li>`)}</ul></section></details>`)}).catch(()=>{}),S(`/email/saude`).then(t=>{s&&t.podem!==t.contas&&b(e.querySelector(`[data-aviso]`),v`<p class="status-line ${t.podem?`warning`:`serious`}">${y(`alert`)}<span>${t.contas?v`<b>${t.podem?`Só ${j(t.podem)} de ${q(t.contas,`conta`,`contas`)} ${t.podem===1?`consegue`:`conseguem`} enviar agora.`:`Nenhuma conta consegue enviar agora.`}</b> O servidor ${t.servidores_fora.join(` e `)} não responde.`:v`<b>Nenhuma conta de e-mail ligada.</b>`}</span></p>`)}).catch(()=>{}),{novo(){p.aberto=!0,x(),h.scrollIntoView({block:`start`,behavior:`smooth`})},unmount(){s=!1,clearTimeout(c)}}}var Et=/* @__PURE__ */ t({render:()=>Ot});const Dt=[[`resposta`,`Respostas`],[`automatica`,`Automáticas`],[`devolucao`,`Voltaram`]];async function Ot(e,{query:t,aoMudar:n=()=>{}}={}){b(e,U(`Abrindo`));let r={tipo:`resposta`,pagina:1,id:Number(t&&t.get(`r`))||0},i=()=>S(`/email/respostas?tipo=${r.tipo}&pagina=${r.pagina}`),a=await i(),o=!0,s=0;b(e,v`<div class="filtros"><div class="pills" role="group" aria-label="Tipo de resposta" data-tipos></div><span class="hint" data-leitor></span><button class="btn btn-ghost btn-sm" type="button" data-le>${y(`refresh`)}Ler agora</button></div><div data-ls></div>`);let c=e.querySelector(`[data-ls]`);function l(e){let t=e.id===r.id,n=e.full_name||e.username||e.from_name||e.from_email;return v`<li class="rs ${t?`aberta`:``} ${e.seen||e.kind!==`resposta`?``:`nova`}" data-id="${e.id}"><button type="button" class="rs-t" data-abre aria-expanded="${t}"><span class="grow"><b>${n}</b><small>${t?e.from_email:e.snippet||e.subject}</small></span>
+        <span class="fim">${e.seen||e.kind!==`resposta`?``:v`<em class="ct">nova</em>`}<small>${Ee(e.at)}</small></span></button>
+      ${t?v`<div class="rs-c"><h3>${e.subject}</h3><p class="rs-x">${e.snippet||`Mensagem sem texto.`}</p>
+        <p class="hint">${[e.category,e.city,e.phone&&J(e.phone.replace(/\D/g,``).replace(/^(\d{10,11})$/,`55$1`)),e.list_name&&`lista ${e.list_name}`,`chegou em ${e.account_email}`].filter(Boolean).join(` · `)}</p>
+        ${e.kind===`devolucao`?``:v`<form class="cv-f" data-f><textarea class="input" name="texto" rows="3" maxlength="10000" placeholder="Responder para ${e.from_email}" aria-label="Sua resposta" required></textarea><button class="btn btn-primary" type="submit">${y(`send`)}Responder</button></form>`}</div>`:``}</li>`}function u(){b(e.querySelector(`[data-tipos]`),v`${Dt.map(([e,t])=>v`<button class="pill ${r.tipo===e?`active`:``}" type="button" data-tipo="${e}" aria-pressed="${r.tipo===e}">${t} <span class="n">${j(a.conta[e])}</span></button>`)}`),d(),b(c,a.respostas.length?v`<section class="card flush"><ul class="linhas soltas">${a.respostas.map(l)}</ul></section>
+      ${a.paginas>1?v`<div class="paginas"><button class="btn btn-secondary btn-sm" type="button" data-p="-1" ${a.pagina<=1?`disabled`:``}>Anterior</button><span>${j(a.pagina)} de ${j(a.paginas)}</span><button class="btn btn-secondary btn-sm" type="button" data-p="1" ${a.pagina>=a.paginas?`disabled`:``}>Próxima</button></div>`:``}`:v`<div class="card">${B({ic:`mail`,title:{resposta:`Nenhuma resposta ainda`,automatica:`Nenhuma resposta automática`,devolucao:`Nenhum e-mail voltou`}[r.tipo],text:r.tipo===`resposta`?`O servidor confere as caixas de tempos em tempos e mostra aqui quem respondeu.`:``})}</div>`)}function d(){let t=a.leitor,n=t.sem_acesso.length;b(e.querySelector(`[data-leitor]`),t.lendo?W(`Lendo as caixas`):t.ultima?v`${n?`${j(t.contas-n)} de ${j(t.contas)} caixas lidas`:`Caixas lidas`} ${ae(t.ultima)}`:``)}async function f(){a=await i(),o&&u()}let p=()=>f().catch(e=>F(e.message,`error`));function m(e){r.id=r.id===e?0:e;let t=a.respostas.find(t=>t.id===e);r.id&&t&&!t.seen&&(t.seen=1,S(`/email/respostas/${e}`,{method:`PUT`}).then(n).catch(()=>{})),u()}function h(){clearTimeout(s),o&&(s=setTimeout(async()=>{let t=e.contains(document.activeElement)&&document.activeElement.name===`texto`;if(!document.hidden)try{let e=await i();if(o){let n=e.conta[r.tipo]!==a.conta[r.tipo];a=e,n&&!t?u():d()}}catch{}h()},a.leitor.lendo?4e3:6e4))}if(e.addEventListener(`click`,async e=>{let t=t=>e.target.closest(t);if(t(`[data-abre]`))m(Number(t(`[data-id]`).dataset.id));else if(t(`[data-tipo]`))r.tipo=t(`[data-tipo]`).dataset.tipo,r.pagina=1,p();else if(t(`[data-p]`))r.pagina+=Number(t(`[data-p]`).dataset.p),p();else if(t(`[data-le]`))try{await S(`/email/respostas/ler`,{method:`POST`}),a.leitor.lendo=!0,d(),h()}catch(e){F(e.message,`error`)}}),e.addEventListener(`submit`,async e=>{e.preventDefault();let t=e.target.querySelector(`button`),n=e.target.texto;if(n.value.trim()){t.disabled=!0;try{await S(`/email/respostas/${r.id}/responder`,{method:`POST`,body:{texto:n.value}}),n.value=``,F(`Resposta enviada.`,`success`)}catch(e){F(e.message,`error`)}finally{t.disabled=!1}}}),r.id){let e=r.id;r.id=0,a.respostas.some(t=>t.id===e)?m(e):u()}else u();return h(),{unmount(){o=!1,clearTimeout(s)}}}var kt=/* @__PURE__ */ t({render:()=>Nt});const At=[[`auto`,`Automático (recomendado)`],[`apify~google-search-scraper`,`Google: perfis do Instagram e Facebook`],[`bhansalisoft~instagram-email-scraper`,`Instagram, por assunto`],[`easy_scraper~mass-instagram-email-scraper`,`Instagram, em quantidade`],[`apify~instagram-scraper`,`Instagram, perfis e bios`],[`afanasenko~instagram-profile-scraper`,`Instagram, perfis com e-mail`],[`memo23~instagram-email-phone-scraper`,`Instagram, e-mail e telefone`],[`apify~instagram-profile-scraper`,`Instagram, perfil oficial`],[`lukaskrivka~google-maps-with-contact-details`,`Google Maps com e-mail`],[`local~leads-website-scraper`,`Sites dos clientes que já tenho (não gasta crédito)`]],jt=[[`todos`,`Todos`],[`novo`,`Novos`],[`enviado`,`Já receberam`],[`duplicado`,`Repetidos`],[`erro`,`Com erro`]],Mt={novo:[``,`Novo`],fila:[`info`,`Na fila`],enviado:[`good`,`Recebeu`],duplicado:[``,`Repetido`],erro:[`serious`,`Não saiu`]};async function Nt(e,{query:t}={}){let n=!V(),r=[],i=[],a={running:!1,status:`idle`},o=null,s=null,c=!0,l=0,u=0,f=0,p=60,m={lista:t&&t.get(`lista`)||`Geral`,status:`todos`,site:`todos`,q:``},h=()=>r.find(e=>e.name.toLowerCase()===m.lista.toLowerCase())||{name:m.lista,total:0,novo:0,enviado:0,erro:0,duplicado:0,sem_site:0,com_site:0},g=()=>m.lista===`todas`?`Geral`:m.lista;b(e,U(`Abrindo`));let _=()=>S(`/email/leads?list_name=${encodeURIComponent(m.lista)}&status=${m.status}&has_website=${m.site===`todos`?``:m.site}&q=${encodeURIComponent(m.q)}`);[r,i,a]=await Promise.all([S(`/email/lists`),_(),S(`/email/apify/extract-status`)]),b(e,v`<div data-busca></div>
+    <div class="filtros"><select class="input" data-lista aria-label="Lista"></select>
+      <button class="btn btn-ghost btn-sm" type="button" data-nova>${y(`plus`)}Nova lista</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-importa>${y(`upload`)}Importar arquivo</button><input type="file" data-arquivo accept=".csv,.json" hidden>
+      ${n?v`<button class="btn btn-ghost btn-sm" type="button" data-contas>${y(`key`)}Contas Apify</button>`:``}<span data-enviar></span></div>
+    <div class="filtros"><div class="pills" role="group" aria-label="Situação" data-sits></div>
+      <div class="pills" role="group" aria-label="Site"><button class="pill" type="button" data-site="todos">Com e sem site</button><button class="pill" type="button" data-site="sem_site">Sem site</button><button class="pill" type="button" data-site="com_site">Com site</button></div>
+      <label class="search-box">${y(`search`)}<input type="search" data-q placeholder="Empresa, e-mail ou @" aria-label="Procurar contato"></label></div>
+    <div data-ls></div>`);let C=e.querySelector(`[data-busca]`),w=e.querySelector(`[data-ls]`),T=e.querySelector(`[data-arquivo]`);function E(){if(a.running){let e=a.progress_percent||0;b(C,v`<section class="card correndo noite">${H(`Buscando`)}<div class="grow"><h2>E-mails para a lista “${a.list_name||g()}”</h2><p class="correndo-msg">${W(a.message||`Começando…`)}</p>
+        <div class="fio g azul" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e}" aria-label="Andamento"><i style="width:${e}%"></i></div>
+        <p class="hint">${j(a.found||0)} de ${j(a.target_limit||0)} e-mails</p><button class="btn btn-secondary btn-sm" type="button" data-para>${y(`stop`)}Parar</button></div></section>`);return}let e=a.status!==`idle`&&a.message;b(C,v`${e?v`<p class="status-line ${a.status===`error`?`serious`:``}">${y(a.status===`error`?`alert`:`check`)}<span>${a.message}</span></p>`:``}
+      <details class="card abre-busca" ${i.length||m.status!==`todos`?``:`open`}><summary>${y(`search`)}Buscar mais e-mails</summary><form data-form autocomplete="off"><div class="form-grid">
+        <div class="field"><span><label for="x-termos">O que procurar</label></span><input id="x-termos" name="terms" placeholder="restaurante, pizzaria" maxlength="200" required></div>
+        <div class="field"><span><label for="x-cidade">Cidade</label></span><input id="x-cidade" name="city" value="Porto Alegre, RS" maxlength="80"></div>
+        <div class="field"><span><label for="x-lista">Guardar na lista</label></span><input id="x-lista" name="list_name" value="${g()}" maxlength="80" required></div>
+        <div class="field"><span><label for="x-quantos">Quantos e-mails novos</label></span><input id="x-quantos" name="limit" type="number" min="10" max="1000" step="10" value="100"></div></div>
+      <details class="mais"><summary>Mais opções</summary><div class="form-grid"><div class="field"><span><label for="x-fonte">De onde</label></span><select id="x-fonte" name="actor_id">${At.map(([e,t])=>v`<option value="${e}">${t}</option>`)}</select></div>
+        <label class="check"><input type="checkbox" name="so">Guardar só quem não tem site</label></div></details>
+      <div class="acao-linha"><button class="btn btn-primary" type="submit">${y(`search`)}Buscar e-mails</button><p class="hint">Usa o crédito grátis da Apify. Empresa que já está em outra lista não entra de novo.</p></div></form></details>`)}function O(e){let[t,r]=Mt[e.status]||[``,e.status],i=x(e.website),a=e.profile_pic?String(e.profile_pic).startsWith(`/logos/`)?d().replace(/\/$/,``)+e.profile_pic:x(e.profile_pic):``,o=[e.category,e.city,e.followers?q(e.followers,`seguidor`,`seguidores`):``,m.lista===`todas`?e.list_name:``].filter(Boolean).join(` · `);return v`<li class="ct2"><div class="ct2-n com-foto"><span class="foto" aria-hidden="true">${(e.full_name||e.username||e.email||`?`)[0].toUpperCase()}${a?v`<img src="${a}" alt="" loading="lazy" referrerpolicy="no-referrer" data-some-se-falhar>`:``}</span><span><b>${e.full_name||e.username||e.email}</b><small>${e.error_message||o}</small></span></div>
+      <div class="ct2-e"><span class="badge ${t}"><i class="dot"></i>${r}</span>${i&&e.has_website?v`<a class="badge" href="${i}" target="_blank" rel="noopener noreferrer">Site${y(`external`)}</a>`:v`<span class="badge warning">Sem site</span>`}</div>
+      <div class="ct2-c"><button type="button" class="lk" data-copia="${e.email}" title="Copiar o e-mail">${y(`mail`)}${e.email}</button>${e.username?v`<a class="lk" href="https://www.instagram.com/${encodeURIComponent(e.username)}/" target="_blank" rel="noopener noreferrer">${y(`insta`)}@${e.username}</a>`:``}
+        ${n?v`<button type="button" class="btn-icon sm" data-tira="${e.id}" title="Apagar este contato" aria-label="Apagar ${e.full_name||e.email}">${y(`trash`)}</button>`:``}</div></li>`}function k(){let t=h(),a=r.reduce((e,t)=>e+t.total,0);b(e.querySelector(`[data-lista]`),v`${r.map(e=>v`<option value="${e.name}" ${e.name.toLowerCase()===m.lista.toLowerCase()?`selected`:``}>${e.name} (${j(e.total)})</option>`)}<option value="todas" ${m.lista===`todas`?`selected`:``}>Todas as listas (${j(a)})</option>`);let o=m.lista===`todas`?e=>r.reduce((t,n)=>t+(n[e]||0),0):e=>t[e]||0;b(e.querySelector(`[data-enviar]`),o(`novo`)?v`<a class="btn btn-primary btn-sm" href="#/radar/email${m.lista===`todas`?``:`?lista=${encodeURIComponent(t.name)}`}">${y(`send`)}Enviar para ${j(o(`novo`))}</a>`:``),b(e.querySelector(`[data-sits]`),v`${jt.filter(([e])=>e===`todos`||o(e)||e===m.status).map(([e,t])=>v`<button class="pill ${m.status===e?`active`:``}" type="button" data-sit="${e}" aria-pressed="${m.status===e}">${t} <span class="n">${j(o(e===`todos`?`total`:e))}</span></button>`)}`),e.querySelectorAll(`[data-site]`).forEach(e=>{let t=e.dataset.site===m.site;e.classList.toggle(`active`,t),e.setAttribute(`aria-pressed`,t)}),b(w,i.length?v`<section class="card flush"><ul class="linhas soltas">${i.slice(0,p).map(O)}</ul></section>
+        <div class="paginas">${i.length>p?v`<button class="btn btn-secondary btn-sm" type="button" data-mais>Mostrar mais ${j(Math.min(60,i.length-p))} de ${j(i.length)}</button>`:i.length>=500?v`<span>Mostrando os 500 mais novos.</span>`:``}${n&&m.lista!==`todas`&&t.total?v`<button class="btn btn-ghost btn-sm" type="button" data-apaga-lista>${y(`trash`)}Apagar a lista “${t.name}”</button>`:``}</div>`:v`<div class="card">${B({ic:`mail`,title:m.q||m.status!==`todos`||m.site!==`todos`?`Ninguém aqui`:`Lista vazia`,text:m.q||m.status!==`todos`||m.site!==`todos`?``:`Busque e-mails acima ou importe um arquivo.`})}</div>`)}async function A(e=!0){let t=++f;try{let[n,a]=await Promise.all([e?S(`/email/lists`):r,_()]);t===f&&c&&(r=n,i=a,k())}catch(e){F(e.message,`error`)}}function M(){clearTimeout(l),c&&a.running&&(l=setTimeout(async()=>{try{let e=a.imported;if(a=await S(`/email/apify/extract-status`),!c)return;E(),a.running||(F(a.message||`Busca terminada.`,a.status===`error`?`error`:`success`),D(`email`)),a.running&&a.imported===e||await A()}catch{}M()},2500))}e.addEventListener(`submit`,async e=>{if(!e.target.matches(`[data-form]`))return;e.preventDefault();let t=e.target,n=t.querySelector(`[type=submit]`);n.disabled=!0;try{a=(await S(`/email/apify/extract`,{method:`POST`,body:{terms:t.terms.value,city:t.city.value,limit:Number(t.limit.value)||100,list_name:t.list_name.value.trim()||`Geral`,actor_id:t.actor_id.value,filter_website:t.so.checked?`sem_site`:`todos`}})).state,m.lista=t.list_name.value.trim()||`Geral`,E(),await A(),M()}catch(e){F(e.message,`error`),n.disabled=!1}}),e.addEventListener(`change`,e=>{e.target.matches(`[data-lista]`)&&(m.lista=e.target.value,m.status=`todos`,p=60,A(!1)),e.target===T&&T.files[0]&&(N(T.files[0]),T.value=``)}),e.addEventListener(`input`,e=>{e.target.matches(`[data-q]`)&&(clearTimeout(u),u=setTimeout(()=>{m.q=e.target.value.trim(),p=60,A(!1)},280))}),e.addEventListener(`click`,async e=>{let t=t=>e.target.closest(t);if(t(`[data-sit]`))m.status=t(`[data-sit]`).dataset.sit,p=60,A(!1);else if(t(`[data-site]`))m.site=t(`[data-site]`).dataset.site,p=60,A(!1);else if(t(`[data-mais]`))p+=60,k();else if(t(`[data-copia]`))de(t(`[data-copia]`).dataset.copia,`E-mail copiado`);else if(t(`[data-importa]`))T.click();else if(t(`[data-contas]`))te();else if(t(`[data-nova]`))ee();else if(t(`[data-para]`))try{a=await S(`/email/apify/stop`,{method:`POST`}),E(),M()}catch(e){F(e.message,`error`)}else if(t(`[data-tira]`)){let e=i.find(e=>String(e.id)===t(`[data-tira]`).dataset.tira);if(e&&await L(`${e.full_name||e.email} sai da lista.`,{title:`Apagar o contato?`,okLabel:`Apagar`,danger:!0}))try{await S(`/email/leads/${e.id}`,{method:`DELETE`}),A()}catch(e){F(e.message,`error`)}}else if(t(`[data-apaga-lista]`)){let e=h();if(await L(`Os ${j(e.total)} contatos de “${e.name}” são apagados. Não dá para desfazer.`,{title:`Apagar a lista?`,okLabel:`Apagar`,danger:!0}))try{await S(`/email/lists`,{method:`POST`,body:{action:`delete`,name:e.name,delete_leads:!0}}),m.lista=`Geral`,m.status=`todos`,D(`email`),A()}catch(e){F(e.message,`error`)}}});function ee(){let e=[{key:`name`,label:`Nome da lista`,type:`text`,full:!0}];I({title:`Nova lista`,icon:`plus`,body:v`<div class="form-grid">${e.map(e=>R(e,``))}</div>`,actions:[{label:`Cancelar`},{label:`Criar`,cls:`btn-primary`,onClick:async({body:t})=>{let{name:n}=z(t,e);await S(`/email/lists`,{method:`POST`,body:{action:`create`,name:n}}),m.lista=n,m.status=`todos`,await A(),E()}}]})}async function N(e){try{let t=await S(`/email/leads/import-file`,{method:`POST`,body:{filename:e.name,content:await e.text(),list_name:g()}});F(`${q(t.total_imported,`contato novo`,`contatos novos`)} em “${g()}”.${t.skipped_duplicates?` ${j(t.skipped_duplicates)} já existiam.`:``}`,`success`),D(`email`),A()}catch(e){F(e.message,`error`)}}async function te(){let e=document.createElement(`div`);I({title:`Contas Apify`,icon:`key`,size:`md`,body:e,actions:[{label:`Fechar`}]});let t=()=>b(e,v`<p class="hint">É a Apify que lê o Google Maps e o Instagram. O crédito grátis renova todo mês.</p>
+      <form class="liga-f" data-poe><div class="field"><span><label for="ap-tk">Chave da conta</label></span><input id="ap-tk" name="token" type="password" autocomplete="off" placeholder="apify_api_…" required></div><button class="btn btn-primary" type="submit">Ligar conta</button></form>
+      <p class="hint">Fica em console.apify.com, Settings, API &amp; Integrations.</p>
+      ${o.accounts.length?v`<ul class="linhas soltas">${o.accounts.map(e=>{let t=Number(e.usage_usd)||0,n=Number(e.limit_usd)||5;return v`<li><span class="grow"><b>${e.username||e.email||`Conta`}</b><small>US$ ${j(Math.max(0,n-t),2)} de ${j(n,2)} para usar${e.last_error?` · ${e.last_error}`:``}</small></span>
+        <span class="badge ${e.status===`active`?`good`:`warning`}"><i class="dot"></i>${{active:`Ligada`,exhausted:`Sem crédito`,invalid:`Recusada`}[e.status]||e.status}</span>
+        ${e.status===`active`?``:v`<button class="btn btn-ghost btn-sm" type="button" data-volta-conta="${e.id}">Tentar de novo</button>`}<button class="btn-icon sm" type="button" data-tira-conta="${e.id}" aria-label="Tirar a conta ${e.username}">${y(`trash`)}</button></li>`})}</ul>
+        <div class="btn-row"><button class="btn btn-ghost btn-sm" type="button" data-confere>${y(`refresh`)}Conferir o crédito</button><button class="btn btn-ghost btn-sm" type="button" data-execs>${y(`download`)}Importar uma busca feita na Apify</button></div>`:``}<div data-ex></div>`),n=async()=>{o=await S(`/email/apify/accounts`),t()};b(e,v`<p class="hint">Abrindo…</p>`);try{await n()}catch(t){b(e,v`<p class="erro">${t.message}</p>`);return}e.addEventListener(`submit`,async e=>{e.preventDefault();let t=e.target.querySelector(`button`);t.disabled=!0;try{await S(`/email/apify/account/add`,{method:`POST`,body:{token:e.target.token.value.trim()}}),F(`Conta ligada.`,`success`),await n()}catch(e){F(e.message,`error`),t.disabled=!1}}),e.addEventListener(`click`,async r=>{let i=e=>r.target.closest(e);try{if(i(`[data-confere]`))i(`[data-confere]`).disabled=!0,o=await S(`/email/apify/account/check-all`,{method:`POST`}),t(),F(`Crédito conferido.`,`success`);else if(i(`[data-volta-conta]`))await S(`/email/apify/account/reset`,{method:`POST`,body:{id:i(`[data-volta-conta]`).dataset.voltaConta}}),await n();else if(i(`[data-tira-conta]`))await L(`As buscas deixam de usar o crédito dela.`,{title:`Tirar a conta?`,okLabel:`Tirar`,danger:!0})&&(await S(`/email/apify/account/delete`,{method:`POST`,body:{id:i(`[data-tira-conta]`).dataset.tiraConta}}),await n());else if(i(`[data-execs]`))i(`[data-execs]`).disabled=!0,s||=(await S(`/email/apify/account`)).runs||[],b(e.querySelector(`[data-ex]`),s.length?v`<ul class="linhas soltas">${s.map(e=>v`<li><span class="grow"><b>${(e.started_at||``).slice(0,16).replace(`T`,` `)}</b><small>${e.dataset_id}</small></span><button class="btn btn-secondary btn-sm" type="button" data-ds="${e.dataset_id}">Importar</button></li>`)}</ul>`:v`<p class="hint">Nenhuma busca recente nesta conta.</p>`);else if(i(`[data-ds]`)){i(`[data-ds]`).disabled=!0;let e=await S(`/email/leads/import-apify-dataset`,{method:`POST`,body:{dataset_id:i(`[data-ds]`).dataset.ds,list_name:g()}});F(`${q(e.total_imported,`contato novo`,`contatos novos`)} em “${g()}”.`,`success`),A()}}catch(e){F(e.message,`error`),o&&t()}})}return E(),k(),M(),n&&t&&t.get(`apify`)&&te(),{unmount(){c=!1,clearTimeout(l),clearTimeout(u)}}}var Pt=/* @__PURE__ */ t({render:()=>Lt});const Ft=[[`[Nome]`,`Primeiro nome`],[`[Tratamento]`,`Dr. ou Dra.`],[`[Nome da Empresa]`,`Nome do negócio`],[`[cidade]`,`Cidade`],[`[categoria]`,`Ramo do negócio`],[`{username}`,`Usuário do Instagram`]],It={id:0,title:``,subject:`{Oi|Olá}, [Nome]`,body_html:`{Oi|Olá}, [Nome]! Tudo bem?
+
+Vi a [Nome da Empresa] em [cidade] e {fiquei com uma dúvida|queria te perguntar uma coisa}:
+
+`};async function Lt(e){b(e,U(`Abrindo`));let t=await S(`/email/templates`),n=t[0]||{...It},r=null,i=0,a=0,o=!0,s=`body`;function c(){b(e,v`<form class="card envio" data-f><div class="envio-g"><div class="envio-f">
+        <div class="field"><span><label for="t-qual">Modelo</label></span><select id="t-qual" name="qual">${t.map(e=>v`<option value="${e.id}" ${e.id===n.id?`selected`:``}>${e.title}</option>`)}<option value="0" ${n.id?``:`selected`}>Novo modelo</option></select></div>
+        <div class="field"><span><label for="t-nome">Nome do modelo</label><em>só você vê</em></span><input id="t-nome" name="title" value="${n.title}" maxlength="120" required></div>
+        <div class="field"><span><label for="t-ass">Assunto</label></span><input id="t-ass" name="subject" value="${n.subject}" maxlength="300" required></div>
+        <div class="field"><span><label for="t-txt">Texto</label></span><textarea id="t-txt" name="body" rows="14" required>${n.body_html}</textarea>
+          <div class="chips-linha" role="group" aria-label="Colocar no texto">${Ft.map(([e,t])=>v`<button class="chip" type="button" data-var="${e}" title="${t}">${e}</button>`)}</div>
+          <small>Escreva {Oi|Olá|Tudo bem} para cada pessoa receber um jeito diferente.</small></div></div>
+      <div class="envio-p" data-previa aria-live="polite"></div></div>
+      <div class="acao-linha"><button class="btn btn-primary" type="submit">${y(`check`)}Salvar</button>${n.id&&t.length>1?v`<button class="btn btn-ghost" type="button" data-apaga>Apagar</button>`:``}</div></form>`),u()}let l=()=>e.querySelector(`[data-f]`);async function u(){let t=++a,n=l();if(n&&n.subject.value.trim()&&n.body.value.trim())try{let i=await S(`/email/templates/preview`,{method:`POST`,body:{subject:n.subject.value,body_html:n.body.value}});if(t!==a||!o)return;r=i,b(e.querySelector(`[data-previa]`),v`<div class="envio-ph"><h4>Como chega</h4><button class="btn btn-ghost btn-sm" type="button" data-outra>${y(`refresh`)}Outro sorteio</button></div>
+        ${r.variations.map(e=>v`<figure class="balao carta"><figcaption>Exemplo: ${e.to}</figcaption><b>${e.subject}</b><p>${e.text}</p></figure>`)}`)}catch{}}return e.addEventListener(`focusin`,e=>{[`subject`,`body`].includes(e.target.name)&&(s=e.target.name)}),e.addEventListener(`input`,e=>{[`subject`,`body`].includes(e.target.name)&&(clearTimeout(i),i=setTimeout(u,450))}),e.addEventListener(`change`,e=>{e.target.name===`qual`&&(n=t.find(t=>String(t.id)===e.target.value)||{...It},c(),n.id||l().title.focus())}),e.addEventListener(`click`,async e=>{let r=e.target.closest(`[data-var]`);if(r){let e=l()[s];e.focus(),document.execCommand(`insertText`,!1,r.dataset.var)||e.setRangeText(r.dataset.var,e.selectionStart,e.selectionEnd,`end`),u()}else if(e.target.closest(`[data-outra]`))u();else if(e.target.closest(`[data-apaga]`)&&await L(`“${n.title}” sai da lista. Envios que já usaram o modelo não mudam.`,{title:`Apagar o modelo?`,okLabel:`Apagar`,danger:!0}))try{await S(`/email/templates/${n.id}`,{method:`DELETE`}),t=await S(`/email/templates`),n=t[0]||{...It},c()}catch(e){F(e.message,`error`)}}),e.addEventListener(`submit`,async e=>{e.preventDefault();let r=e.target,i={title:r.title.value.trim(),subject:r.subject.value.trim(),body_html:r.body.value.trim(),body_text:r.body.value.trim()},a=r.querySelector(`[type=submit]`);a.disabled=!0;try{let e=await S(`/email/templates${n.id?`/${n.id}`:``}`,{method:n.id?`PUT`:`POST`,body:i});t=await S(`/email/templates`),n=t.find(t=>t.id===e.id)||t[0],F(`Modelo salvo.`,`success`),c()}catch(e){F(e.message,`error`),a.disabled=!1}}),c(),{unmount(){o=!1,clearTimeout(i)}}}var Rt=/* @__PURE__ */ t({render:()=>Vt});const zt={starnet:`Servidor próprio`,gmail:`Gmail`,hostinger:`Hostinger`,outlook:`Outlook`,microsoft_graph:`Microsoft`,microsoft_oauth:`Microsoft`,custom:`Outro servidor`},Bt={starnet:`A senha da caixa, a mesma do webmail.`,gmail:`No Gmail é uma “senha de app”: Conta Google, Segurança, Verificação em duas etapas, Senhas de app.`,hostinger:`A senha da caixa criada na Hostinger.`,outlook:`A Microsoft costuma recusar a senha comum no Outlook e no Hotmail.`,custom:`A senha desta caixa.`};async function Vt(e){b(e,U(`Abrindo`));let t=await S(`/email/accounts`),n=[],r=!0;function i(e){let t=n.includes(e.smtp_host),r=e.sent_today>=e.daily_limit,[i,a]=e.status===`active`?t?[`serious`,`Servidor não responde`]:r?[`warning`,`Limite do dia`]:[`good`,`Pronta`]:e.status===`paused`?[``,`Pausada`]:[`serious`,`Com erro`];return v`<li class="ct2" data-id="${e.id}"><div class="ct2-n"><b>${e.email}</b><small>${[zt[e.provider]||e.provider,e.smtp_host,e.last_sent_at&&`último envio ${Ee(e.last_sent_at)}`].filter(Boolean).join(` · `)}</small>${e.last_error?v`<small class="erro">${e.last_error}</small>`:``}</div>
+      <div class="ct2-e"><span class="badge ${i}"><i class="dot"></i>${a}</span><span class="badge">${j(e.sent_today)}/${j(e.daily_limit)} hoje</span></div>
+      <div class="ct2-c"><button class="btn btn-ghost btn-sm" type="button" data-testa>Testar</button><button class="btn btn-ghost btn-sm" type="button" data-limite>Limite</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-liga="${e.status===`active`?`paused`:`active`}">${e.status===`active`?`Pausar`:`Ligar`}</button><button class="btn-icon sm" type="button" data-tira aria-label="Tirar ${e.email}">${y(`trash`)}</button></div></li>`}function a(){let r=t.filter(e=>e.status===`active`&&!n.includes(e.smtp_host));b(e,v`<div class="filtros"><p class="hint grow">${t.length?`${j(r.length)} de ${j(t.length)} contas prontas, até ${j(r.reduce((e,t)=>e+t.daily_limit,0))} e-mails por dia.`:``}</p><button class="btn btn-primary btn-sm" type="button" data-nova>${y(`plus`)}Ligar uma conta</button></div>
+      ${t.length?v`<section class="card flush"><ul class="linhas soltas" style="--ct2:276px">${t.map(i)}</ul></section>`:v`<div class="card">${B({ic:`mail`,title:`Nenhuma conta ligada`,text:`Ligue a caixa que vai enviar os e-mails.`})}</div>`}`)}async function o(){t=await S(`/email/accounts`),r&&a()}function s(){let e=[{key:`provider`,label:`Tipo`,type:`select`,options:[[`starnet`,`Servidor próprio`],[`gmail`,`Gmail`],[`hostinger`,`Hostinger`],[`custom`,`Outro servidor (SMTP)`]]},{key:`name`,label:`Nome que aparece para quem recebe`,type:`text`,placeholder:`Pedro, da s3nna`},{key:`email`,label:`E-mail`,type:`text`,placeholder:`comercial@star-net.pro`},{key:`daily_limit`,label:`E-mails por dia`,type:`int`,hint:`Conta nova: comece com 30.`}],t={provider:`starnet`,name:``,email:``,daily_limit:30},{body:n}=I({title:`Ligar uma conta`,icon:`mail`,body:v`<div class="form-grid">${e.map(e=>R(e,t[e.key]))}
+        <div class="field full"><span><label for="c-senha">Senha</label></span><input id="c-senha" name="senha" type="password" autocomplete="new-password"><small data-ajuda>${Bt.starnet}</small></div>
+        <div class="field" data-outro hidden><span><label for="c-host">Servidor de envio</label></span><input id="c-host" name="host" placeholder="mail.exemplo.com"></div><div class="field" data-outro hidden><span><label for="c-porta">Porta</label></span><input id="c-porta" name="porta" type="number" value="465"></div></div>`,actions:[{label:`Cancelar`},{label:`Ligar`,cls:`btn-primary`,onClick:async({body:t})=>{let n=z(t,e),i=t.querySelector(`[name=senha]`).value,a=n.provider===`custom`;if(!/^\S+@\S+\.\S+$/.test(n.email||``)||!i)return F(`Preencha o e-mail e a senha.`,`error`),!1;let s=await S(`/email/accounts`,{method:`POST`,body:{...n,password:i,...a?{smtp_host:t.querySelector(`[name=host]`).value.trim(),smtp_port:Number(t.querySelector(`[name=porta]`).value)||465}:{}}});return F(`Conta ligada. Enviando um teste para ela mesma…`,`info`),S(`/email/accounts/${s.id}/test`,{method:`POST`}).then(e=>F(e.message,`success`)).catch(e=>F(e.message,`error`)).finally(()=>r&&o()),await o(),!0}}]}),i=n.querySelector(`[data-key="provider"]`);i.addEventListener(`change`,()=>{n.querySelector(`[data-ajuda]`).textContent=Bt[i.value],n.querySelectorAll(`[data-outro]`).forEach(e=>{e.hidden=i.value!==`custom`})})}return e.addEventListener(`click`,async e=>{if(e.target.closest(`[data-nova]`)){s();return}let n=e.target.closest(`[data-id]`),r=e.target.closest(`button`);if(!n||!r)return;let i=t.find(e=>String(e.id)===n.dataset.id);try{if(r.dataset.testa!==void 0){r.disabled=!0,r.textContent=`Testando…`;try{F((await S(`/email/accounts/${i.id}/test`,{method:`POST`})).message,`success`)}finally{await o()}}else if(r.dataset.liga)await S(`/email/accounts/${i.id}`,{method:`PUT`,body:{status:r.dataset.liga}}),await o();else if(r.dataset.limite!==void 0){let e=[{key:`n`,label:`E-mails por dia`,type:`int`,full:!0,hint:`De 5 a 1000. Conta nova: comece com 30.`}];I({title:i.email,icon:`edit`,body:v`<div class="form-grid">${e.map(e=>R(e,i.daily_limit))}</div>`,actions:[{label:`Cancelar`},{label:`Salvar`,cls:`btn-primary`,onClick:async({body:t})=>{await S(`/email/accounts/${i.id}`,{method:`PUT`,body:{daily_limit:z(t,e).n}}),await o()}}]})}else r.dataset.tira!==void 0&&await L(`${i.email} deixa de enviar e de ler as respostas aqui. A caixa em si continua existindo.`,{title:`Tirar a conta?`,okLabel:`Tirar`,danger:!0})&&(await S(`/email/accounts/${i.id}`,{method:`DELETE`}),await o())}catch(e){F(e.message,`error`)}}),a(),S(`/email/saude`).then(e=>{r&&e.servidores_fora.length&&(n=e.servidores_fora,a())}).catch(()=>{}),{unmount(){r=!1}}}var Ht=/* @__PURE__ */ t({render:()=>Gt});const X=`#/radar/email`,Ut={"/email":[Ct,X],"/email/contatos":[kt,`${X}/contatos`],"/email/respostas":[Et,`${X}/respostas`],"/email/modelos":[Pt,`${X}/modelos`],"/email/contas":[Rt,`${X}/contas`]},Wt={"/disparo":`/email`,"/inbox":`/email/respostas`,"/email-leads":`/email/contatos`,"/modelos":`/email/modelos`,"/contas":`/email/contas`,"/email-accounts":`/email/contas`,"/inboxes":`/email/contas`};async function Gt(e,{query:t,caminho:n=`/email`}={}){let r=Wt[n]||n;(!Ut[r]||r===`/email/contas`&&V())&&(r=`/email`);let[i,a]=Ut[r],o=!0;b(e,v`<div class="page-head"><div><h1>E-mail</h1><p class="sub">E-mails para as suas listas, com as respostas no mesmo lugar.</p></div>
+      <div class="head-actions">${r===`/email`?v`<button class="btn btn-primary" type="button" data-novo-envio>${y(`plus`)}Novo envio</button>`:``}</div></div><div class="nus card" data-nums hidden></div><div data-abas></div><div class="em" data-corpo></div>`);let s=e.querySelector(`[data-nums]`),c=e.querySelector(`[data-abas]`),l=e=>Ae(c,[[X,`Enviar`],[`${X}/contatos`,`Contatos`],[`${X}/respostas`,`Respostas`,e],[`${X}/modelos`,`Modelos`],...V()?[]:[[`${X}/contas`,`Contas`]]],a);async function u(){let e=null;try{e=await S(`/email/stats`)}catch{}o&&(s.hidden=!e||r!==`/email`,e&&b(s,v`${Y(j(e.sent_today),`enviados hoje`,`${j(e.sent_total)} no total`)}${Y(j(e.replied),`responderam`,e.sent_total?`${A(e.replied/e.sent_total*100)} de ${j(e.sent_total)}`:`nada enviado`)}${Y(j(e.replies_new),`não lidas`,e.replies_new?`em Respostas`:`tudo em dia`)}${Y(j(e.leads),`contatos`,`com e-mail`)}`),l(e?e.replies_new:0))}l(0),u();let d=await i.render(e.querySelector(`[data-corpo]`),{query:t,aoMudar:u}),f=e.querySelector(`[data-novo-envio]`);return f&&f.addEventListener(`click`,()=>d.novo()),{unmount(){o=!1,d&&d.unmount&&d.unmount()}}}const Kt=e=>e==null?`—`:Number(e).toFixed(1).replace(`.`,`,`),qt=e=>e&&e.site_check||{},Jt=[[`todos`,`Todos`],[`sem`,`Sem site`],[`fraco`,`Site fraco`],[`com`,`Com site`],[`loja`,`Loja online`]],Yt=e=>t=>e===`todos`?!0:e===`sem`?!!t.site_kind:t.site_kind?!1:e===`fraco`?[`fraco`,`fora`].includes(qt(t).grade):e!==`loja`||!!qt(t).platform;function Xt(e){let t=qt(e),n=(t.reasons||[]).join(` · `);if(e.site_kind===`?`)return v`<span class="badge">Conferir site</span>`;if(e.site_kind)return v`<span class="badge warning">${e.site_kind===`Sem site`?`Sem site`:`Só ${e.site_kind}`}</span>`;let[r,i]={fora:[`serious`,`Site fora do ar`],fraco:[`warning`,`Site fraco`],ok:[`good`,`Site bom`]}[t.grade]||[`good`,`Tem site`];return v`<span class="badge ${r}" title="${n}">${i}</span>${t.platform?v`<span class="badge" title="Loja online feita na plataforma ${t.platform}">${y(`cart`)}${t.platform}</span>`:``}`}const Zt=e=>{let t=qt(e);return!e.site_kind&&[`fraco`,`fora`].includes(t.grade)?(t.reasons||[]).join(` · `):``},Qt=(e,t)=>e&&e.demo&&e.demo.slug&&t.demo_base?`${t.demo_base.replace(/\/?$/,`/`)}${e.demo.slug}/`:``;function $t(e,t){if(!e.whatsapp)return``;let n=Qt(e,t),r=String((e.site_kind?t.message:t.message_site)||``);return n||(r=r.split(`
+`).map(e=>e.includes(`{link}`)?e.split(/(?<=[.!?])\s+/).filter(e=>!e.includes(`{link}`)).join(` `):e).join(`
+`).trim()),r=r.replace(/\{nome\}/g,e.name).replace(/\{nota\}/g,Kt(e.rating)).replace(/\{avaliacoes\}/g,j(e.reviews||0)).replace(/\{categoria\}/g,(e.category||``).toLowerCase()).replace(/\{link\}/g,n),`${e.whatsapp}?text=${encodeURIComponent(r)}`}var en=/* @__PURE__ */ t({render:()=>ln});const tn=[[`novo`,`Novo`],[`contatado`,`Contatado`],[`interessado`,`Interessado`],[`fechado`,`Fechado`],[`perdido`,`Perdido`]],nn=[[`nao_atendeu`,`Não atendeu`],[`ligar_depois`,`Ligar depois`],[`link_enviado`,`Mandei mensagem`],[`interessado`,`Interessado`],[`nao_quer`,`Não quer`]],rn=[[`ja_tem_site`,`Já tem site`],[`sem_dinheiro`,`Sem dinheiro`],[`nao_precisa`,`Não precisa`],[`ja_tem_quem_faz`,`Já tem quem faz`],[`outro`,`Outro motivo`]],an=Object.fromEntries([...nn,...rn]),Z={status:`todos`,site:`todos`,caller:``,lista:``,q:``},on=()=>{try{return matchMedia(`(pointer: coarse)`).matches}catch{return!1}};function sn(e){let t=new Date(e),n=/* @__PURE__ */ new Date;n.setDate(n.getDate()-1);let r=t.toTimeString().slice(0,5);return t.toDateString()===(/* @__PURE__ */ new Date()).toDateString()?`hoje ${r}`:t.toDateString()===n.toDateString()?`ontem ${r}`:`${String(t.getDate()).padStart(2,`0`)}/${String(t.getMonth()+1).padStart(2,`0`)} ${r}`}function cn(e){let t=(e||``).split(`|`)[(/* @__PURE__ */ new Date()).getDay()];if(!t||t===`?`)return``;if(t===`-`)return`hoje fechado`;if(t===`0000-2400`)return`aberto 24 horas`;let n=e=>`${Number(e.slice(0,2))%24}h${e.slice(2)===`00`?``:e.slice(2)}`;return`hoje ${t.split(`,`).map(e=>e.split(`-`).map(n).join(`–`)).join(` e `)}`}async function ln(e){b(e,U(`Abrindo`));let t=!V(),n,r,i,a=40,o=!0,s=0,c=null,l=0,u=/* @__PURE__ */ new Set,f=/* @__PURE__ */ new Set,p=async()=>{[n,r]=await Promise.all([w(!0),S(`/leads`)]),i=new Map(r.map(e=>[e.place_id,e]))};await p(),S(`/sites/check`).then(e=>{c=e,o&&(M(),e.running&&ee())}).catch(()=>{});let m=e=>(e.list_name||e.query||``).trim(),h=()=>[.../* @__PURE__ */ new Set([...Array.isArray(n.callers)?n.callers:[],...r.map(e=>e.caller).filter(Boolean)])],g=(e,t)=>e.toLowerCase()===t.toLowerCase(),_=e=>(!Z.caller||(Z.caller===`—`?!e.caller:g(e.caller||``,Z.caller)))&&(!Z.lista||g(m(e),Z.lista)),C=()=>r.filter(e=>_(e)&&(Z.status===`todos`||e.status===Z.status)&&Yt(Z.site)(e)&&(!Z.q||`${e.name} ${e.category} ${e.address} ${e.notes} ${e.query||``} ${e.caller||``} ${e.phone||``}`.toLowerCase().includes(Z.q)));if(!r.length)return b(e,v`<div class="page-head"><div><h1>Ligações</h1></div></div><div class="card">${B({ic:`phone`,title:`Ninguém para ligar ainda`,text:`Diga o que procurar e onde: o servidor traz os negócios com telefone.`,button:v`<a class="btn btn-primary" href="#/radar/buscar">Achar clientes</a>`})}</div>`),{};b(e,v`<div class="page-head"><div><h1>Ligações</h1><p class="sub" data-sub></p></div>
+      <div class="head-actions"><button class="btn btn-ghost btn-sm" type="button" data-conferir title="Abre o site de cada um e marca: bom, fraco (e por quê), fora do ar ou loja online">${y(`search`)}Conferir sites</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-csv>${y(`download`)}Planilha</button>${t?v`<button class="btn btn-ghost btn-sm" type="button" data-divide>${y(`users`)}Dividir a lista</button>`:``}</div></div>
+    <p class="status-line" data-conferencia hidden></p>
+    <div class="filtros"><div class="pills" role="group" aria-label="Situação" data-sits></div></div>
+    <div class="filtros"><select class="input" data-sel="caller" aria-label="Quem liga"></select><select class="input" data-sel="lista" aria-label="Lista"></select><select class="input" data-sel="site" aria-label="Site"></select>
+      <label class="search-box">${y(`search`)}<input type="search" data-q value="${Z.q}" placeholder="Nome, bairro, telefone…" aria-label="Procurar negócio"></label></div>
+    <div data-ls></div>`);let T=e.querySelector(`[data-ls]`);function E(e){let r=Qt(e,n),i=x(e.site),a=e.logo_local?d().replace(/\/$/,``)+e.logo_local:``,o=e.calls[e.calls.length-1],s=Zt(e),c=String(e.phone||``).replace(/[^\d+]/g,``),l=String(e.insta||``).replace(/^@/,``),p=e.site_kind===`Instagram`,m=(e,t,n)=>v`<a class="btn-icon sm" href="${e}" target="_blank" rel="noopener noreferrer" title="${n}" aria-label="${n}">${y(t)}</a>`,_=on(),b=v`<b>${e.phone}</b><i>${y(_?`phone`:`copy`)}</i>`;return v`<li class="gw lg" data-id="${e.place_id}">
+      <header><h2>${a?v`<img src="${a}" alt="" loading="lazy" referrerpolicy="no-referrer" data-some-se-falhar>`:``}<span>${e.name}</span></h2><select class="input" data-status aria-label="Situação de ${e.name}">${tn.map(([t,n])=>v`<option value="${t}" ${e.status===t?`selected`:``}>${n}</option>`)}</select></header>
+      <div class="gw-x">${e.phone?_?v`<a class="lg-f" href="tel:${c}" aria-label="Ligar para ${e.phone}">${b}</a>`:v`<button class="lg-f" type="button" data-copia="${e.phone}" title="Copiar o telefone" aria-label="Copiar ${e.phone}">${b}</button>`:v`<p class="lg-f vazio">Sem telefone no Google</p>`}
+        <p class="gw-t">${[`★ ${Kt(e.rating)} (${j(e.reviews)})`,e.category,cn(e.hours),e.summary===e.category?``:e.summary].filter(Boolean).join(` · `)}</p>
+        <p class="lg-s">${Xt(e)}${s?v`<small>${s.replace(/ · /g,`, `)}</small>`:``}</p>
+        <div class="lg-b">${e.whatsapp?v`<a class="btn btn-secondary btn-sm" href="${$t(e,n)}" target="_blank" rel="noopener noreferrer">${y(`whats`)}WhatsApp</a>`:v`<button class="btn btn-ghost btn-sm" type="button" data-pede-zap aria-expanded="${f.has(e.place_id)}">${y(`whats`)}Anotar o WhatsApp</button>`}
+          <span class="lg-i">${l?m(`https://www.instagram.com/${encodeURIComponent(l)}/`,`insta`,`Instagram: @${l}`):p&&i?m(i,`insta`,`Instagram`):``}${i&&!p?m(i,`link`,e.site_kind||`Abrir o site`):``}${e.maps?m(e.maps,`map-pin`,`Ver no Google Maps`):``}
+            ${r?v`<button class="btn-icon sm" type="button" data-copia="${r}" title="Copiar o link do exemplo" aria-label="Copiar o link do exemplo">${y(`link`)}</button>`:``}
+            ${t&&window.__snPonte&&window.__snPonte.novaVisita?v`<button class="btn-icon sm" type="button" data-visita title="Preparar visita: Cardápio 3D com o nome e as cores dele" aria-label="Preparar visita">${y(`calendar`)}</button>`:``}
+            ${t?v`<button class="btn-icon sm" type="button" data-tira title="Tirar da lista" aria-label="Tirar ${e.name}">${y(`trash`)}</button>`:``}</span></div>
+        ${f.has(e.place_id)?v`<form class="lg-z" data-zap><input class="input" name="zap" type="tel" inputmode="tel" placeholder="51 99999-8888" aria-label="WhatsApp de ${e.name}" required><button class="btn btn-primary btn-sm" type="submit">Salvar</button>${e.phone?v`<button class="btn btn-ghost btn-sm" type="button" data-zap-fixo>É o próprio fixo</button>`:``}</form>`:``}
+        <div class="lg-n"><textarea class="input" data-notas rows="1" placeholder="Anotação" aria-label="Anotação de ${e.name}">${e.notes}</textarea>
+          <select class="input" data-caller aria-label="Quem liga para ${e.name}"><option value="">Sem ligador</option>${h().map(t=>v`<option value="${t}" ${g(e.caller||``,t)?`selected`:``}>${t}</option>`)}</select></div>
+        <div class="gw-v"><div class="lg-r cinco" role="group" aria-label="Resultado da ligação">${nn.map(([e,t])=>v`<button class="chip ${o&&o.r===e?`on`:``}" type="button" data-call="${e}">${t}</button>`)}</div>
+          ${u.has(e.place_id)?v`<div class="lg-r" role="group" aria-label="Por que não quer"><small>Por quê?</small>${rn.map(([e,t])=>v`<button class="chip" type="button" data-porque="${e}">${t}</button>`)}</div>`:``}
+          ${o?v`<p class="lg-u"><span>${an[o.r]||o.r}${o.why?` (${an[o.why]||o.why})`:``}, ${sn(o.t)}${e.calls.length>1?` · ${j(e.calls.length)} ligações`:``}</span><button type="button" data-desfaz>Desfazer</button></p>`:``}</div></div></li>`}let O=(e,t,n)=>v`<option value="${e}" ${g(e,n)?`selected`:``}>${t}</option>`;function k(){let t=r.filter(_),n=e=>j(r.filter(e).length);e.querySelector(`[data-sub]`).textContent=`${q(r.length,`negócio`,`negócios`)}, ${j(r.filter(e=>!e.calls.length&&e.status===`novo`).length)} sem nenhuma ligação.`,b(e.querySelector(`[data-sits]`),v`${[[`todos`,`Todos`],...tn].map(([e,n])=>v`<button class="pill ${Z.status===e?`active`:``}" type="button" data-sit="${e}" aria-pressed="${Z.status===e}">${n} <span class="n">${j(e===`todos`?t.length:t.filter(t=>t.status===e).length)}</span></button>`)}`);let i=[...new Map(r.map(m).filter(Boolean).map(e=>[e.toLowerCase(),e])).values()].sort((e,t)=>e.localeCompare(t));b(e.querySelector(`[data-sel="caller"]`),v`${O(``,`Todos que ligam (${j(r.length)})`,Z.caller)}${h().map(e=>O(e,`${e} (${n(t=>g(t.caller||``,e))})`,Z.caller))}${O(`—`,`Sem ligador (${n(e=>!e.caller)})`,Z.caller)}`),b(e.querySelector(`[data-sel="lista"]`),v`${O(``,`Todas as listas`,Z.lista)}${i.map(e=>O(e,`${e} (${n(t=>g(m(t),e))})`,Z.lista))}`),b(e.querySelector(`[data-sel="site"]`),v`${Jt.map(([e,n])=>O(e,e===`todos`?`Com e sem site`:`${n} (${j(t.filter(Yt(e)).length)})`,Z.site))}`)}function A(){let e=C(),t=document.activeElement&&T.contains(document.activeElement)?document.activeElement:null,n=t&&t.closest(`[data-id]`)?[t.closest(`[data-id]`).dataset.id,t.dataset]:null;if(k(),b(T,e.length?v`<ul class="gd duas">${e.slice(0,a).map(E)}</ul>${e.length>a?v`<div class="paginas"><button class="btn btn-secondary btn-sm" type="button" data-mais>Mostrar mais ${j(Math.min(40,e.length-a))} de ${j(e.length)}</button></div>`:``}`:v`<div class="card"><p class="muted">Ninguém com esse filtro.</p></div>`),n){let e=Object.keys(n[1])[0],t=T.querySelector(`[data-id="${CSS.escape(n[0])}"]`),r=e&&e.replace(/[A-Z]/g,e=>`-${e.toLowerCase()}`),i=t&&r&&t.querySelector(n[1][e]?`[data-${r}="${CSS.escape(n[1][e])}"]`:`[data-${r}]`);i&&i.focus({preventScroll:!0})}}function M(){let t=e.querySelector(`[data-conferencia]`),n=c;t&&(t.hidden=!(n&&n.running),n&&n.running&&b(t,v`${y(`search`)}<span class="grow">${W(n.message)}</span><button class="btn btn-ghost btn-sm" type="button" data-para-conferir>Parar</button>`))}function ee(){clearTimeout(s),o&&(s=setTimeout(async()=>{try{if(c=await S(`/sites/check`),!o)return;if(M(),!c.running){F(c.message,`success`),await p(),o&&A();return}}catch{}ee()},2500))}let N=e=>{r[r.findIndex(t=>t.place_id===e.place_id)]=e,i.set(e.place_id,e)},te=(e,t=``)=>`/leads/${encodeURIComponent(e)}${t}`;async function P(e,t){try{N(await S(te(e,`/call`),t))}catch(e){F(e.message,`error`)}A()}async function re(e,t){try{return N({...i.get(e),...await S(te(e),{method:`PUT`,body:t})}),!0}catch(e){return F(e.message,`error`),!1}}async function ie(e,t){try{let n=await S(te(e,`/whats`),{method:`PUT`,body:{whats:t}});N(n.lead),f.delete(e),F(`WhatsApp salvo.`,`success`)}catch(e){F(e.message,`error`)}A()}e.addEventListener(`click`,async e=>{let t=t=>e.target.closest(t),n=t(`[data-id]`),o=n&&n.dataset.id;if(t(`[data-sit]`))Z.status=t(`[data-sit]`).dataset.sit,a=40,A();else if(t(`[data-mais]`))a+=40,A();else if(t(`[data-copia]`))de(t(`[data-copia]`).dataset.copia,`Copiado`);else if(t(`[data-csv]`))oe();else if(t(`[data-divide]`))ae();else if(t(`[data-para-conferir]`))try{c=await S(`/sites/check/stop`,{method:`POST`}),M()}catch(e){F(e.message,`error`)}else if(t(`[data-conferir]`)){let e=t(`[data-conferir]`);e.disabled=!0;try{let e=await S(`/sites/check`,{method:`POST`});!e.running&&await L(`${e.message} Conferir todos de novo?`,{title:`Conferir sites`,okLabel:`Conferir de novo`})&&(e=await S(`/sites/check`,{method:`POST`,body:{force:!0}})),c=e,M(),e.running&&ee()}catch(e){F(e.message,`error`)}finally{e.disabled=!1}}else if(!o)return;else if(t(`[data-call]`)){let e=t(`[data-call]`).dataset.call;e===`nao_quer`?(u.add(o),A()):P(o,{method:`POST`,body:{result:e}})}else if(t(`[data-porque]`))u.delete(o),P(o,{method:`POST`,body:{result:`nao_quer`,reason:t(`[data-porque]`).dataset.porque}});else if(t(`[data-desfaz]`))P(o,{method:`DELETE`});else if(t(`[data-pede-zap]`)){f.delete(o)||f.add(o),A();let e=T.querySelector(`[data-id="${CSS.escape(o)}"] [name=zap]`);e&&e.focus()}else if(t(`[data-zap-fixo]`))ie(o,i.get(o).phone);else if(t(`[data-visita]`)){let e=i.get(o),t=e.demo||{};window.__snPonte.novaVisita({negocio:e.name||``,whats:e.whatsapp||``,end:e.address||``,cor:t.cor||``,cor2:t.cor2||``})}else if(t(`[data-tira]`)&&await L(`${i.get(o).name} sai das suas listas, com as anotações.`,{title:`Tirar este negócio?`,okLabel:`Tirar`,danger:!0}))try{await S(te(o),{method:`DELETE`}),r=r.filter(e=>e.place_id!==o),i.delete(o),A(),D(`leads`)}catch(e){F(e.message,`error`)}}),e.addEventListener(`submit`,e=>{e.preventDefault();let t=e.target.closest(`[data-id]`);t&&e.target.matches(`[data-zap]`)&&ie(t.dataset.id,e.target.zap.value)}),e.addEventListener(`change`,async e=>{let t=e.target,n=t.closest(`[data-id]`);if(t.matches(`[data-sel]`))Z[t.dataset.sel]=t.value,a=40,A();else if(n)t.matches(`[data-status]`)?(await re(n.dataset.id,{status:t.value}),A()):t.matches(`[data-caller]`)?(await re(n.dataset.id,{caller:t.value}),A()):t.matches(`[data-notas]`)&&await re(n.dataset.id,{notes:t.value})&&F(`Anotação salva.`,`success`);else return}),e.addEventListener(`input`,e=>{e.target.matches(`[data-q]`)&&(clearTimeout(l),l=setTimeout(()=>{Z.q=e.target.value.trim().toLowerCase(),a=40,A()},200))});function ae(){let e=C(),t=r.filter(e=>!e.caller),n=[{key:`quais`,label:`Quais negócios`,type:`select`,full:!0,options:[...t.length?[[`sem`,`Os que estão sem ligador (${j(t.length)})`]]:[],[`tela`,`Os que estão no filtro agora (${j(e.length)})`]]},{key:`nomes`,label:`Quem liga`,em:`mais de um nome, separados por vírgula, divide por igual`,type:`text`,full:!0,placeholder:`João, Pedro`}];I({title:`Dividir a lista`,icon:`users`,body:v`<div class="form-grid">${n.map(e=>R(e,e.key===`nomes`?h().join(`, `):``))}</div>`,actions:[{label:`Cancelar`},{label:`Dividir`,cls:`btn-primary`,onClick:async({body:r})=>{let i=z(r,n),a=i.nomes.split(`,`).map(e=>e.trim()).filter(Boolean),o=(i.quais===`sem`?t:e).map(e=>e.place_id);if(!a.length||!o.length)return F(a.length?`Ninguém nesse filtro.`:`Escreva pelo menos um nome.`,`error`),!1;let s=await S(`/leads/assign-caller`,{method:`POST`,body:{action:a.length>1?`distribute`:`assign`,caller:a[0],callers:a,place_ids:o}});return await p(),A(),F(`${q(s.updated,`negócio`,`negócios`)} para ${a.join(`, `)}.`,`success`),!0}}]})}function oe(){let e=C().map(e=>{let t=e.site_check||{},r=e.site_kind?e.site_kind===`Sem site`?`Não tem site`:`Só ${e.site_kind}`:{fraco:`Site fraco: ${(t.reasons||[]).join(`; `)}`,fora:`Site fora do ar`,ok:`Site bom`}[t.grade]||`Tem site`;return[m(e),e.caller||``,e.name||``,e.phone||``,e.whatsapp||``,t.platform?`${r} (loja online: ${t.platform})`:r,e.site||``,e.maps||``,$t(e,n),e.insta?`https://www.instagram.com/${e.insta.replace(/^@/,``)}/`:``,cn(e.hours),(tn.find(([t])=>t===e.status)||[])[1]||e.status,Kt(e.rating),e.reviews??``,e.category||``,e.notes||``]}),t=[Z.lista,Z.caller].filter(e=>e&&e!==`—`).map(e=>e.normalize(`NFD`).toLowerCase().replace(/[^a-z0-9]+/g,`-`).replace(/^-|-$/g,``)).filter(Boolean).join(`-`);fe(`ligacoes${t?`-${t}`:``}-${ne()}.csv`,pe([[`Lista`,`Quem liga`,`Nome`,`Telefone`,`WhatsApp`,`Situação do site`,`Site`,`Google Maps`,`Mensagem pronta no WhatsApp`,`Instagram`,`Horário de hoje`,`Situação`,`Nota`,`Avaliações`,`Categoria`,`Anotação`],...e]))}return A(),{unmount(){o=!1,clearTimeout(s),clearTimeout(l)}}}var un=/* @__PURE__ */ t({fmtSeg:()=>bn,listFromFile:()=>Tn,render:()=>kn});const dn={fila:[``,`na fila`],aprovado:[`good`,`aprovado`],negado:[`serious`,`negado`]},fn={fila:`Na fila`,aprovado:`Aprovados`,negado:`Negados`},pn=[[`novo`,`Novo`],[`contatado`,`Contatado`],[`interessado`,`Interessado`],[`fechado`,`Fechado`],[`perdido`,`Perdido`]],mn=[10,25,50,100];let Q=`todas`,hn=``,gn=``,_n=``,vn=25,yn=`todas`;const bn=e=>(e=Number(e)||0,e>=1e6?`${(e/1e6).toFixed(1).replace(`.`,`,`).replace(/,0$/,``)} mi`:e>=1e3?`${Math.round(e/1e3)} mil`:String(e)),xn=e=>e==null?`—`:`${String(Math.round(e*100)/100).replace(`.`,`,`)}%`,Sn=e=>`https://www.instagram.com/${encodeURIComponent(e)}/`,Cn=e=>`https://ig.me/m/${encodeURIComponent(e)}`,wn=e=>`US$ ${Number(e||0).toFixed(3).replace(`.`,`,`)}`;function Tn(e){let t=String(e||``).replace(/\.(csv|tsv|txt)$/i,``).normalize(`NFC`);return t=t.replace(/^.*?minera[cç][aã]o\s+influ\.?\s*-\s*/i,``),t=t.split(/\s*\[\s*snh\s*bot\s*\]/i)[0],t.replace(/_/g,`/`).replace(/\s+/g,` `).replace(/^[\s-]+|[\s-]+$/g,``).slice(0,60)||`SennaHub`}const En={fila:``,aprovado:`ok`,negado:`ruim`},Dn=e=>e.verdict===`aprovado`||e.reason===`decidido à mão`?``:e.reason;function On(e,t){let n=e.whats[0]||``,r=e.emails[0]||``,i=x(e.pic),a=x(e.link),o=e.checked_at||e.followers,[s,c]=bn(e.followers).split(` `),l=[e.engagement==null?``:`${xn(e.engagement)} de engajamento`,e.last_post_at?`post ${ae(e.last_post_at).replace(/\/\d{4}$/,``)}`:``,e.story?`story aberto`:``].filter(Boolean).join(` · `),u=(e,t,n)=>v`<button class="btn-icon sm" type="button" ${h(e)} title="${n}" aria-label="${n}">${y(t)}</button>`;return v`<li class="gw lg" data-u="${e.username}">
+    <header><h2>${i?v`<img src="${i}" alt="" loading="lazy" referrerpolicy="no-referrer" data-some-se-falhar>`:``}<a class="lk-nome" href="${Sn(e.username)}" target="_blank" rel="noopener noreferrer">@${e.username}</a>${e.verified?v`<span class="selo-v" title="Selo azul">${y(`check-circle`)}<span class="so-leitor">Verificado</span></span>`:``}</h2>
+      <span class="gw-c" title="${e.reason||``}"><i class="pt ${En[e.verdict]||``}"></i>${(dn[e.verdict]||[``,e.verdict])[1]}${e.manual?` à mão`:``}</span></header>
+    <div class="gw-x">${o?v`<p class="gw-n">${s}${c?v`<em>${c}</em>`:``}<small>seguidores</small></p>${l?v`<p class="gw-t">${l}</p>`:``}`:v`<p class="gw-n vazio">Ainda não lido</p>`}
+      <p class="gw-t">${[e.full_name,e.list_name,e.found_via?`veio de @${e.found_via}`:``].filter(Boolean).join(` · `)}</p>${Dn(e)?v`<p class="gw-t alerta">${Dn(e)}</p>`:``}
+      <div class="gw-v"><div class="lg-b">${n?v`<a class="btn btn-secondary btn-sm" href="https://wa.me/${n}" target="_blank" rel="noopener noreferrer">${y(`whats`)}${J(n)}</a>`:``}
+          ${r?v`<button class="btn btn-secondary btn-sm mail" type="button" data-copy="${r}" title="Copiar o e-mail">${y(`mail`)}<span>${r}</span></button>`:``}
+          ${e.verdict===`aprovado`?``:v`<button class="btn btn-secondary btn-sm" type="button" data-set="aprovado">${y(`check`)}Aprovar</button>`}
+          ${e.verdict===`fila`?v`<button class="btn btn-ghost btn-sm" type="button" data-set="negado">${y(`x`)}Negar</button>`:``}
+          ${e.verdict===`aprovado`&&!n&&!r?v`<a class="btn btn-secondary btn-sm" href="${Cn(e.username)}" target="_blank" rel="noopener noreferrer">${y(`insta`)}Abrir o Direct</a>`:``}</div>
+        ${e.notes||t?v`<div class="lg-n"><textarea class="input" data-notes rows="1" placeholder="Anotação" aria-label="Anotação de @${e.username}">${e.notes}</textarea></div>`:``}
+        <div class="lg-e"><select class="input" data-status aria-label="Situação de @${e.username}">${pn.map(([t,n])=>v`<option value="${t}" ${e.status===t?`selected`:``}>${n}</option>`)}</select>
+          <span class="lg-i">${e.verdict===`aprovado`&&!n&&!r?``:v`<a class="btn-icon sm" href="${Cn(e.username)}" target="_blank" rel="noopener noreferrer" title="Abrir o Direct" aria-label="Direct de @${e.username}">${y(`insta`)}</a>`}${a?v`<a class="btn-icon sm" href="${a}" target="_blank" rel="noopener noreferrer" title="Link da bio" aria-label="Link da bio">${y(`link`)}</a>`:``}
+            ${e.verdict===`fila`?``:u(`data-set="fila"`,`refresh`,`Ler o perfil de novo`)}${e.notes||t?``:u(`data-notes-open`,`edit`,`Anotar`)}${e.verdict===`aprovado`?u(`data-set="negado"`,`x`,`Negar`):V()?``:u(`data-del`,`trash`,`Apagar @${e.username}`)}</span></div></div></div></li>`}async function kn(e,t={}){let n=t.query&&t.query.get(`lista`);n&&(Q=n,yn=n);let r={items:[],lists:[],counts:{},miner:{},apify_active:0,bands:[],active_days:30,price_usd:.0026},i=48,a=null,o=null,s=!0,c=!1,l=/* @__PURE__ */ new Set,u=()=>{let e=new URLSearchParams;Q!==`todas`&&e.set(`lista`,Q),hn&&e.set(`verdict`,hn),gn&&e.set(`contato`,gn),_n.trim()&&e.set(`q`,_n.trim());let t=e.toString();return t?`?${t}`:``},d=async()=>{try{r=await S(`/influencers${u()}`)}catch(e){F(e.message,`error`)}Q!==`todas`&&!r.lists.some(e=>e.name===Q)&&(Q=`todas`)};function f(){let e=r.miner||{},t=r.counts||{};if(e.running){let t=e.total?Math.min(100,Math.round((e.done||0)/e.total*100)):0;return v`<section class="card correndo noite">${H(`Lendo`)}<div class="grow"><h2>${q(e.total||0,`perfil`,`perfis`)}</h2><p class="correndo-msg">${W(e.message||`Começando…`)}</p>
+        <div class="fio g azul" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${t}" aria-label="Andamento"><i style="width:${t}%"></i></div>
+        <button class="btn btn-secondary btn-sm" type="button" data-stop>${y(`stop`)}Parar</button></div></section>`}let n=yn===`todas`?t.fila||0:(r.lists.find(e=>e.name===yn)||{}).fila||0,i=Math.min(vn,n);return v`<section class="card fila-g"><header class="card-head"><h3>Ler agora</h3>${r.apify_active&&n?v`<span class="gw-c">usa ${wn(i*(r.price_usd||.0026))} do crédito grátis</span>`:``}</header>
+      ${r.apify_active?``:v`<p class="status-line warning">${y(`alert`)}<span>Nenhuma conta da Apify ligada. ${V()?`Peça ao João para ligar uma.`:v`<a href="#/radar/email/contatos?apify=1">Ligar uma conta grátis</a>`}</span></p>`}
+      ${e.status===`error`&&e.message?v`<p class="status-line warning">${y(`alert`)}<span>${e.message}</span></p>`:``}
+      <div class="fila-n"><p class="gw-n">${j(i)}<small>${n?`de ${j(n)} na fila`:`nada na fila`}</small></p>
+        <div class="pills" role="group" aria-label="Quantos agora">${mn.map(e=>v`<button class="pill ${vn===e?`active`:``}" type="button" data-batch="${e}" aria-pressed="${vn===e}">${e}</button>`)}</div></div>
+      <div class="acao-linha"><button class="btn btn-primary btn-lg" type="button" data-mine ${n&&r.apify_active?``:`disabled`}>${y(`play`)}${n?`Ler ${q(i,`perfil`,`perfis`)}`:`Nada na fila`}</button>
+        <select class="input" data-mine-list aria-label="Lista"><option value="todas" ${yn===`todas`?`selected`:``}>Todas as listas (${j(t.fila||0)})</option>
+          ${r.lists.map(e=>v`<option value="${e.name}" ${yn===e.name?`selected`:``}>${e.name} (${j(e.fila)})</option>`)}</select></div>
+      <details class="mais" ${c?`open`:``}><summary>Como ele decide</summary><ul class="regras">
+        ${r.bands.map(e=>v`<li>${bn(e.de)} a ${bn(e.ate)} seguidores: engajamento acima de ${xn(e.eng)}${e.contato?` e com WhatsApp ou e-mail`:``}.</li>`)}
+        <li>Precisa estar ativo: story aberto ou post nos últimos ${r.active_days} dias.</li>
+        <li>Quando aprova, as contas parecidas que o Instagram mostra entram na fila (até 15 por perfil).</li>
+        <li>O que você aprovar ou negar à mão não muda sozinho.</li></ul></details></section>`}function p(){let e=r.auto;if(!e)return``;let t=(r.miner||{}).status===`error`,n=Math.max(1,Math.round(e.proxima_em/60)),i=Math.max(1,Math.round(e.pausa/60)),a={desligado:e.motivo||`Lê ${e.lote}, espera ${i} min e segue, até o limite do dia.`,lendo:`Lendo agora.`,limite:`Limite de hoje batido. Amanhã ele continua.`,credito:`O crédito grátis acabou. Ele volta quando renovar.`,fila:`Fila vazia. Ele segue quando entrar @ novo.`,espera:`${t?`A última rodada falhou. Tenta de novo`:`Próxima rodada`} em ${n} min.`,ja:`Começando a próxima rodada.`}[e.fase];return v`<section class="gw sozinho ${e.on?`ligado`:``}" aria-label="Ler sozinho"><header><h2>Sozinho</h2><button class="chave" type="button" role="switch" aria-checked="${e.on?`true`:`false`}" aria-label="Ler a fila sozinho" data-auto></button></header>
+      <div class="gw-x"><p class="gw-n">${j(e.hoje)}<small>de ${j(e.por_dia)} hoje</small></p><p class="gw-t ${e.motivo||e.fase===`credito`||t&&e.fase===`espera`?`alerta`:``}" aria-live="polite">${a}</p>
+        <div class="pills quatro" role="group" aria-label="Limite por dia">${e.tetos.map(t=>v`<button class="pill ${e.por_dia===t?`active`:``}" type="button" data-teto="${t}" aria-pressed="${e.por_dia===t}">${t}</button>`)}</div>
+        <div class="gw-v">${xe(Math.min(e.hoje,e.por_dia),e.por_dia)}</div></div></section>`}function m(){let t=r.counts||{},n=(t.total||0)-(t.fila||0),i=e.querySelector(`.fila-g .mais`);i&&(c=i.open),b(e.querySelector(`[data-nums]`),t.total?v`<div class="nus card">${Y(j(t.fila||0),`na fila`,`de ${q(t.total,`perfil`,`perfis`)}`)}${Y(j(t.aprovado||0),`aprovados`,n?`${A(t.aprovado/n*100,0)} dos lidos`:`ninguém lido ainda`)}${Y(j(t.wpp||0),`com WhatsApp`,`achado na bio ou nos links`)}${Y(j(t.email||0),`com e-mail`,t.direct?`${j(t.direct)} só pelo Direct`:``)}</div>`:``),b(e.querySelector(`[data-fila]`),t.total?v`<div class="busca-g">${f()}${p()}</div>`:``)}function h(){let t=r.counts||{},n=r.items||[],a=r.lists.find(e=>e.name===Q),o=a?{fila:a.fila,aprovado:a.aprovado,negado:a.negado,total:a.total}:t;b(e.querySelector(`[data-lista]`),v`
+      ${t.total?v`<div class="filtros"><select class="input" data-lista-sel aria-label="Lista"><option value="todas">Todas as listas (${j(t.total)})</option>${r.lists.map(e=>v`<option value="${e.name}" ${Q===e.name?`selected`:``}>${e.name} (${j(e.total)})</option>`)}</select>
+          <div class="pills" role="group" aria-label="Resultado">${[[``,`Todos`],...Object.entries(fn)].map(([e,t])=>v`<button class="pill ${hn===e?`active`:``}" type="button" data-verdict="${e}" aria-pressed="${hn===e}">${t} <span class="n">${j(o[e||`total`]||0)}</span></button>`)}</div>
+          <label class="search-box">${y(`search`)}<input type="search" data-search aria-label="Procurar influenciador" placeholder="@, nome ou bio" value="${_n}"></label></div>
+        <div class="filtros"><div class="pills" role="group" aria-label="Contato">${[[``,`Qualquer contato`],[`wpp`,`WhatsApp`],[`email`,`E-mail`],[`direct`,`Só Direct`]].map(([e,t])=>v`<button class="pill ${gn===e?`active`:``}" type="button" data-contato="${e}" aria-pressed="${gn===e}">${t}</button>`)}</div>
+          <button class="btn btn-ghost btn-sm" type="button" data-to-email title="Os aprovados que têm e-mail viram contatos do E-mail">${y(`mail`)}Aprovados para o e-mail</button><button class="btn btn-ghost btn-sm" type="button" data-csv>${y(`download`)}Baixar lista</button></div>`:``}
+      ${n.length?v`<ul class="gd tres">${n.slice(0,i).map(e=>On(e,l.has(e.username)))}</ul>
+          ${n.length>i?v`<div class="paginas"><button class="btn btn-secondary btn-sm" type="button" data-more>Mostrar mais ${j(Math.min(48,n.length-i))} de ${j(n.length)}</button></div>`:``}`:v`<div class="card">${t.total?v`<p class="muted">Ninguém com esse filtro.</p>`:B({ic:`star`,title:`Nenhum influenciador ainda`,text:`No Google Planilhas, use Arquivo, Fazer download, CSV (um por aba) e importe aqui. Ou cole os @.`,button:v`<button class="btn btn-primary" type="button" data-import>Importar planilhas</button>`})}</div>`}`)}function g(){e.querySelector(`[data-lista]`)||b(e,v`<div class="page-head"><div><h1 class="longo">Influenciadores</h1><p class="sub">Lê o perfil público de cada @, mede o engajamento e acha o WhatsApp e o e-mail.</p></div>
+        <div class="head-actions"><button class="btn btn-secondary" type="button" data-add>${y(`plus`)}Colar @</button><button class="btn btn-primary" type="button" data-import>${y(`upload`)}Importar planilhas</button><input type="file" data-file accept=".csv,text/csv,.tsv,.txt" multiple hidden></div></div>
+        <div data-nums></div><div data-fila></div><div data-lista></div>`),m(),h()}let _=e=>!!e&&e.contains(document.activeElement)&&document.activeElement.matches(`input, textarea, select`);function x(){if(clearTimeout(a),!s)return;let t=r.miner&&r.miner.running,n=r.auto||{};(t||n.on)&&(a=setTimeout(async()=>{if(s){if(document.hidden)return x();try{let t=await S(`/influencers/mine`);if(!s)return;let n=r.miner&&r.miner.running,i=JSON.stringify([n,r.auto]);r.miner=t,r.auto=t.auto;let a=e.querySelector(`.correndo .brilho`);if(t.running&&n&&a)a.textContent=t.message,e.querySelector(`.correndo .fio i`).style.width=`${t.total?Math.min(100,Math.round((t.done||0)/t.total*100)):0}%`;else if(n&&!t.running){let n=_(e.querySelector(`[data-lista]`));if(await d(),!s)return;m(),n||h(),F(t.message,t.status===`error`?`error`:`success`)}else i!==JSON.stringify([t.running,t.auto])&&!_(e.querySelector(`[data-fila]`))&&m()}catch{}x()}},t?2e3:n.fase===`ja`?3e3:n.fase===`espera`?15e3:6e4))}async function C(e){let t=[...e].filter(e=>e.size>0);if(!t.length)return;let n=document.createElement(`div`);b(n,v`<p class="dim" style="margin-top:0">Cada arquivo vira uma lista. Quem já está em outra lista não é repetido.</p>
       ${t.map((e,t)=>v`<div class="field full" style="margin-bottom:10px"><span>${e.name}</span>
-        <input class="input" data-name="${t}" value="${Zt(e.name)}" placeholder="Nome da lista"></div>`)}`),z({title:t.length>1?`Importar ${t.length} planilhas`:`Importar planilha`,icon:`upload`,body:n,actions:[{label:`Cancelar`},{label:`Importar`,cls:`btn-primary`,icon:`upload`,onClick:async({body:e})=>{let n=0,r=0,a=0;for(let[i,o]of t.entries()){let s=(e.querySelector(`[data-name="${i}"]`).value||``).trim()||Zt(o.name),c=await S(`/influencers/import`,{method:`POST`,body:{content:await o.text(),filename:o.name,list_name:s}});n+=c.added,r+=c.updated,a+=c.other_list,Z=t.length===1?c.list_name:`todas`}I(`${n} perfis novos${r?`, ${r} completados`:``}${a?`, ${a} já estavam em outra lista`:``}.`,`success`),Ht=``,Ut=``,Wt=``,i=150,await l(),d()}}]})}function m(){let e=document.createElement(`div`);b(e,v`<div class="field full"><span>Os @ (um por linha, ou link do perfil)</span>
+        <input class="input" data-name="${t}" value="${Tn(e.name)}" placeholder="Nome da lista"></div>`)}`),I({title:t.length>1?`Importar ${t.length} planilhas`:`Importar planilha`,icon:`upload`,body:n,actions:[{label:`Cancelar`},{label:`Importar`,cls:`btn-primary`,icon:`upload`,onClick:async({body:e})=>{let n=0,r=0,a=0;for(let[i,o]of t.entries()){let s=(e.querySelector(`[data-name="${i}"]`).value||``).trim()||Tn(o.name),c=await S(`/influencers/import`,{method:`POST`,body:{content:await o.text(),filename:o.name,list_name:s}});n+=c.added,r+=c.updated,a+=c.other_list,Q=t.length===1?c.list_name:`todas`}F(`${n} perfis novos${r?`, ${r} completados`:``}${a?`, ${a} já estavam em outra lista`:``}.`,`success`),hn=``,gn=``,_n=``,i=48,await d(),g()}}]})}function w(){let e=document.createElement(`div`);b(e,v`<div class="field full"><span>Os @ (um por linha, ou link do perfil)</span>
         <textarea class="input" data-h rows="7" placeholder="@perfil&#10;instagram.com/outro_perfil"></textarea></div>
       <div class="field full" style="margin-top:10px"><span>Lista</span>
-        <input class="input" data-l list="influ-listas" value="${Z===`todas`?`Manual`:Z}">
-        <datalist id="influ-listas">${r.lists.map(e=>v`<option value="${e.name}">`)}</datalist></div>`),z({title:`Colar @ na fila`,icon:`plus`,body:e,actions:[{label:`Cancelar`},{label:`Pôr na fila`,cls:`btn-primary`,icon:`plus`,onClick:async({body:e})=>{let t=await S(`/influencers/add`,{method:`POST`,body:{handles:e.querySelector(`[data-h]`).value,list_name:e.querySelector(`[data-l]`).value}});I(`${t.added} novos na fila${t.rows-t.added?` (${t.rows-t.added} já estavam no Radar)`:``}.`,`success`),await l(),d()}}]})}function h(){let e=(r.items||[]).filter(e=>e.verdict===`aprovado`&&e.emails.length).length,t=document.createElement(`div`);b(t,v`<p style="margin-top:0">Os aprovados com e-mail ${Z===`todas`?``:v`da lista <b>${Z}</b>`} vão para
-        <b>Contatos do Instagram</b>, numa lista de e-mail, para você disparar a campanha. Quem já está lá não é repetido.</p>
+        <input class="input" data-l list="influ-listas" value="${Q===`todas`?`Manual`:Q}">
+        <datalist id="influ-listas">${r.lists.map(e=>v`<option value="${e.name}">`)}</datalist></div>`),I({title:`Colar @ na fila`,icon:`plus`,body:e,actions:[{label:`Cancelar`},{label:`Pôr na fila`,cls:`btn-primary`,icon:`plus`,onClick:async({body:e})=>{let t=await S(`/influencers/add`,{method:`POST`,body:{handles:e.querySelector(`[data-h]`).value,list_name:e.querySelector(`[data-l]`).value}});F(`${t.added} novos na fila${t.rows-t.added?` (${t.rows-t.added} já estavam no Radar)`:``}.`,`success`),await d(),g()}}]})}function T(){let e=(r.items||[]).filter(e=>e.verdict===`aprovado`&&e.emails.length).length,t=document.createElement(`div`);b(t,v`<p style="margin-top:0">Os aprovados com e-mail ${Q===`todas`?``:v`da lista <b>${Q}</b>`} vão para
+        os contatos do <b>E-mail</b>, prontos para um envio. Quem já está lá não entra de novo.</p>
       <p class="dim">${e} aprovados com e-mail nesta tela.</p>
-      <div class="field full"><span>Lista de e-mail</span><input class="input" data-l value="Influenciadores"></div>`),z({title:`Aprovados para a lista de e-mail`,icon:`send`,body:t,actions:[{label:`Cancelar`},{label:`Mandar para a lista`,cls:`btn-primary`,icon:`send`,onClick:async({body:e})=>{let t=e.querySelector(`[data-l]`).value.trim()||`Influenciadores`,n=await S(`/influencers/to-email`,{method:`POST`,body:{list_name:t,lista:Z}});I(`${n.total_imported} novos em "${t}"${n.skipped_duplicates?` (${n.skipped_duplicates} já estavam lá)`:``}.`,`success`)}}]})}function g(){let e=[[`Perfil`,`Nome`,`Lista`,`Situação`,`Motivo`,`Seguidores`,`Engajamento %`,`Último post`,`WhatsApp`,`E-mail`,`Link da bio`,`Status`,`Notas`,`Veio de`]];(r.items||[]).forEach(t=>e.push([Jt(t.username),t.full_name,t.list_name,(zt[t.verdict]||[])[1]||t.verdict,t.reason,t.followers,t.engagement==null?``:String(t.engagement).replace(`.`,`,`),(t.last_post_at||``).slice(0,10),t.whats.map(e=>`https://wa.me/${e}`).join(` `),t.emails.join(` `),t.link,t.status,t.notes,t.found_via?`@${t.found_via}`:``])),V(`influenciadores-${Z===`todas`?``:Z.toLowerCase().replace(/[^a-z0-9]+/g,`-`)+`-`}${N()}.csv`,ne(e))}let _=async(e,t)=>{let n=await S(`/influencers/${encodeURIComponent(e)}`,{method:`PUT`,body:t}),i=r.items.findIndex(t=>t.username===e);return i>=0&&(r.items[i]=n),n};return e.addEventListener(`click`,async t=>{let n=t.target;if(n.closest(`[data-import]`)){e.querySelector(`[data-file]`).click();return}if(n.closest(`[data-add]`))return m();if(n.closest(`[data-to-email]`))return h();if(n.closest(`[data-csv]`))return g();let a=n.closest(`[data-copy]`);if(a)return B(a.dataset.copy,`E-mail copiado`);let o=n.closest(`[data-batch]`);if(o)return Gt=Number(o.dataset.batch),d();if(n.closest(`[data-mine]`)){try{r.miner=await S(`/influencers/mine`,{method:`POST`,body:{batch:Gt,list_name:Q}}),d(),f()}catch(e){I(e.message,`error`)}return}if(n.closest(`[data-stop]`)){try{r.miner=await S(`/influencers/mine/stop`,{method:`POST`,body:{}});let t=e.querySelector(`[data-miner-msg]`);t&&(t.textContent=r.miner.message)}catch(e){I(e.message,`error`)}return}let c=n.closest(`[data-lista]`);if(c)return Z=c.dataset.lista,i=150,await l(),d();let u=n.closest(`[data-verdict]`);if(u)return Ht=u.dataset.verdict,i=150,await l(),d();let p=n.closest(`[data-contato]`);if(p)return Ut=p.dataset.contato,i=150,await l(),d();if(n.closest(`[data-more]`))return i+=150,d();let v=n.closest(`[data-u]`);if(!v)return;let y=v.dataset.u;if(n.closest(`[data-notes-open]`)){s.add(y),d();let t=e.querySelector(`[data-u="${CSS.escape(y)}"] [data-notes]`);t&&t.focus();return}let b=n.closest(`[data-set]`);if(b)try{await _(y,{verdict:b.dataset.set}),await l(),d()}catch(e){I(e.message,`error`)}else if(n.closest(`[data-del]`)){if(!await te(`Apagar @${y} da lista? (Se ele aparecer de novo numa planilha, volta como novo.)`,{title:`Apagar perfil`,okLabel:`Apagar`,danger:!0}))return;try{await S(`/influencers/${encodeURIComponent(y)}`,{method:`DELETE`}),await l(),d()}catch(e){I(e.message,`error`)}}}),e.addEventListener(`change`,async e=>{let t=e.target;if(t.matches(`[data-file]`)){let e=t.files;await p(e),t.value=``;return}if(t.matches(`[data-mine-list]`))return Q=t.value,d();let n=t.closest(`[data-u]`);if(n)try{t.matches(`[data-status]`)&&(await _(n.dataset.u,{status:t.value}),I(`Status salvo.`,`success`)),t.matches(`[data-notes]`)&&(await _(n.dataset.u,{notes:t.value}),I(`Notas salvas.`,`success`))}catch(e){I(e.message,`error`)}}),e.addEventListener(`input`,t=>{t.target.matches(`[data-search]`)&&(Wt=t.target.value,clearTimeout(o),o=setTimeout(async()=>{let n=t.target.selectionStart;i=150,await l(),d();let r=e.querySelector(`[data-search]`);r&&(r.focus(),r.setSelectionRange(n,n))},350))}),await l(),d(),r.miner&&r.miner.running&&f(),{unmount(){a&&clearInterval(a),a=null,clearTimeout(o)}}}const rn=[[/^\/$/,ie,`/`,`Raspador`,`radar`,`Clientes`],[/^\/influenciadores$/,Rt,`/influenciadores`,`Influenciadores`,`star`,`Clientes`],[/^\/site$/,ct,`/site`,`Sites dos clientes`,`image`,`Clientes`],[/^\/site-clinica$/,xt,`/site-clinica`,`Site de clínica`,`sparkles`,`Mostrar ao cliente`],[/^\/checkout$/,Et,`/checkout`,`Página de pagamento`,`wallet`,`Mostrar ao cliente`],[/^\/clientes$/,Oe,`/clientes`,`Lista de ligações`,`user`,`E-mail e Instagram`],[/^\/email-leads$/,Ot,`/email-leads`,`Contatos do Instagram`,`user`,`E-mail e Instagram`],[/^\/disparo$/,Pt,`/disparo`,`Enviar e-mails`,`send`,`E-mail e Instagram`],[/^\/inbox$/,It,`/inbox`,`Respostas`,`chat`,`E-mail e Instagram`],[/^\/modelos$/,Mt,`/modelos`,`Modelos de e-mail`,`edit`,`E-mail e Instagram`],[/^\/(contas|email-accounts|inboxes)$/,At,`/contas`,`Contas de e-mail`,`layers`,`E-mail e Instagram`],[/^\/importar$/,Ye,`/importar`,`Importar do Maps`,``,``],[/^\/config$/,qe,`/config`,`Ajustes`,`sliders`,`Sistema`]],an=/* @__PURE__ */ new Set([`/`,`/influenciadores`,`/site`,`/site-clinica`,`/clientes`,`/importar`]),on=e=>!H()||an.has(e[2]),sn=rn.filter(e=>e[4]&&on(e)).map(([,,e,t,n,r])=>({caminho:e,nome:t,ic:n,grupo:r}));let $=null,cn=0,ln=null;async function un(e,t){let n=String(t||`/`).split(`?`)[0].replace(/\/+$/,``)||`/`,r=rn.find(([e])=>e.test(n))||rn[0],i=on(r)?r:rn[0];if(ee(),$&&$.unmount)try{$.unmount()}catch{}$=null;let a=++cn,s=document.createElement(`div`);if(s.className=`page`,e.replaceChildren(s),ln||=o().catch(e=>{ln=null,console.warn(e)}),await ln,a!==cn)return i[2];try{let e=await i[1].render(s,{query:new URLSearchParams(String(t||``).split(`?`)[1]||``)});a===cn&&($=e||{})}catch(n){if(a!==cn)return i[2];console.error(n),b(s,v`<div class="card"><div class="empty"><span class="ic">${y(`alert`)}</span><h3>Não consegui abrir esta tela</h3>
-      <p>${n.message||String(n)}</p><button class="btn btn-primary" data-retry>${y(`refresh`)}Tentar de novo</button></div></div>`),s.querySelector(`[data-retry]`).addEventListener(`click`,()=>un(e,t))}return i[2]}function dn(){if(ee(),$&&$.unmount)try{$.unmount()}catch{}$=null,cn+=1}document.addEventListener(`error`,e=>{let t=e.target;t&&t.tagName===`IMG`&&t.hasAttribute(`data-some-se-falhar`)&&(t.style.display=`none`)},!0),E(e=>{try{window.__snPonte.mudou(`radar`,e)}catch{}});export{sn as MENU,un as mostra,dn as sai};
+      <div class="field full"><span>Lista de e-mail</span><input class="input" data-l value="Influenciadores"></div>`),I({title:`Aprovados para a lista de e-mail`,icon:`send`,body:t,actions:[{label:`Cancelar`},{label:`Mandar para a lista`,cls:`btn-primary`,icon:`send`,onClick:async({body:e})=>{let t=e.querySelector(`[data-l]`).value.trim()||`Influenciadores`,n=await S(`/influencers/to-email`,{method:`POST`,body:{list_name:t,lista:Q}});F(`${n.total_imported} novos em "${t}"${n.skipped_duplicates?` (${n.skipped_duplicates} já estavam lá)`:``}.`,`success`)}}]})}function E(){let e=[[`Perfil`,`Nome`,`Lista`,`Situação`,`Motivo`,`Seguidores`,`Engajamento %`,`Último post`,`WhatsApp`,`E-mail`,`Link da bio`,`Status`,`Notas`,`Veio de`]];(r.items||[]).forEach(t=>e.push([Sn(t.username),t.full_name,t.list_name,(dn[t.verdict]||[])[1]||t.verdict,t.reason,t.followers,t.engagement==null?``:String(t.engagement).replace(`.`,`,`),(t.last_post_at||``).slice(0,10),t.whats.map(e=>`https://wa.me/${e}`).join(` `),t.emails.join(` `),t.link,t.status,t.notes,t.found_via?`@${t.found_via}`:``])),fe(`influenciadores-${Q===`todas`?``:Q.toLowerCase().replace(/[^a-z0-9]+/g,`-`)+`-`}${ne()}.csv`,pe(e))}let D=async(e,t)=>{let n=await S(`/influencers/${encodeURIComponent(e)}`,{method:`PUT`,body:t}),i=r.items.findIndex(t=>t.username===e);return i>=0&&(r.items[i]=n),n};e.addEventListener(`click`,async t=>{let n=t.target;if(n.closest(`[data-import]`)){e.querySelector(`[data-file]`).click();return}if(n.closest(`[data-add]`))return w();if(n.closest(`[data-to-email]`))return T();if(n.closest(`[data-csv]`))return E();let a=n.closest(`[data-copy]`);if(a)return de(a.dataset.copy,`E-mail copiado`);let o=n.closest(`[data-batch]`);if(o)return vn=Number(o.dataset.batch),m();if(n.closest(`[data-mine]`)){try{r.miner=await S(`/influencers/mine`,{method:`POST`,body:{batch:vn,list_name:yn}}),r.auto=r.miner.auto,m(),x()}catch(e){F(e.message,`error`)}return}if(n.closest(`[data-stop]`)){try{r.miner=await S(`/influencers/mine/stop`,{method:`POST`,body:{}}),r.auto=r.miner.auto,m(),x()}catch(e){F(e.message,`error`)}return}let s=n.closest(`[data-auto]`),c=n.closest(`[data-teto]`);if(s||c){try{r.miner=await S(`/influencers/mine/auto`,{method:`POST`,body:s?{on:!r.auto.on}:{por_dia:Number(c.dataset.teto)}}),r.auto=r.miner.auto,m(),x();let t=e.querySelector(s?`[data-auto]`:`[data-teto="${c.dataset.teto}"]`);t&&t.focus(),s&&F(r.auto.on?`Ligado. Pode fechar a tela: ele lê no servidor.`:`Desligado. Ele não começa outra rodada.`,`success`)}catch(e){F(e.message,`error`)}return}let u=n.closest(`[data-verdict]`);if(u)return hn=u.dataset.verdict,i=48,await d(),g();let f=n.closest(`[data-contato]`);if(f)return gn=f.dataset.contato,i=48,await d(),g();if(n.closest(`[data-more]`))return i+=48,g();let p=n.closest(`[data-u]`);if(!p)return;let h=p.dataset.u;if(n.closest(`[data-notes-open]`)){l.add(h),g();let t=e.querySelector(`[data-u="${CSS.escape(h)}"] [data-notes]`);t&&t.focus();return}let _=n.closest(`[data-set]`);if(_)try{await D(h,{verdict:_.dataset.set}),await d(),g()}catch(e){F(e.message,`error`)}else if(n.closest(`[data-del]`)){if(!await L(`Apagar @${h} da lista? (Se ele aparecer de novo numa planilha, volta como novo.)`,{title:`Apagar perfil`,okLabel:`Apagar`,danger:!0}))return;try{await S(`/influencers/${encodeURIComponent(h)}`,{method:`DELETE`}),await d(),g()}catch(e){F(e.message,`error`)}}}),e.addEventListener(`change`,async e=>{let t=e.target;if(t.matches(`[data-file]`)){let e=t.files;await C(e),t.value=``;return}if(t.matches(`[data-mine-list]`))return yn=t.value,m();if(t.matches(`[data-lista-sel]`))return Q=t.value,i=48,await d(),g();let n=t.closest(`[data-u]`);if(n)try{t.matches(`[data-status]`)&&(await D(n.dataset.u,{status:t.value}),F(`Status salvo.`,`success`)),t.matches(`[data-notes]`)&&(await D(n.dataset.u,{notes:t.value}),F(`Notas salvas.`,`success`))}catch(e){F(e.message,`error`)}}),e.addEventListener(`input`,t=>{t.target.matches(`[data-search]`)&&(_n=t.target.value,clearTimeout(o),o=setTimeout(async()=>{let n=t.target.selectionStart;i=48,await d(),g();let r=e.querySelector(`[data-search]`);r&&(r.focus(),r.setSelectionRange(n,n))},350))}),b(e,U(`Abrindo`)),await d(),g();let O=Se(e);return x(),{unmount(){s=!1,clearTimeout(a),clearTimeout(o),O()}}}var An=/* @__PURE__ */ t({render:()=>jn});async function jn(e){b(e,v`
+    <div class="page-head"><div><h1>Página de pagamento</h1><p class="sub">O link que você manda para o cliente pagar.</p></div>
+      <div class="head-actions"><a class="btn btn-secondary" id="btn-open-gh" href="https://theboyxd.github.io/cardapio/checkout/" target="_blank" rel="noopener">${y(`external`)}Abrir a página</a>
+        <button class="btn btn-primary" id="btn-publish-checkout" type="button">${y(`upload`)}Publicar</button></div></div>
+    <div class="pgto">
+      <div class="pgto-c">
+        <section class="card"><header class="card-head"><h3>Chave da YuvexPay</h3><span class="badge" id="yvx-status-badge">Verificando…</span></header>
+          <div class="liga-f"><input type="password" class="input" id="inp-yvx-key" placeholder="ypk_live_… ou ypk_test_…" aria-label="Chave da YuvexPay" autocomplete="off"><button class="btn btn-primary" id="btn-save-yvx-key" type="button">Salvar</button></div>
+          <p class="hint">Fica em <a href="https://app.yuvexpay.com" target="_blank" rel="noopener">app.yuvexpay.com</a>, Configurações, Chaves de API.</p>
+          <div id="yvx-account-info" class="hint"></div></section>
+        <section class="card"><header class="card-head"><h3>O que aparece</h3></header>
+          <form id="form-checkout-cfg"><div class="form-grid">
+            <div class="field"><span><label for="cfg-product-name">Nome do produto</label></span><input type="text" class="input" id="cfg-product-name" placeholder="Site Profissional Completo"></div>
+            <div class="field"><span><label for="cfg-amount">Valor (R$)</label></span><input type="number" step="0.01" min="0.01" class="input" id="cfg-amount" placeholder="597.00"></div>
+            <div class="field full"><span><label for="cfg-product-sub">Texto abaixo do preço</label></span><input type="text" class="input" id="cfg-product-sub" placeholder="Site no ar, cardápio digital e botão do WhatsApp"></div>
+            <div class="field full"><span><label for="cfg-completion-url">Para onde vai depois de pagar</label><em>opcional</em></span><input type="url" class="input" id="cfg-completion-url" placeholder="https://"></div>
+            <label class="check full"><input type="checkbox" id="cfg-embed-key"><span>Pôr a chave restrita na página pública (a cobrança nasce direto do link)</span></label></div>
+            <div class="acao-linha"><button type="submit" class="btn btn-primary">${y(`check`)}Salvar</button><button type="button" class="btn btn-ghost" id="btn-refresh-preview">${y(`refresh`)}Atualizar a prévia</button></div></form></section>
+        <section class="card"><header class="card-head"><h3>Link para um cliente</h3></header>
+          <div class="form-grid"><div class="field"><span><label for="lnk-empresa">Nome da empresa</label></span><input type="text" class="input" id="lnk-empresa" placeholder="Pizzaria Bella"></div>
+            <div class="field"><span><label for="lnk-valor">Valor (R$)</label></span><input type="number" step="0.01" class="input" id="lnk-valor" placeholder="597.00"></div></div>
+          <div class="liga-f"><input type="text" class="input" id="lnk-result" readonly aria-label="Link pronto"><button type="button" class="btn btn-primary" id="btn-copy-link">${y(`copy`)}Copiar</button></div></section>
+      </div>
+      <div class="pgto-c">
+        <section class="card pgto-p"><header class="card-head"><h3>Prévia</h3><a class="gw-c" id="lnk-local-preview" href="${d()}checkout.html?v=${Date.now()}" target="_blank" rel="noopener">Abrir em outra aba${y(`external`)}</a></header>
+          <iframe id="checkout-preview-frame" src="${d()}checkout.html?v=${Date.now()}" title="Prévia da página de pagamento"></iframe></section>
+        <section class="card"><header class="card-head"><h3>Pagamentos recentes</h3><button type="button" class="btn-icon sm" id="btn-reload-payments" title="Atualizar" aria-label="Atualizar os pagamentos">${y(`refresh`)}</button></header>
+          <div id="yvx-payments-list" class="hint">Carregando…</div></section>
+      </div>
+    </div>`);let t=`https://theboyxd.github.io/cardapio/checkout/`;function n(){let n=new URL(t),r=(f(`#lnk-empresa`,e).value||``).trim(),i=(f(`#lnk-valor`,e).value||``).trim();r&&n.searchParams.set(`empresa`,r),i&&n.searchParams.set(`valor`,i),f(`#lnk-result`,e).value=n.toString()}async function r(){try{let r=await S(`/yuvexpay/account`);if(r.github_checkout_url){t=r.github_checkout_url;let n=r.github_checkout_url.includes(`?`)?`&`:`?`;f(`#btn-open-gh`,e).href=`${r.github_checkout_url}${n}v=${Date.now()}`}if(r.local_checkout_url){let t=r.local_checkout_url.includes(`?`)?`&`:`?`;f(`#lnk-local-preview`,e).href=`${r.local_checkout_url}${t}v=${Date.now()}`}let i=f(`#yvx-status-badge`,e),a=f(`#yvx-account-info`,e),o=(e,t)=>{i.className=`badge ${e}`,i.textContent=t};r.connected?(o(`good`,r.environment===`sandbox`?`ligada, em teste`:`ligada`),a.textContent=`Chave ativa: ${r.masked_key}`):r.has_key?(o(`warning`,`confira a chave`),a.textContent=r.error?`Aviso: ${r.error}`:`Chave salva: ${r.masked_key}`):(o(``,`demonstração`),a.textContent=`Sem a chave, a página abre só como demonstração.`);let s=r.checkout||{};f(`#cfg-product-name`,e).value=s.product_name||`Site Profissional Completo`,f(`#cfg-product-sub`,e).value=s.product_sub||``,f(`#cfg-amount`,e).value=s.amount==null?597:s.amount,f(`#cfg-completion-url`,e).value=s.completion_url||``,f(`#cfg-embed-key`,e).checked=s.embed_key!==!1,f(`#lnk-valor`,e).placeholder=String(s.amount||597),n()}catch(e){F(e.message,`error`)}}async function i(){let t=f(`#yvx-payments-list`,e);try{let e=await S(`/yuvexpay/payments`);if(!e.has_key){t.textContent=`Com a chave salva, as vendas aparecem aqui.`;return}let n=e.payments||[];if(!n.length){t.textContent=`Nenhum pagamento ainda.`;return}b(t,v`<ul class="gw-l">${n.slice(0,10).map(e=>v`<li><div><i class="pt ${/paid|approved|completed|pago/i.test(e.status||``)?`ok`:``}"></i><span>${e.description||e.txId||e.id} · ${e.status}</span><b>${k(e.amount)}</b></div></li>`)}</ul>`)}catch(e){t.textContent=e.message}}f(`#btn-save-yvx-key`,e).addEventListener(`click`,async()=>{let t=(f(`#inp-yvx-key`,e).value||``).trim();try{await S(`/yuvexpay/key`,{method:`POST`,body:{api_key:t}}),f(`#inp-yvx-key`,e).value=``,F(t?`Chave salva.`:`Chave removida.`,`success`),await r(),await i(),f(`#checkout-preview-frame`,e).src=`${d()}checkout.html?v=${Date.now()}`}catch(e){F(e.message,`error`)}});function a(){return{product_name:f(`#cfg-product-name`,e).value,product_sub:f(`#cfg-product-sub`,e).value,amount:parseFloat(f(`#cfg-amount`,e).value||`597`),methods:[`PIX`],completion_url:f(`#cfg-completion-url`,e).value,embed_key:f(`#cfg-embed-key`,e).checked}}f(`#form-checkout-cfg`,e).addEventListener(`submit`,async t=>{t.preventDefault();try{await S(`/yuvexpay/checkout`,{method:`PUT`,body:a()}),F(`Salvo.`,`success`),f(`#checkout-preview-frame`,e).src=`${d()}checkout.html?t=${Date.now()}`,n()}catch(e){F(e.message,`error`)}}),f(`#btn-refresh-preview`,e).addEventListener(`click`,()=>{f(`#checkout-preview-frame`,e).src=`${d()}checkout.html?t=${Date.now()}`}),f(`#btn-publish-checkout`,e).addEventListener(`click`,async()=>{let r=f(`#btn-publish-checkout`,e);r.disabled=!0;try{let r=await S(`/yuvexpay/publish`,{method:`POST`,body:{checkout:a()}});F(`Publicado: ${r.url}`,`success`),r.url&&(t=r.url,f(`#btn-open-gh`,e).href=r.url,n())}catch(e){F(e.message,`error`)}finally{r.disabled=!1}}),[`#lnk-empresa`,`#lnk-valor`].forEach(t=>{f(t,e).addEventListener(`input`,n),f(t,e).addEventListener(`change`,n)}),f(`#btn-copy-link`,e).addEventListener(`click`,async()=>{let t=f(`#lnk-result`,e).value;try{await navigator.clipboard.writeText(t),F(`Link copiado.`,`success`)}catch{f(`#lnk-result`,e).select(),document.execCommand(`copy`),F(`Link copiado.`,`success`)}}),f(`#btn-reload-payments`,e).addEventListener(`click`,i),await r(),await i()}var Mn=/* @__PURE__ */ t({render:()=>Nn});async function Nn(e){let t=await w(!0),n=[{key:`owner_name`,label:`Seu nome`,type:`text`,full:!0},{key:`min_rating`,label:`Nota mínima no Google`,type:`num`},{key:`min_reviews`,label:`Mínimo de avaliações`,type:`int`},{key:`message`,label:`WhatsApp para quem não tem site`,em:`{nome}, {nota}, {avaliacoes}, {categoria}`,type:`textarea`,rows:5,full:!0},{key:`message_site`,label:`WhatsApp para quem já tem site`,type:`textarea`,rows:5,full:!0}];return b(e,v`<div class="page-head"><div><h1>Ajustes</h1><p class="sub">Vale para todos que usam o Radar.</p></div></div>
+    <form class="card" data-form style="max-width:760px"><div class="form-grid">${n.map(e=>R(e,t[e.key]))}</div>
+      <p class="hint" style="margin-top:14px">Estas duas são do botão WhatsApp em Ligações. As dos envios ficam em cada canal.</p>
+      <div class="acao-linha"><button class="btn btn-primary" type="submit">${y(`check`)}Salvar</button></div></form>`),e.querySelector(`[data-form]`).addEventListener(`submit`,async e=>{e.preventDefault();let t=z(e.currentTarget,n);try{await S(`/settings`,{method:`PUT`,body:t}),F(`Salvo.`,`success`),D(`settings`)}catch(e){F(e.message,`error`)}}),{}}const Pn=[[/^\/$/,je,`/`,`Painel`,`chart`],[/^\/buscar$/,We,`/buscar`,`Achar clientes`,`search`],[/^\/listas$/,Xe,`/listas`,`Listas`,`list`],[/^\/whatsapp(\/conversas)?$/,yt,`/whatsapp`,`WhatsApp`,`whats`],[/^\/instagram(\/conversas)?$/,xt,`/instagram`,`Instagram`,`insta`],[/^\/(email(\/\w+)?|disparo|inbox|modelos|email-leads|contas|email-accounts|inboxes)$/,Ht,`/email`,`E-mail`,`mail`],[/^\/clientes$/,en,`/clientes`,`Ligações`,`phone`],[/^\/influenciadores$/,un,`/influenciadores`,`Influenciadores`,`star`],[/^\/checkout$/,An,`/checkout`,`Página de pagamento`,`wallet`],[/^\/config$/,Mn,`/config`,`Ajustes`,`sliders`]],Fn=/* @__PURE__ */ new Set([`/checkout`,`/config`]),In=e=>!V()||!Fn.has(e[2]),Ln=Pn.filter(In).map(([,,e,t,n])=>({caminho:e,nome:t,ic:n})),Rn=/* @__PURE__ */ new Set([en,Ht,An]);let $=null,zn=0,Bn=null;async function Vn(e,t){let n=String(t||`/`).split(`?`)[0].replace(/\/+$/,``)||`/`,r=new URLSearchParams(String(t||``).split(`?`)[1]||``);n===`/`&&r.get(`q`)&&(n=`/buscar`);let i=Pn.find(([e])=>e.test(n))||Pn[0],a=In(i)?i:Pn[0];if(ue(),$&&$.unmount)try{$.unmount()}catch{}$=null;let s=++zn,c=document.createElement(`div`);if(c.className=`page`,e.replaceChildren(c),Bn||=o().catch(e=>{Bn=null,console.warn(e)}),Rn.has(a[1])&&await Bn,s!==zn)return a[2];try{let e=await a[1].render(c,{query:r,caminho:n})||{};s===zn?$=e:e.unmount&&e.unmount()}catch(n){if(s!==zn)return a[2];console.error(n),b(c,v`<div class="card"><div class="empty"><span class="ic">${y(`alert`)}</span><h3>Não consegui abrir esta tela</h3>
+      <p>${n.message||String(n)}</p><button class="btn btn-primary" data-retry>${y(`refresh`)}Tentar de novo</button></div></div>`),c.querySelector(`[data-retry]`).addEventListener(`click`,()=>Vn(e,t))}return a[2]}function Hn(){if(ue(),$&&$.unmount)try{$.unmount()}catch{}$=null,zn+=1}document.addEventListener(`error`,e=>{let t=e.target;t&&t.tagName===`IMG`&&t.hasAttribute(`data-some-se-falhar`)&&(t.style.display=`none`)},!0),E(e=>{try{window.__snPonte.mudou(`radar`,e)}catch{}});export{Ln as MENU,Vn as mostra,Hn as sai};

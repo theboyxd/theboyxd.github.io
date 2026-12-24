@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.star-net.pro https://script.google.com https://script.googleusercontent.com http://127.0.0.1:*; worker-src 'self' blob:; media-src 'self' blob: https://api.star-net.pro http://127.0.0.1:*; frame-src 'self' https: http://127.0.0.1:*; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#08050a">
+<meta name="theme-color" content="#ffffff">
+<script src="tema.js?v=20261223d1"></script>
 <title>Central · Star-net.pro</title>
 <link rel="icon" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
@@ -16,15 +17,16 @@
 <meta name="apple-mobile-web-app-title" content="Star-net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="admin.css?v=20261223s1">
-<link rel="stylesheet" href="apps/apps.css?v=20261223s1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="admin.css?v=20261223d1">
+<link rel="stylesheet" href="apps/apps.css?v=20261223d1">
 </head>
 <body>
-<div id="app"><main class="center"><p class="muted">Carregando o painel…</p></main></div>
+<div id="cena" class="cena noite"><div class="anel" role="status"><i class="anel-luz"></i><span class="anel-tx" aria-hidden="true"><b style="--i:0">A</b><b style="--i:1">b</b><b style="--i:2">r</b><b style="--i:3">i</b><b style="--i:4">n</b><b style="--i:5">d</b><b style="--i:6">o</b></span><span class="so-leitor">Abrindo</span></div></div>
+<div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript><p class="center muted">O painel precisa de JavaScript ligado.</p></noscript>
+<noscript><style>#cena{display:none}</style><p class="center muted">O painel precisa de JavaScript ligado.</p></noscript>
 <script src="qr.js"></script>
-<script type="module" src="admin.js?v=20261223s1"></script>
+<script type="module" src="admin.js?v=20261223d1"></script>
 </body>
 </html>
