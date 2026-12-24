@@ -135,7 +135,10 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--muted);fon
 .app4{--lado:292px;display:grid;grid-template-columns:var(--lado) minmax(0,1fr);min-height:100svh}
 .app4.casa{--lado:46vw}
 .lado{position:sticky;top:0;z-index:3;width:var(--lado);height:100svh;display:flex;flex-direction:column;gap:clamp(16px,3.2vh,30px);padding:26px 14px 22px 30px;overflow:hidden auto;scrollbar-width:none;background:var(--bg);transition:width .55s var(--mola)}.lado::-webkit-scrollbar{display:none}
-.marca{align-self:flex-start;padding:0;border:0;background:none;cursor:pointer;transition:transform .25s var(--mola)}.marca img{display:block;width:34px;height:auto}.marca:hover{transform:scale(1.07)}
+/* a logo da S3nna, preta no claro e branca no escuro, como no kit: a marca inteira ou, onde só cabe ele, o monograma (.s3) */
+.logo{display:block;flex:none;width:106px;aspect-ratio:560/177;background:var(--ink);-webkit-mask:url(marca.webp) center/contain no-repeat;mask:url(marca.webp) center/contain no-repeat;forced-color-adjust:none}
+.logo.s3{width:33px;aspect-ratio:240/207;-webkit-mask-image:url(monograma.webp);mask-image:url(monograma.webp)}
+.marca{align-self:flex-start;padding:0;border:0;background:none;cursor:pointer;transition:transform .25s var(--mola)}.lado .marca{display:grid;align-items:center;flex:none;height:43.297px}.lado .marca .s3{display:none}.marca:hover{transform:scale(1.07)}
 .palavras{display:block;flex:none}
 .palavras .fw{color:var(--apagada);transition:font-size .55s var(--mola),color .2s}
 .palavras .fw[aria-current]{color:var(--ink)}
@@ -165,7 +168,7 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--muted);fon
 
 /* ---- o menu de tela cheia (celular): as mesmas palavras, gigantes, e as telas do app aberto */
 .tr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:clamp(18px,4vh,34px);overflow:auto;padding:max(74px,calc(env(safe-area-inset-top) + 66px)) 20px max(20px,env(safe-area-inset-bottom));background:var(--bg);overscroll-behavior:contain}
-.tr>img{position:absolute;top:max(15px,env(safe-area-inset-top));left:20px;width:27px;height:auto}
+.tr>.logo{position:absolute;top:max(18px,calc(env(safe-area-inset-top) + 3px));left:20px;width:92px}
 .tr-g .fw{font-size:min(calc((100vw - 46px)/5.05),12.6vh,190px);color:var(--apagada)}.tr-g .fw[aria-current]{color:var(--ink)}
 .tr.muitas .tr-g .fw{font-size:min(calc((100vw - 46px)/8.7),8.4vh,96px);color:var(--ink)}.tr.muitas .tr-g .fw[aria-current]{color:var(--acc-hi)}
 .tr-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;margin:0 -10px}
@@ -333,7 +336,7 @@ body.has-viewer{overflow:hidden}
 .login h1 span{white-space:nowrap}.login h1,.pg-hd h1,.jx .page-head h1{word-spacing:.09em}.login h1{font:900 40px/.98 var(--forte);letter-spacing:-.05em;text-transform:uppercase;margin-top:6px}
 .login p{margin:0;line-height:1.6;font-size:13.5px}.login .small{font-size:12.5px}.login .input{background:rgba(255,255,255,.06)}
 .login .btn:not(.primary):not(.ghost){background:rgba(255,255,255,.06)}
-.brand{display:flex;align-items:center;gap:12px}.brand img{width:30px;height:auto}.brand b{font:800 19px/1 var(--forte);letter-spacing:-.03em}.brand b em{font-style:normal;color:var(--faint)}.brand small{display:block;margin-top:5px;font-size:12px;color:var(--faint)}
+.brand{display:flex;align-items:center;min-height:38.204px}.brand .logo{width:112px}
 .qrbox{display:grid;justify-items:center;gap:14px;padding:18px;border-radius:22px;background:var(--panel-2)}.qrbox .qr{width:220px;height:220px;padding:8px;border-radius:16px;background:#fff}
 .secret{width:100%;max-width:300px;padding:12px;border:1px solid var(--line);border-radius:14px;font:400 clamp(16px,4.4vw,19px)/1.6 var(--mono);letter-spacing:.04em;word-spacing:.2em;text-align:center;user-select:all}
 .qr-acts{display:flex;flex-wrap:wrap;gap:8px;width:100%;justify-content:center}.qr-acts .btn{flex:1 1 160px}
@@ -352,7 +355,7 @@ body.has-viewer{overflow:hidden}
   .casa .palavras{margin:0}.casa .palavras .fw{font-size:min(calc((100vw - 38px)/5.05),150px)}
   .btn.sm{min-height:40px}
   .tp{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:60px;padding:max(8px,env(safe-area-inset-top)) 16px 8px 20px;background:var(--bg)}
-  .tp .marca{display:grid;place-items:center start;min-width:40px;min-height:44px;margin-right:-8px}.tp .marca img{width:27px}.tp .nome .fw{min-height:40px;display:flex;align-items:center}.tp .nome{min-width:0;flex:1;display:flex;align-items:center;gap:7px;padding-left:4px}.tp .nome .fw{margin:0;font-size:27px}.tp .nome svg.i{width:15px;height:15px;color:var(--faint);flex:none;transform:rotate(90deg)}
+  .tp .marca{display:grid;place-items:center start;min-width:40px;min-height:44px;margin-right:-8px}.tp .marca .logo:not(.s3),.casa .tp .marca .s3{display:none}.casa .tp .marca .logo:not(.s3){display:block;width:92px}.tp .nome .fw{min-height:40px;display:flex;align-items:center}.tp .nome{min-width:0;flex:1;display:flex;align-items:center;gap:7px;padding-left:4px}.tp .nome .fw{margin:0;font-size:27px}.tp .nome svg.i{width:15px;height:15px;color:var(--faint);flex:none;transform:rotate(90deg)}
   .tp .sc.gpu span{display:none}.tp .sc.gpu:not(.hot){display:none}.tp .sc.gpu{padding:12px 8px}
   .tp .rd{border-color:transparent;background:none;width:40px}.tp .rd.mais{background:var(--acc);color:#fff}
   .casa .tp .nome{visibility:hidden}

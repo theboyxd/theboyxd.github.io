@@ -14,7 +14,7 @@ function destino(url) {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(data.title || 'Star-net', {
+  event.waitUntil(self.registration.showNotification(data.title || 'S3nna', {
     body: data.body || 'Você tem um aviso novo.',
     icon: 'icone.png',
     tag: data.tag || undefined,

@@ -313,10 +313,8 @@ function viewSite(l) {
 
 // ---------------------------------------------------------------- telas
 function porta(...kids) { $app.replaceChildren(h('main', { class: 'center noite porta' }, kids)); fechaCena(); } // login, convite e instalação: a mesma cena do carregando
-function brand(sub) {
-  return h('div', { class: 'brand' }, h('img', { src: 'simbolo.png', alt: '', width: 34, height: 43 }),
-    h('div', {}, h('b', {}, 'Star-net', h('em', { text: '.pro' })), sub ? h('small', { text: sub }) : null));
-}
+const logo = (cls) => h('i', { class: 'logo' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }); // a marca da S3nna; 's3' = o monograma
+const brand = () => h('div', { class: 'brand', role: 'img', 'aria-label': 'S3nna' }, logo());
 function codeInput(onFull) {
   return h('input', {
     class: 'input code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', enterkeyhint: 'go',
@@ -447,7 +445,7 @@ function loginView(msg = '', info = false) {
   }
   const code = codeInput(enviar);
   const form = h('form', { class: 'login', onsubmit: (ev) => { ev.preventDefault(); enviar(); } },
-    brand(), h('h1', {}, 'Central ', h('span', { text: 'Star-net' })),
+    brand(), h('h1', {}, 'Central ', h('span', { text: 'S3nna' })),
     h('p', { class: 'muted', text: 'Abra o Google Authenticator no celular e digite o código de 6 números da Star-net.pro.' }),
     h('label', { class: 'field' }, h('span', { text: 'Código do Authenticator' }), code),
     h('label', { class: 'check' }, lembrar, 'Lembrar este aparelho por 30 dias'), err, btn,
@@ -563,7 +561,7 @@ function emptyView() {
   const inPasta = mk('imp-pasta-input', true); const inArq = mk('imp-arq-input', false);
   const pick = (dir) => (dir ? inPasta : inArq).click();
   porta(h('div', { class: 'login' }, brand(), h('h1', { text: 'O painel ainda está vazio' }),
-    h('p', { class: 'muted', text: 'Para trazer os projetos e os PDFs que já existem, escolha a pasta star-net-admin-dados (no computador, em Documentos/claude). Tudo fica guardado no servidor da Star-net.' }),
+    h('p', { class: 'muted', text: 'Para trazer os projetos e os PDFs que já existem, escolha a pasta star-net-admin-dados (no computador, em Documentos/claude). Tudo fica guardado no servidor da S3nna.' }),
     h('button', { class: 'btn primary', type: 'button', id: 'imp-pasta', onclick: () => pick(true) }, 'Importar a pasta do computador'),
     h('button', { class: 'btn', type: 'button', id: 'imp-arq', onclick: () => pick(false) }, 'Importar arquivos soltos (projetos.json e PDFs)'),
     h('button', { class: 'btn ghost', type: 'button', onclick: async () => { busy('Criando…'); try { await salvarDados({ versao: 1, projetos: [] }); idle(); appView(); } catch (e) { fail(e); } } }, 'Começar do zero'),
@@ -718,7 +716,7 @@ function casca() {
   if (SH && SH.raiz.isConnected) return SH;
   const equipe = PAPEL === 'equipe';
   PAPEL_CARREGADO = PAPEL;
-  const marca = () => h('button', { type: 'button', class: 'marca', title: equipe ? 'Painel' : 'Início', 'aria-label': equipe ? 'Painel' : 'Início', onclick: () => ir(equipe ? 'radar' : 'inicio', true) }, h('img', { src: 'simbolo.png', alt: '', width: 34, height: 43 }));
+  const marca = () => h('button', { type: 'button', class: 'marca', title: equipe ? 'Painel' : 'Início', 'aria-label': equipe ? 'Painel' : 'Início', onclick: () => ir(equipe ? 'radar' : 'inicio', true) }, logo(), logo('s3'));
   const chip = h('span', { class: 'sc', hidden: true }, h('i'), h('span'));
   const gpu = () => h('button', { type: 'button', class: 'sc gpu', hidden: true, onclick: () => ir('ia/conexoes', true) }, h('i'), h('span'));
   const gpus = [gpu(), gpu()];
@@ -789,7 +787,7 @@ function abreMenu() {
     : NAV.map(([id, nome], i) => palavraVira(nome, vai(() => ir(id, true)), i, aqui(id === sec)));
   const pgs = equipe ? [] : paginasDe(sec);
   const el = h('div', { class: 'tr' + (equipe ? ' muitas' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
-    h('img', { src: 'simbolo.png', alt: '' }), h('button', { type: 'button', class: 'rd tr-x', 'aria-label': 'Fechar', onclick: () => fecha() }, ic('x')),
+    logo(), h('button', { type: 'button', class: 'rd tr-x', 'aria-label': 'Fechar', onclick: () => fecha() }, ic('x')),
     h('nav', { class: 'tr-g', 'aria-label': 'Apps' }, grandes),
     pgs.length > 1 ? h('nav', { class: 'tr-t', 'aria-label': 'Telas' }, pgs.map((p) => linhaTela(sec, p, p.caminho === SH.caminho, fecha))) : null,
     h('div', { class: 'tr-f' }, botaoTema('chip2'),

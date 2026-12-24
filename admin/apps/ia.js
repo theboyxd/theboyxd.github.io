@@ -88,7 +88,7 @@ var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],en
     <div class="page-head"><div><h1>${f(`image`)}Biblioteca</h1><p class="sub">${m(t.biblioteca.length)} ${t.biblioteca.length===1?`arquivo gerado`:`arquivos gerados`}. Toque para ver, baixar ou apagar.</p></div></div>
     <div class="ia-filtros"><div class="pills" role="group" aria-label="Tipo">${fe.map(([e,t])=>d`<button type="button" class="pill ${n===e?`active`:``}" data-tipo="${e}">${t}</button>`)}</div>
       ${t.modelos.length>1?d`<select class="input" data-modelo aria-label="Modelo"><option value="">Todas as modelos</option>${t.modelos.map(e=>d`<option value="${e.id}" ${e.id===r?c(`selected`):``}>${e.nome}</option>`)}</select>`:``}</div>
-    <div data-grade></div>`);o(),a();async function s(e){let n=M(e.arquivo),r=`${N(e.modelo)||`star-net`}-${(e.criada||``).slice(0,10)}`,i=t.modelos.find(t=>t.id===e.modelo),s=i&&e.tipo!==`video`&&!(i.refs||[]).includes(e.arquivo)&&(i.refs||[]).length<8,c=document.createElement(`div`);p(c,d`<div class="ia-ver">${j(e.arquivo)?d`<video src="${n}" controls playsinline preload="metadata"></video>`:d`<img src="${n}" alt="">`}</div>
+    <div data-grade></div>`);o(),a();async function s(e){let n=M(e.arquivo),r=`${N(e.modelo)||`s3nna`}-${(e.criada||``).slice(0,10)}`,i=t.modelos.find(t=>t.id===e.modelo),s=i&&e.tipo!==`video`&&!(i.refs||[]).includes(e.arquivo)&&(i.refs||[]).length<8,c=document.createElement(`div`);p(c,d`<div class="ia-ver">${j(e.arquivo)?d`<video src="${n}" controls playsinline preload="metadata"></video>`:d`<img src="${n}" alt="">`}</div>
       <div class="ia-info"><p><b>${H[e.tipo]||`Arquivo`}</b>${N(e.modelo)?` de `+N(e.modelo):``} · ${U(e.criada)} · ${pe(e.tamanho||0)}</p>
         ${e.prompt?d`<p class="muted">${e.prompt}</p>`:``}
         <div class="ia-ver-acts"><a class="btn btn-primary" href="${M(e.arquivo,r)}" download>${f(`download`)}Baixar</a>
@@ -129,7 +129,7 @@ var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],en
       ${e.aviso?d`<div class="status-line warning">${f(`alert`)}<span>${e.aviso}</span></div>`:``}
       <details class="ia-ajuda" ${e.configurado?``:c(`open`)}><summary>Como criar a chave (restrita)</summary><ol class="steps">
         <li>Entre em <a href="https://console.runpod.io/user/credentials" target="_blank" rel="noopener noreferrer">console.runpod.io/user/credentials</a>, aba <b>API Keys</b>, e toque em <b>Create API Key</b>.</li>
-        <li>Dê um nome (por exemplo, Central Star-net) e escolha a permissão <b>Restricted</b>, não a total.</li>
+        <li>Dê um nome (por exemplo, Central S3nna) e escolha a permissão <b>Restricted</b>, não a total.</li>
         <li>Marque <b>Read/Write</b> em <b>Pods</b> e em <b>Network Volumes</b>; em <b>Billing</b>, <b>Read Only</b> (deixa a Central mostrar seu saldo). O resto fica em <b>None</b>.</li>
         <li>Toque em <b>Create</b> e copie a chave (ela só aparece uma vez). Cole acima, toque em <b>Salvar chave</b> e depois em <b>Testar</b>.</li>
         <li>Se aparecer "sem permissão" depois, volte na chave e marque só o que faltou.</li></ol></details>
@@ -152,7 +152,7 @@ var e=Object.defineProperty,t=(t,n)=>{let r={};for(var i in t)e(r,i,{get:t[i],en
           <li>Em <b>Connect › HTTP Service (8188)</b>, copie o endereço, cole acima, toque em <b>Salvar</b> e depois em <b>Testar o pod</b>. Quando tudo estiver verde, é só criar.</li>
           <li>Terminou? <b>Pare o pod</b> na RunPod para não pagar à toa.</li></ol>
           <div class="ia-acoes"><button class="btn btn-secondary" type="button" data-script>${f(`copy`)}Copiar o script</button></div></details></div>`;p(e,d`
-      <div class="page-head"><div><h1>${f(`sliders`)}Conexões</h1><p class="sub">Quem faz as fotos e quem faz os vídeos. As chaves ficam guardadas só no servidor da Star-net: nunca voltam para esta tela.</p></div></div>
+      <div class="page-head"><div><h1>${f(`sliders`)}Conexões</h1><p class="sub">Quem faz as fotos e quem faz os vídeos. As chaves ficam guardadas só no servidor da S3nna: nunca voltam para esta tela.</p></div></div>
 
       <div class="card ia-con"><div class="card-head"><h3>${f(`sparkles`)}Google · Nano Banana</h3>${W(i.ok)}</div>
         <p class="dim">Faz as fotos da modelo e a foto de referência do vídeo. Cada foto custa centavos na sua conta do Google.</p>
