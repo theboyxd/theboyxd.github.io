@@ -1,0 +1,135 @@
+/* A moldura da prévia: preto, o logo do bar e os celulares com fio de bronze. */
+@font-face{font-family:Grenze;src:url(../../public/fontes/grenze-gotisch.woff2) format('woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:Instrument;src:url(../../public/fontes/instrument-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--campo:#000;--casa:#120d0a;--casa2:#1e1610;--linha:#33241a;--borda:#6b4a30;--leve:#c0a693;--claro:#f3c795;--escuro:#150b05;--fio:linear-gradient(120deg,#c9824a,#f0bf8c 48%,#c9824a);--titulo:Grenze,Georgia,serif;--alto:clamp(600px,calc(100dvh - 100px),844px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--campo)}
+body{margin:0;min-height:100%;background:var(--campo);color:#fff;font:16px/1.45 Instrument,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+h1,h2{font-family:var(--titulo);font-weight:700;line-height:1.05;letter-spacing:-.012em}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+main{display:grid;justify-content:center;align-content:center;min-height:100dvh}
+
+/* ---- guia ---- */
+.guia{position:static;display:block;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:inherit}
+.guia:not([open]){display:none}
+.fecha{display:none}
+.nome{display:block;width:124px;height:135px;background:var(--logo) left center/contain no-repeat}
+.lema{margin:16px 0 22px;max-width:32ch;color:#e6d8cb}
+.guia h2{font-size:24px;margin:0 0 8px}
+.passos{display:grid;margin:0 -10px 22px}
+.passos button{display:grid;grid-template-columns:auto 1fr;gap:12px;width:100%;padding:9px 10px;border-radius:16px;text-align:left}
+.passos b{display:block;font-weight:650}
+.passos small{display:block;font-size:14px;line-height:1.35;color:var(--leve)}
+.bola{display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--borda);border-radius:50%}
+.bola .i{width:16px;height:16px;stroke-width:3;opacity:0}
+.feito .bola{background:var(--fio);color:var(--escuro);border:0}.feito .i{opacity:1}
+.agora button{background:var(--casa2);box-shadow:inset 0 0 0 1px var(--borda)}.agora .bola{border-color:var(--claro)}
+.pessoas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pessoas button{min-height:56px;padding:9px 14px;border-radius:16px;background:var(--casa);box-shadow:inset 0 0 0 1px var(--linha);text-align:left}
+.pessoas b,.pessoas small{display:block}.pessoas small{font-size:13.5px;color:var(--leve)}
+.pessoas [aria-checked=true]{background:var(--fio);box-shadow:none;color:var(--escuro)}.pessoas [aria-checked=true] small{color:#3a1c0a}
+.outros{display:flex;flex-wrap:wrap;gap:4px 22px}
+.outros button{min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:#c9824a;text-underline-offset:5px}
+
+/* ---- qual celular ---- */
+.troca{display:flex;justify-content:center;gap:4px}
+.troca button{min-height:44px;padding:0 20px;border-radius:99px;font-weight:650;color:var(--leve)}
+.troca [aria-pressed=true]{background:var(--fio);color:var(--escuro)}
+.abre{min-height:44px;padding:0 14px;font-weight:650}
+
+@keyframes chama{0%{box-shadow:0 0 0 0 rgba(240,191,140,.7)}70%,100%{box-shadow:0 0 0 10px rgba(240,191,140,0)}}
+
+/* ---- os celulares ---- */
+.fone{position:relative;overflow:hidden;background:#000;color:#fff;isolation:isolate}
+.quadro{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.quadro[data-fone=porta],.quadro[data-fone=dono]{visibility:hidden}
+[data-dir=porta] [data-fone=porta],[data-dir=dono] [data-fone=dono]{visibility:visible}
+.cima-f{display:none}
+
+/* ---- o aviso que chega ---- */
+.nota{position:absolute;z-index:9;top:12px;left:10px;right:10px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 15px;border-radius:24px;background:#2a1e16;color:#fff;text-align:left;line-height:1.3;box-shadow:0 14px 40px rgba(0,0,0,.5);transform:translateY(-170%);visibility:hidden;transition:transform .5s cubic-bezier(.2,1.1,.3,1),visibility 0s .5s}
+.nota.veio{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,1.1,.3,1)}
+.nota b,.nota span span{display:block}.nota span span{font-size:15px}.nota small{align-self:start;font-size:13px;color:var(--leve)}
+.marca-n{display:grid!important;width:40px;height:40px;border-radius:11px;background:#000 var(--logo) center/76% auto no-repeat}
+.erro{grid-column:1/-1;margin:20px;padding:18px;border-radius:18px;background:var(--casa2);color:#fff}
+
+/* ---- telefone de verdade: o app ocupa tudo e a moldura vira uma barra ---- */
+@media(max-width:699px){
+  main{grid-template:52px minmax(0,1fr)/auto auto auto;height:100dvh;min-height:0;justify-content:stretch;align-content:stretch}
+  .troca{align-items:center;gap:0}.troca button{padding:0 9px;font-size:15px}
+  .troca [aria-pressed=true]{padding:0 12px;min-height:36px}
+  .abre{position:relative;font-size:15px;padding:0 12px 0 6px;color:var(--claro)}
+  body:not([data-viu]) .abre::after{content:'';position:absolute;top:12px;right:3px;width:7px;height:7px;border-radius:50%;background:#f0bf8c;animation:chama 1.6s ease-out infinite}
+  .fone{grid-area:2/1/3/-1}
+  .guia{position:fixed;inset:auto 0 0;width:100%;max-height:88dvh;overflow:auto;padding:26px 20px 30px;border-radius:32px 32px 0 0;background:var(--casa);box-shadow:inset 0 1.5px 0 #c9824a}
+  .guia::backdrop{background:rgba(0,0,0,.6)}
+  .fecha{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--casa2);box-shadow:inset 0 0 0 1.5px var(--borda)}
+  .fecha svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .nome{width:88px;height:96px}.lema{margin:12px 0 20px}
+}
+@media(min-width:480px) and (max-width:699px){main{height:auto;min-height:100dvh;grid-template:60px auto/auto auto auto;justify-content:center;align-content:center}}
+@media(min-width:700px){
+  main{grid-template:60px auto/minmax(230px,300px) 195px 195px;column-gap:0;padding:0 24px 20px}
+  .guia{grid-area:1/1/3/2;align-self:center;margin-right:36px}
+  .troca{align-items:center}.troca button{padding:0 14px}
+  .abre{display:none}
+  .fone{grid-area:2/2/3/4}
+}
+@media(min-width:480px){
+  .fone{width:min(390px,100vw - 40px);height:var(--alto);justify-self:center;border-radius:54px;margin:9px 0;box-shadow:0 0 0 9px #0b0807,0 0 0 10.5px #c9824a,0 0 90px -20px rgba(217,139,72,.42)}
+  .cima-f{position:absolute;z-index:8;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;height:46px;padding:4px 28px 0 38px;font-weight:650;font-size:15.5px;pointer-events:none}
+  .cima-f svg{height:12px;fill:currentColor}
+  .ig:not([hidden])~.cima-f{color:#111}
+  .nota{top:50px}
+}
+/* celular que não está na vez fica atrás, sem perder o que tinha */
+@media(max-width:1119px){[data-lado=esq] #fone-dir,[data-lado=dir] #fone-esq,[data-lado=esq] #fone-dir .quadro,[data-lado=dir] #fone-esq .quadro{visibility:hidden}}
+@media(min-width:1120px){
+  main{grid-template:60px auto/minmax(250px,310px) 390px 390px;column-gap:48px}
+  .guia{margin:0}
+  #fone-esq{grid-area:2/2/3/3}#fone-dir{grid-area:2/3/3/4}
+}
+
+/* ---- o Instagram simulado, claro de propósito para não confundir com o app ---- */
+.ig{position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;background:#fff;color:#141414;font-size:16px;animation:ig-sobe .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes ig-sobe{from{transform:translateY(8%);opacity:0}}
+.ig :focus-visible{outline-color:#1457d9}
+.ig-topo{position:relative;display:grid;place-items:center;min-height:58px;padding:6px 92px;border-bottom:1px solid #e4e4e4;text-align:center;line-height:1.25}
+.ig-topo button{position:absolute;left:8px;top:7px;display:flex;align-items:center;min-height:44px;padding-right:10px;font-weight:600;color:#1457d9}
+.ig-topo b,.ig-topo span{display:block}.ig-topo span{font-size:13px;color:#696969}
+.ig-corpo{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.ig-conta{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+.ig-conta p{font-size:14px;color:#555;line-height:1.3}.ig-conta b{display:block;font-size:16px;color:#141414}
+.ig-cara{width:46px;height:46px;border-radius:50%;background:#000 var(--logo) center/66% auto no-repeat}
+.ig-conta button,.ig-post form button,.ig-escrever button{min-height:44px;padding:0 18px;border-radius:12px;background:#1457d9;color:#fff;font-weight:650}
+.ig-conta .ja{background:#ececec;color:#141414}
+.ig-post img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 0}
+.ig-post>p,.ig-post>ul{padding:0 14px;font-size:15px}.ig-post>ul{margin-top:6px;color:#333}.ig-post li{overflow-wrap:anywhere}
+.ig-dois{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px}
+.ig-dois button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:6px 8px;border-radius:12px;background:#ececec;font-size:14.500px;font-weight:650;line-height:1.15}
+.ig-post form,.ig-escrever{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 14px 0}
+.ig input{min-height:44px;padding:0 14px;border:1px solid #c9c9c9;border-radius:12px;background:#fff;color:#141414;font:inherit}
+.aqui{outline:3px solid #1457d9;outline-offset:3px;border-radius:14px}
+.ig-conta.aqui{outline-offset:-5px}
+.ig-fiz{margin:18px 14px;padding:16px;border-radius:18px;background:#f3f3f3}
+.ig-fiz h2{font-size:17px;margin-bottom:6px}.ig-fiz p{font-size:14px;color:#555}
+.ig-fiz li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid #dedede;font-size:15px;overflow-wrap:anywhere}
+.ig-fiz li button{min-height:44px;padding:0 4px;font-weight:650;color:#c4200c}.ig-fiz ul{margin-bottom:10px}
+.ig-pe{padding:10px 14px 14px;border-top:1px solid #e4e4e4}
+.ig-pe button,.ig-forte{width:100%;min-height:52px;border-radius:99px;background:#141414;color:#fff;font-weight:650}
+.ig-conversa{display:flex;flex-direction:column;gap:8px;padding:16px 14px}
+.ig-conversa p{max-width:80%;padding:10px 15px;border-radius:20px;background:#ececec;overflow-wrap:anywhere;white-space:pre-line}
+.ig-conversa .minha{align-self:flex-end;background:#1457d9;color:#fff}.ig-conversa .dele{align-self:flex-start}
+.ig-conversa p:first-child{margin-top:auto}
+.ig-escrever{margin:0;padding:10px 14px 16px;border-top:1px solid #e4e4e4}
+.ig-permitir{padding:26px 22px}.ig-permitir .ig-cara{display:block;width:72px;height:72px}.ig-permitir h2{margin:18px 0;font-size:24px}
+.ig-permitir li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #e4e4e4}.ig-permitir>p{margin:16px 0 22px;font-size:15px;color:#555}
+.ig-fraco{width:100%;min-height:48px;margin-top:6px;font-weight:600}
+@media(min-width:480px){.ig-topo{padding-top:50px}.ig-topo button{top:48px}.ig-pe,.ig-escrever{padding-bottom:26px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -1,0 +1,27 @@
+{
+ "id": "/ladob/",
+ "name": "Lado B",
+ "short_name": "Lado B",
+ "description": "Demonstração do app do Lado B.",
+ "lang": "pt-BR",
+ "dir": "ltr",
+ "display": "standalone",
+ "start_url": "./",
+ "scope": "./",
+ "background_color": "#000000",
+ "theme_color": "#000000",
+ "icons": [
+  {
+   "src": "public/padrao/icone.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "public/padrao/icone-redondo.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

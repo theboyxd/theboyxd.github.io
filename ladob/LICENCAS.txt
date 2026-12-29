@@ -1,0 +1,4 @@
+Grenze Gotisch (fonte): SIL Open Font License 1.1, Copyright 2020 The Grenze Gotisch Project Authors, https://github.com/Omnibus-Type/Grenze-Gotisch
+Instrument Sans (fonte): SIL Open Font License 1.1, Copyright 2022 The Instrument Sans Project Authors, https://github.com/Instrument/instrument-sans
+qrcode-generator: MIT, Kazuhiko Arase, https://github.com/kazuhikoarase/qrcode-generator
+jsQR: Apache License 2.0, Cosmo Wolfe, https://github.com/cozmo/jsQR
