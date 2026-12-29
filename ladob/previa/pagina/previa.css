@@ -65,7 +65,7 @@ main{display:grid;justify-content:center;align-content:center;min-height:100dvh}
   .troca{align-items:center;gap:0}.troca button{padding:0 9px;font-size:15px}
   .troca [aria-pressed=true]{padding:0 12px;min-height:36px}
   .abre{position:relative;font-size:15px;padding:0 12px 0 6px;color:var(--claro)}
-  body:not([data-viu]) .abre::after{content:'';position:absolute;top:12px;right:3px;width:7px;height:7px;border-radius:50%;background:#f0bf8c;animation:chama 1.6s ease-out infinite}
+  body:not([data-viu]) .abre::after{content:'';position:absolute;top:7px;right:11px;width:7px;height:7px;border-radius:50%;background:#f0bf8c;animation:chama 1.6s ease-out infinite}
   .fone{grid-area:2/1/3/-1}
   .guia{position:fixed;inset:auto 0 0;width:100%;max-height:88dvh;overflow:auto;padding:26px 20px 30px;border-radius:32px 32px 0 0;background:var(--casa);box-shadow:inset 0 1.5px 0 #c9824a}
   .guia::backdrop{background:rgba(0,0,0,.6)}
